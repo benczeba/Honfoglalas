@@ -1,0 +1,2830 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Róma sorsa a kezedben – Ókori Róma</title>
+  <style>
+    /* ==========================================================================
+       1. ALAP DESIGN TOKENEK (Római márvány, bíborvörös, babérarany, olajzöld)
+       ========================================================================== */
+    :root {
+      --bg-page: #e9e2d5;
+      --bg-card: #faf6ee;
+      --bg-panel: #f1e9da;
+      --bg-panel-hover: #e6dac4;
+      --text-main: #241a16;
+      --text-muted: #5a4a42;
+      --border-soft: #d4c4a8;
+      --border-strong: #b09872;
+
+      --crimson: #7c1d26;
+      --crimson-dark: #5c131a;
+      --gold: #a67c1e;
+      --gold-bg: #fdf5e1;
+      --olive: #355e3b;
+      --olive-bg: #e3f0e5;
+      --danger: #a61c1c;
+      --danger-bg: #fce4e4;
+      --glossary-color: #7c1d26;
+      --glossary-hover-bg: rgba(124, 29, 38, 0.1);
+
+      --font-heading: "Georgia", "Palatino Linotype", serif;
+      --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --base-size: 16px;
+      --line-height: 1.55;
+      --letter-spacing: 0;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(36, 26, 22, 0.12);
+    }
+
+    /* ==========================================================================
+       2. OLVASÁSBARÁT (SNI) MÓD – Magas kontraszt, talpatlan betű, tágas sorköz
+       ========================================================================== */
+    body.sni-mode {
+      --bg-page: #f4f6f8;
+      --bg-card: #ffffff;
+      --bg-panel: #f4f6f8;
+      --bg-panel-hover: #e7ecf0;
+      --text-main: #000000;
+      --text-muted: #1f2933;
+      --border-soft: #7b8794;
+      --border-strong: #1f2933;
+
+      --crimson: #0b4f8c;
+      --crimson-dark: #073863;
+      --gold: #7a5200;
+      --gold-bg: #fff9e6;
+      --olive: #14532d;
+      --olive-bg: #e6f7ec;
+      --danger: #991b1b;
+      --danger-bg: #fee2e2;
+      --glossary-color: #0b4f8c;
+      --glossary-hover-bg: rgba(11, 79, 140, 0.12);
+
+      --font-heading: Verdana, Arial, sans-serif;
+      --font-body: Verdana, Arial, sans-serif;
+      --base-size: 18.5px;
+      --line-height: 1.8;
+      --letter-spacing: 0.02em;
+      --shadow: none;
+      background-image: none !important;
+    }
+
+    body.sni-mode .decor-only {
+      display: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(circle at 50% 0%, #f7f1e3 0%, #ddd2bd 100%);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: var(--base-size);
+      line-height: var(--line-height);
+      letter-spacing: var(--letter-spacing);
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 600px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-card);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 640px) {
+      body { padding: 18px 12px; }
+      .app-shell {
+        min-height: calc(100vh - 36px);
+        border-radius: 18px;
+        border: 2px solid var(--border-soft);
+      }
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-heading);
+      margin: 0 0 0.5rem 0;
+      line-height: 1.3;
+      color: var(--text-main);
+    }
+
+    p { margin: 0 0 0.85rem 0; }
+
+    /* ==========================================================================
+       3. FELSŐ ESZKÖZTÁR, ERŐFORRÁSOK ÉS 5 ÁLLOMÁSOS IDŐVONAL
+       ========================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-panel);
+      border-bottom: 2px solid var(--border-soft);
+      padding: 8px 12px;
+    }
+
+    .control-btns {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: var(--font-body);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.15s, border-color 0.15s;
+      min-height: 38px;
+    }
+
+    .pill-btn:hover, .pill-btn:active {
+      background-color: var(--bg-panel-hover);
+    }
+
+    .pill-btn.active {
+      background-color: var(--olive);
+      color: #ffffff;
+      border-color: var(--olive);
+    }
+
+    /* Erőforrás-sáv (0–100 skála) */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .stat-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 5px 7px;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .stat-card.low {
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      gap: 2px;
+    }
+
+    .stat-bar-bg {
+      height: 7px;
+      background-color: var(--bg-panel-hover);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.35s ease, background-color 0.3s ease;
+    }
+
+    /* 5 korszakos SVG idővonal */
+    .route-svg-wrap {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border-soft);
+      width: 100%;
+    }
+
+    .route-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ==========================================================================
+       4. FŐ TARTALOM, ILLUSZTRÁCIÓ ÉS SZÓSZEDET (ALÁHÚZÁS NÉLKÜL)
+       ========================================================================== */
+    .main-area {
+      flex: 1;
+      padding: 14px 15px 24px;
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .scene-illus {
+      width: 100%;
+      height: 136px;
+      background-color: var(--bg-panel);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scene-illus svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chapter-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--crimson);
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .scene-title {
+      font-size: 1.3rem;
+      color: var(--crimson);
+      margin-bottom: 10px;
+    }
+
+    .story-card {
+      background-color: var(--bg-panel);
+      border-left: 4px solid var(--gold);
+      border-top: 1px solid var(--border-soft);
+      border-right: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+    }
+
+    .story-card p:last-child { margin-bottom: 0; }
+
+    .glossary-tip {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Kattintható szószedet kulcsfogalom – ALÁHÚZÁS NÉLKÜL */
+    .glossary-term {
+      background: transparent;
+      border: none;
+      text-decoration: none;
+      padding: 1px 3px;
+      margin: 0 -2px;
+      font: inherit;
+      font-weight: 700;
+      color: var(--glossary-color);
+      cursor: pointer;
+      display: inline;
+      border-radius: 4px;
+      transition: background-color 0.15s;
+    }
+
+    .glossary-term:hover,
+    .glossary-term:active,
+    .glossary-term:focus-visible {
+      background-color: var(--glossary-hover-bg);
+      outline: none;
+    }
+
+    /* ==========================================================================
+       5. GOMBOK, DÖNTÉSI OPCIÓK ÉS MINI-FELADATOK
+       ========================================================================== */
+    .choices-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      min-height: 54px;
+      text-align: left;
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: transform 0.1s, border-color 0.15s, background-color 0.15s;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--crimson);
+      background-color: var(--bg-panel);
+    }
+
+    .choice-btn:active { transform: scale(0.985); }
+
+    .choice-btn.selected-route {
+      border-color: var(--olive);
+      background-color: var(--olive-bg);
+    }
+
+    .choice-btn.hint-good {
+      border-color: var(--olive);
+      background-color: var(--olive-bg);
+      box-shadow: 0 0 0 2px var(--olive);
+    }
+
+    .choice-btn.hint-danger {
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+      box-shadow: 0 0 0 2px var(--danger);
+    }
+
+    .choice-hint-tag {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .choice-hint-tag.good { color: var(--olive); }
+    .choice-hint-tag.danger { color: var(--danger); }
+
+    .ability-bar { margin-bottom: 12px; }
+
+    .ability-btn {
+      width: 100%;
+      min-height: 46px;
+      background-color: var(--gold-bg);
+      color: var(--text-main);
+      border: 2px dashed var(--gold);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .ability-btn:hover {
+      background-color: var(--bg-panel-hover);
+      border-style: solid;
+    }
+
+    .hint-banner {
+      background-color: var(--gold-bg);
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .family-trigger-box {
+      background-color: var(--olive-bg);
+      border: 1.5px solid var(--olive);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .choice-letter {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: var(--bg-panel);
+      border: 1.5px solid var(--crimson);
+      color: var(--crimson);
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .choice-btn.selected-route .choice-letter {
+      background-color: var(--olive);
+      border-color: var(--olive);
+      color: #ffffff;
+    }
+
+    .choice-text {
+      flex: 1;
+      font-weight: 400;
+    }
+
+    /* Római nemzetség választó gomb */
+    .family-btn {
+      width: 100%;
+      min-height: 52px;
+      text-align: left;
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-family: var(--font-body);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .family-btn:hover {
+      border-color: var(--crimson);
+      background-color: var(--bg-panel);
+    }
+
+    .family-name {
+      display: block;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--crimson);
+      margin-bottom: 2px;
+    }
+
+    .family-desc {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 54px;
+      background-color: var(--crimson);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover { background-color: var(--crimson-dark); }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 52px;
+      background-color: var(--olive);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      width: 100%;
+      min-height: 52px;
+      background-color: transparent;
+      color: var(--crimson);
+      border: 2px solid var(--crimson);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .input-box {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 14px;
+      font-size: 1rem;
+      font-family: var(--font-body);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    /* Mini-feladat 1: Köztársasági feladatok kiosztása */
+    .gov-card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 11px;
+    }
+
+    .gov-task-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .gov-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .gov-opt-btn {
+      min-height: 44px;
+      background-color: var(--bg-panel);
+      color: var(--text-main);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 6px;
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .gov-opt-btn.selected {
+      background-color: var(--olive);
+      border-color: var(--olive);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .review-item {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .review-ok { background-color: var(--olive-bg); border-color: var(--olive); }
+    .review-bad { background-color: var(--danger-bg); border-color: var(--danger); }
+
+    /* Mini-feladat 2: Interaktív Földközi-tenger térkép */
+    .map-container {
+      background-color: var(--bg-panel);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      margin-bottom: 12px;
+    }
+
+    .map-route-btn { cursor: pointer; }
+
+    /* ==========================================================================
+       6. VISSZAJELZÉS, TÖRTÉNELMI HÁTTÉR ÉS ZSÁKUTCA
+       ========================================================================== */
+    .delta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .delta-pill {
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .delta-up {
+      background-color: var(--olive-bg);
+      color: var(--olive);
+      border: 1.5px solid var(--olive);
+    }
+
+    .delta-down {
+      background-color: var(--danger-bg);
+      color: var(--danger);
+      border: 1.5px solid var(--danger);
+    }
+
+    .delta-zero {
+      background-color: var(--bg-panel);
+      color: var(--text-muted);
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .fact-box {
+      background-color: var(--gold-bg);
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 16px;
+    }
+
+    .fact-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+
+    .deadend-box {
+      background-color: var(--danger-bg);
+      border: 2px solid var(--danger);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    /* ==========================================================================
+       7. ZÁRÓKÁRTYA ÉS TE VS. TÖRTÉNELEM TÁBLÁZAT
+       ========================================================================== */
+    .screenshot-card {
+      background-color: var(--bg-panel);
+      border: 3px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .screenshot-card.fail-card {
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+    }
+
+    .screenshot-hint {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--olive);
+      margin-bottom: 16px;
+    }
+
+    .ending-story-box {
+      background-color: var(--gold-bg);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 16px;
+    }
+
+    .ending-story-box.fail-story {
+      background-color: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .ending-story-box {
+      background-color: var(--gold-bg);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 16px;
+    }
+
+    .path-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .path-hist {
+      background-color: var(--olive-bg);
+      color: var(--olive);
+      border: 1px solid var(--olive);
+    }
+
+    .path-alt {
+      background-color: var(--gold-bg);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 18px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      background-color: var(--bg-card);
+    }
+
+    .compare-table th {
+      background-color: var(--bg-panel);
+      color: var(--crimson);
+      text-align: left;
+      padding: 8px;
+      border-bottom: 2px solid var(--border-soft);
+    }
+
+    .compare-table td {
+      padding: 8px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    .compare-table tr:last-child td { border-bottom: none; }
+
+    /* ==========================================================================
+       8. MODÁLIS ABLAKOK, TOAST ÉS TANÁRI FEJEZETUGRÓ SÁV
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background-color: var(--bg-card);
+      border: 2.5px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background-color: #1f1f1f;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-bar {
+      padding: 10px 14px;
+      text-align: center;
+      border-top: 1px solid var(--border-soft);
+      background-color: var(--bg-panel);
+    }
+
+    .teacher-toggle-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .teacher-panel {
+      background-color: #232323;
+      color: #ffffff;
+      padding: 10px 12px;
+      border-top: 3px solid var(--gold);
+    }
+
+    .teacher-panel.hidden { display: none; }
+
+    .teacher-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .teacher-btn {
+      background-color: #3d3d3d;
+      color: #ffffff;
+      border: 1px solid #666;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .teacher-btn:hover { background-color: var(--gold); color: #111; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- FELSŐ ESZKÖZTÁR -->
+    <header class="top-bar">
+      <div class="control-btns">
+        <button type="button" id="btn-sni" class="pill-btn" aria-pressed="false">Olvasásbarát</button>
+        <button type="button" id="btn-sound" class="pill-btn" aria-pressed="false">🔇 Hang: Ki</button>
+        <button type="button" id="btn-restart-top" class="pill-btn">🔄 Újrakezdés</button>
+      </div>
+      <!-- Erőforrás-sáv és 5 korszakos idővonal -->
+      <div id="hud-game-part" style="display: none;"></div>
+    </header>
+
+    <!-- FŐ TARTALOM -->
+    <main id="main-area" class="main-area"></main>
+
+    <!-- LÁBLÉC ÉS TANÁRI FEJEZETUGRÓ MÓD -->
+    <footer class="footer-bar">
+      <button type="button" id="btn-teacher-toggle" class="teacher-toggle-link">Tanári mód</button>
+    </footer>
+
+    <div id="teacher-panel" class="teacher-panel hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-weight:700;">
+        <span>Tanári fejezetugró mód</span>
+        <button type="button" id="btn-teacher-close" class="teacher-btn">Bezárás ✕</button>
+      </div>
+      <div class="teacher-btns" id="teacher-btns"></div>
+    </div>
+  </div>
+
+  <!-- SZÓSZEDET MAGYARÁZÓ ABLAK -->
+  <div id="glossary-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+    <div class="modal-card">
+      <h3 id="glossary-title" style="color: var(--crimson); margin-bottom: 8px;">Fogalom</h3>
+      <p id="glossary-desc" style="margin-bottom: 18px;"></p>
+      <button type="button" id="glossary-close" class="btn-primary">Bezárás</button>
+    </div>
+  </div>
+
+  <!-- ÚJRAKEZDÉS MEGERŐSÍTŐ ABLAK -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 style="color: var(--crimson); margin-bottom: 8px;">Újrakezded a játékot?</h3>
+      <p style="margin-bottom: 16px;">Az eddigi haladásod és döntéseid törlődnek, és visszatérsz a szerepválasztáshoz.</p>
+      <div class="choices-col">
+        <button type="button" id="confirm-yes" class="btn-primary">Igen, újrakezdem</button>
+        <button type="button" id="confirm-no" class="btn-outline">Mégse, maradok</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST ÉRTESÍTÉS -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       1. ADATOBJEKTUMOK: SZÓSZEDET, 5 RÓMAI NEMZETSÉG, 8 FEJEZET (82–93. OLDAL)
+       ========================================================================== */
+
+    const GLOSSARY = {
+      "romulus_remus": "A monda szerint az ikerpár, akiket egy anyafarkas mentett meg; Romulus alapította meg Rómát Kr. e. 753-ban.",
+      "tiberis": "A folyó, amely mellett Róma városa született; fontos kereskedelmi és sószállító útvonal volt.",
+      "szenatus": "A leggazdagabb római előkelőkből álló tanács, amely a köztársaságban a külpolitikát és a pénzügyeket irányította.",
+      "koztarsasag": "Olyan államforma, ahol nincs király, hanem meghatározott időre választott tisztségviselők vezetik az államot.",
+      "consul": "A római köztársaság évente választott két fő vezetője; békében kormányoztak, háborúban a sereget vezették.",
+      "nepgyules": "A római polgárok gyűlése, ahol a törvényjavaslatokról szavaztak.",
+      "dictator": "Nagy veszély idején fél évre rendkívüli hatalommal felruházott római vezető.",
+      "karthago": "Föníciai kereskedők által alapított gazdag észak-afrikai város, Róma legnagyobb tengeri riválisa.",
+      "punok": "Így nevezték a rómaiak Karthágó lakóit, akikkel három nagy háborút vívtak.",
+      "csapohid": "Római hadihajókra szerelt, lecsapható híd, amelyen a római gyalogosok átrohantak az ellenséges hajókra.",
+      "provincia": "Róma által meghódított, alávetett tartomány Itálián kívül; az első Szicília volt.",
+      "hannibal": "Zseniális karthágói hadvezér, aki harci elefántokkal átkelt az Alpokon, és évekig legyőzhetetlen volt Itáliában.",
+      "scipio": "Római hadvezér, aki Afrikába hajózott, és Kr. e. 202-ben Záma mellett legyőzte Hannibált.",
+      "zama": "A település Afrikában, ahol Scipio Kr. e. 202-ben döntő győzelmet aratott Hannibál felett.",
+      "legio": "A római hadsereg kb. 6000 nehézfegyverzetű gyalogosból álló alapegysége.",
+      "zsold": "A hivatásos római katonáknak a szolgálatukért járó rendszeres fizetés.",
+      "veteran": "A 16 éves katonai szolgálatot letöltött, leszerelt római katona, aki földet és pénzt kapott.",
+      "gladiator": "Fegyveres küzdelemre kiképzett rabszolga, aki cirkuszi játékokon harcolt életre-halálra.",
+      "spartacus": "Gladiátor, aki a legnagyobb római rabszolgafelkelést vezette több éven keresztül.",
+      "julius_caesar": "Híres római hadvezér és politikus, aki meghódította Galliát, majd átvette a hatalmat Rómában.",
+      "gallia": "A mai Franciaország területe, amelyet Julius Caesar hódított meg Róma számára.",
+      "rubicon": "Itália határát jelző kis folyó; ennek átlépésével („A kocka el van vetve”) indult el Caesar Róma ellen.",
+      "julianus_naptar": "Julius Caesar által bevezetett, a Nap járásához igazodó, 365 napos naptár.",
+      "augustus": "Octavianus címe (jelentése: fenséges, isteni); uralmával megkezdődött a császárság kora.",
+      "romai_beke": "Augustus uralma alatt megteremtett külső és belső békés korszak, építkezésekkel és virágzó irodalommal.",
+      "mecenas": "Augustus tanácsadója (Maecenas), aki anyagilag támogatta a költőket és a művészetet.",
+      "nero": "Kegyetlen, zsarnok római császár, aki még saját rokonait és sok előkelőt is megöletett.",
+      "traianus": "Híres római császár, akinek uralkodása alatt a Római Birodalom elérte legnagyobb kiterjedését."
+    };
+
+    // 5 választható római nemzetség – egyedi, játék közben megmutatkozó képességgel (számok nélkül)
+    const FAMILIES = [
+      {
+        id: "augur",
+        name: "Augur (Madárjós) nemzetség",
+        desc: "Ősi papok és jósok, akik a madarak röptéből olvasnak ki bölcs útmutatást.",
+        abilityType: "active_oracle",
+        abilityName: "Madárjóslat",
+        startBonus: null
+      },
+      {
+        id: "cornelius",
+        name: "Cornelius (Légiós) nemzetség",
+        desc: "Híres hadvezérek és fegyelmezett katonák, akik mindig kitartanak a harcmezőn.",
+        abilityType: "passive_legions",
+        abilityName: "Légiós vasfegyelem",
+        startBonus: { stat: "legiok", amount: 6 }
+      },
+      {
+        id: "fabius",
+        name: "Fabius (Szenátori) nemzetség",
+        desc: "Megfontolt államférfiak, akik szorult helyzetben is képesek megerősíteni Róma meggyengült rendjét.",
+        abilityType: "active_boost",
+        abilityName: "Szenátusi támogatás",
+        startBonus: null
+      },
+      {
+        id: "valerius",
+        name: "Valerius (Felderítő) nemzetség",
+        desc: "Éles szemű követek és kémek, akik időben kiszúrják az ellenség csapdáit.",
+        abilityType: "active_spy",
+        abilityName: "Felderítők jelentése",
+        startBonus: null
+      },
+      {
+        id: "aurelius",
+        name: "Aurelius (Tiberisi) nemzetség",
+        desc: "Előrelátó kereskedők és gazdák, akik vészhelyzetre mindig tartalékolnak.",
+        abilityType: "passive_reserve",
+        abilityName: "Tiberisi tartalék",
+        startBonus: null
+      }
+    ];
+
+    // 2. fejezet – Mini-feladat 1: Róma köztársasági intézményei (84. oldal)
+    const GOV_TASKS = [
+      {
+        id: "t_consul",
+        task: "A hadsereg vezetése háborúban, a város irányítása békében",
+        correct: "consul",
+        explain: "Ezt a két évente választott [[consul|consul]] végezte."
+      },
+      {
+        id: "t_szenatus",
+        task: "A külpolitika és a pénzügyek irányítása",
+        correct: "szenatus",
+        explain: "Ezekről a leggazdagabb előkelők tanácsa, a [[szenátus|szenatus]] döntött."
+      },
+      {
+        id: "t_nepgyules",
+        task: "Szavazás a törvényjavaslatokról",
+        correct: "nepgyules",
+        explain: "A város polgárai a [[népgyűlésen|nepgyules]] döntöttek a törvényekről."
+      }
+    ];
+
+    const GOV_BODIES = [
+      { id: "consul", label: "Consulok" },
+      { id: "szenatus", label: "Szenátus" },
+      { id: "nepgyules", label: "Népgyűlés" }
+    ];
+
+    // 4. fejezet – Mini-feladat 2: Második pun háború térképes haditerv (86–87. oldal)
+    const MAP_PLANS = [
+      {
+        id: "scipio",
+        flagValue: "scipio_zama",
+        label: "Scipio terve: hatalmas flottával Afrikába hajózunk Karthágó ellen, hogy Hannibált hazahívják.",
+        shortLabel: "Áthajózás Afrikába (Záma)",
+        historical: true,
+        getResult: () => ({
+          deltas: { legiok: -10, szenatus: 15, koznep: 10 },
+          outcome: "Zseniális húzás! A megrémült [[punok|punok]] hazahívták [[Hannibált|hannibal]], [[Scipio|scipio]] pedig Kr. e. 202-ben [[Záma|zama]] mellett döntő győzelmet aratott. Néhány légió megfogyatkozott, de Róma megmenekült!"
+        })
+      },
+      {
+        id: "headon",
+        flagValue: "headon_italy",
+        label: "Szemtől szemben támadjuk meg Hannibál seregét és harci elefántjait Itáliában.",
+        shortLabel: "Nyílt csata Itáliában",
+        historical: false,
+        getResult: () => ({
+          deltas: { legiok: -25, szenatus: -15, koznep: -10 },
+          outcome: "Súlyos csapda! [[Hannibál|hannibal]] zseniális hadvezér volt: sorra legyőzte a nyílt csatában támadó római seregeket, és egészen Róma kapujáig jutott!"
+        })
+      },
+      {
+        id: "delay",
+        flagValue: "delay_walls",
+        label: "Kerüljük a nagy csatát: védjük a városfalakat, és kifárasztjuk Hannibál ellátás nélküli seregét.",
+        shortLabel: "Városfalak védelme (kifárasztás)",
+        historical: false,
+        getResult: () => ({
+          deltas: { legiok: -5, szenatus: 5, koznep: -10 },
+          outcome: "A [[légiókat|legio]] megóvtad a nagy vereségtől, de a vidéki földeket végigpusztították a [[punok|punok]], ezért a köznép türelmetlen lett."
+        })
+      }
+    ];
+
+    // Beágyazott SVG illusztrációk minden fejezethez
+    const ILLUSTRATIONS = {
+      start: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#F1E9DA"/><path d="M0 98 Q130 82 260 95 T400 90 V135 H0 Z" fill="#C9B794"/><rect x="85" y="46" width="230" height="54" fill="#FAF6EE" stroke="#7C1D26" stroke-width="2.5"/><polygon points="72,46 200,14 328,46" fill="#E6DAC4" stroke="#7C1D26" stroke-width="2.5"/><rect x="108" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="158" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="228" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="278" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><text x="200" y="39" text-anchor="middle" font-size="11" font-weight="700" fill="#7C1D26">SPQR</text><rect x="75" y="100" width="250" height="10" fill="#D4C4A8" stroke="#7C1D26" stroke-width="1.5"/></svg>`,
+      ch1: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#EFE8D8"/><path d="M0 90 Q100 68 200 88 T400 84 V135 H0 Z" fill="#8EA67B"/><path d="M0 108 Q160 92 400 112 V135 H0 Z" fill="#4A82A6"/><path d="M90 82 L120 56 L150 82 Z" fill="#C97B53" stroke="#5A3925" stroke-width="2"/><rect x="100" y="82" width="40" height="16" fill="#E8DCC4" stroke="#5A3925" stroke-width="1.5"/><path d="M235 76 L265 44 L295 76 Z" fill="#7C1D26" stroke="#241A16" stroke-width="2"/><rect x="245" y="76" width="40" height="20" fill="#FAF6EE" stroke="#241A16" stroke-width="1.5"/><circle cx="336" cy="28" r="16" fill="#E5B94C"/></svg>`,
+      ch2: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#F1E9DA"/><rect x="55" y="30" width="290" height="78" rx="8" fill="#FAF6EE" stroke="#A67C1E" stroke-width="2.5"/><path d="M95 96 A105 58 0 0 1 305 96" stroke="#7C1D26" stroke-width="3" fill="none"/><path d="M125 96 A75 40 0 0 1 275 96" stroke="#B09872" stroke-width="2.5" fill="none"/><circle cx="200" cy="90" r="12" fill="#7C1D26"/><text x="200" y="94" text-anchor="middle" font-size="9" font-weight="700" fill="#FFF">C</text><circle cx="135" cy="64" r="9" fill="#A67C1E"/><circle cx="200" cy="48" r="9" fill="#A67C1E"/><circle cx="265" cy="64" r="9" fill="#A67C1E"/></svg>`,
+      ch3: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#DCEAF2"/><rect y="82" width="400" height="53" fill="#3C7699"/><path d="M0 98 Q40 90 80 98 T160 98 T240 98 T320 98 T400 98" stroke="#7EB4D4" stroke-width="2"/><path d="M48 86 H162 L148 104 H62 Z" fill="#8C5332" stroke="#241A16" stroke-width="2"/><rect x="102" y="34" width="6" height="52" fill="#5A3925"/><path d="M108 38 Q145 52 108 72 Z" fill="#FAF6EE" stroke="#7C1D26" stroke-width="2"/><path d="M232 86 H346 L332 104 H246 Z" fill="#5C4033" stroke="#241A16" stroke-width="2"/><rect x="288" y="38" width="6" height="48" fill="#3D261C"/><path d="M288 42 Q256 54 288 70 Z" fill="#E6C97A" stroke="#7C1D26" stroke-width="2"/><line x1="152" y1="84" x2="244" y2="84" stroke="#B58B2A" stroke-width="7" stroke-linecap="round"/></svg>`,
+      ch5: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#EFE6D5"/><rect y="96" width="400" height="39" fill="#B59F76"/><rect x="115" y="42" width="44" height="58" rx="6" fill="#7C1D26" stroke="#A67C1E" stroke-width="3"/><circle cx="137" cy="71" r="8" fill="#E5B94C"/><rect x="178" y="42" width="44" height="58" rx="6" fill="#7C1D26" stroke="#A67C1E" stroke-width="3"/><circle cx="200" cy="71" r="8" fill="#E5B94C"/><rect x="241" y="42" width="44" height="58" rx="6" fill="#7C1D26" stroke="#A67C1E" stroke-width="3"/><circle cx="263" cy="71" r="8" fill="#E5B94C"/><line x1="137" y1="18" x2="137" y2="42" stroke="#5A4A42" stroke-width="3"/><line x1="200" y1="18" x2="200" y2="42" stroke="#5A4A42" stroke-width="3"/><line x1="263" y1="18" x2="263" y2="42" stroke="#5A4A42" stroke-width="3"/></svg>`,
+      ch6: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#EFE5D1"/><path d="M0 78 Q120 62 240 82 T400 72 V135 H0 Z" fill="#8C9E6E"/><path d="M168 0 Q208 64 176 135 H226 Q254 64 212 0 Z" fill="#4A82A6"/><rect x="108" y="56" width="38" height="38" rx="6" fill="#FAF6EE" stroke="#7C1D26" stroke-width="2.5"/><circle cx="119" cy="67" r="3" fill="#7C1D26"/><circle cx="135" cy="83" r="3" fill="#7C1D26"/><circle cx="127" cy="75" r="3" fill="#7C1D26"/><path d="M248 76 L296 76" stroke="#7C1D26" stroke-width="4" stroke-linecap="round"/><polygon points="296,76 284,69 284,83" fill="#7C1D26"/></svg>`,
+      ch7: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#F2E9D8"/><circle cx="200" cy="68" r="46" fill="#FDF5E1" stroke="#A67C1E" stroke-width="3"/><path d="M168 90 C154 64 166 36 196 28" stroke="#355E3B" stroke-width="5" stroke-linecap="round"/><path d="M232 90 C246 64 234 36 204 28" stroke="#355E3B" stroke-width="5" stroke-linecap="round"/><text x="200" y="75" text-anchor="middle" font-size="18" font-weight="700" fill="#7C1D26">PAX</text></svg>`,
+      ch8: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#E3EFF4"/><path d="M0 98 Q180 86 400 96 V135 H0 Z" fill="#8EA67B"/><rect x="30" y="42" width="340" height="12" fill="#D4C4A8" stroke="#5A4A42" stroke-width="1.8"/><path d="M55 98 V54 H85 V98 M125 98 V54 H155 V98 M195 98 V54 H225 V98 M265 98 V54 H295 V98 M335 98 V54 H355 V98" fill="#E8DCC4" stroke="#5A4A42" stroke-width="1.8"/><path d="M85 74 A20 20 0 0 1 125 74 M155 74 A20 20 0 0 1 195 74 M225 74 A20 20 0 0 1 265 74 M295 74 A20 20 0 0 1 335 74" stroke="#5A4A42" stroke-width="2" fill="none"/></svg>`
+    };
+
+    // A 8 FEJEZET – KÖZTÁRSASÁG ÉS CSÁSZÁRSÁG FÖLDKÖZI-TENGERI TÖRTÉNETE (82–93. OLDAL)
+    const CHAPTERS = [
+      {
+        id: 1,
+        type: "choice",
+        flagKey: "ch1",
+        eraStop: 0,
+        badge: "1. fejezet • Kr. e. 753 – Kr. e. 510",
+        title: "Róma születése és a királyság vége",
+        illus: "ch1",
+        getText: () =>
+          "A [[Tiberis|tiberis]] folyó menti kereskedelemből és hét domb falvaiból megszületett Róma (a monda szerint [[Romulus|romulus_remus]] alapította). Kr. e. 510-ben azonban a „Gőgös” király visszaél a hatalmával. Mit tegyen a város?",
+        historyTruth: "Kr. e. 510-ben elűzték a királyt, így Róma köztársaság lett.",
+        choices: [
+          {
+            id: "c1_rep",
+            flagValue: "republic",
+            label: "Elűzzük a gőgös királyt, és választott vezetőkkel köztársaságot alapítunk.",
+            historical: true,
+            deltas: { legiok: 0, szenatus: 10, koznep: 10 },
+            outcome: "Vége a királyságnak! Róma [[köztársaság|koztarsasag]] lett, ahol a [[szenátus|szenatus]] és a polgárok közösen döntenek a város sorsáról.",
+            fact: "A rómaiak Kr. e. 510-ben elűzték a „Gőgös” királyt, így véget ért a királyság kora, és Róma [[köztársaság|koztarsasag]] lett."
+          },
+          {
+            id: "c1_king",
+            flagValue: "limited_king",
+            label: "Megtartjuk a királyt, de a szenátus szigorúan korlátozza a hatalmát.",
+            historical: false,
+            deltas: { legiok: 0, szenatus: 5, koznep: -10 },
+            outcome: "A [[szenátus|szenatus]] egy ideig kordában tartja a királyt, de a köznép bizalmatlan és elégedetlen a királyi uralommal.",
+            fact: "A valóságban a rómaiak annyira megutálták a királyi zsarnokságot, hogy Kr. e. 510-ben végleg elűzték a királyt."
+          }
+        ]
+      },
+      {
+        id: 2,
+        type: "gov",
+        flagKey: "ch2",
+        eraStop: 1,
+        badge: "2. fejezet • Mini-feladat",
+        title: "Ki mit irányítson Rómában?",
+        illus: "ch2",
+        getText: (flags) => {
+          const intro = flags.ch1 === "limited_king"
+            ? "A polgárok végül mégis elűzték a királyt, és közös irányítást követelnek."
+            : "Róma [[köztársaság|koztarsasag]] lett, és egyre erősebb várossá növekszik.";
+          return `${intro} Osztogasd szét helyesen a hatalmat a [[consulok|consul]], a [[szenátus|szenatus]] és a [[népgyűlés|nepgyules]] között!`;
+        },
+        fact: "A római köztársaság élén az évente választott két [[consul|consul]] állt, a [[szenátus|szenatus]] irányította a külpolitikát és a pénzügyeket, a [[népgyűlés|nepgyules]] pedig a törvényjavaslatokról döntött.",
+        historyTruth: "Consulok: hadsereg és kormányzás; Szenátus: külpolitika és pénzügyek; Népgyűlés: törvények."
+      },
+      {
+        id: 3,
+        type: "choice",
+        flagKey: "ch3",
+        eraStop: 2,
+        badge: "3. fejezet • Az első pun háború",
+        title: "Összecsapás Karthágóval Szicíliáért",
+        illus: "ch3",
+        getText: () =>
+          "Róma már egész Itáliát uralja, de a tengeren szembekerült a gazdag [[Karthágóval|karthago]] Szicília birtoklásáért. A [[punok|punok]] kiváló tengerészek, mi viszont szárazföldi gyalogos harcban vagyunk erősek. Mi a terved?",
+        historyTruth: "Csapóhíddal szerelték fel a hajóikat, megnyerték a háborút, és Szicília lett az első provincia.",
+        choices: [
+          {
+            id: "c3_corvus",
+            flagValue: "corvus_win",
+            label: "Csapóhíddal szereljük fel a hajóinkat, hogy gyalogosaink megrohamozhassák a pun hajókat.",
+            historical: true,
+            deltas: { legiok: -5, szenatus: 10, koznep: 10 },
+            outcome: "Zseniális újítás! A [[csapóhíd|csapohid]] miatt tengeren is szárazföldi harcot vívtunk. Megnyertük a háborút, és Szicília lett Róma első [[provinciája|provincia]]!",
+            fact: "Az első pun háborút Róma a [[csapóhíd|csapohid]] bevetésével nyerte meg. Karthágó hadisarcot fizetett, Szicília pedig Róma első [[provinciája|provincia]] lett."
+          },
+          {
+            id: "c3_ram",
+            flagValue: "ram_disaster",
+            label: "Újítás nélkül, nyílt tengeri hajócsatában próbáljuk legyőzni a rutinos pun flottát.",
+            historical: false,
+            deltas: { legiok: -25, szenatus: -15, koznep: -10 },
+            outcome: "Súlyos vereség! A tapasztalt [[pun|punok]] tengerészek elsüllyesztették a római hajókat, rengeteg katonánk odaveszett a tengerben.",
+            fact: "A rómaiak járatlanok voltak a hajózásban, ezért kellett átalakítaniuk a tengeri harcmodort a [[csapóhíd|csapohid]] segítségével."
+          },
+          {
+            id: "c3_deal",
+            flagValue: "sicily_split",
+            label: "Elkerüljük a tengeri csatát, és békés egyezséggel kettéosztjuk Szicíliát Karthágóval.",
+            historical: false,
+            deltas: { legiok: 0, szenatus: -5, koznep: 5 },
+            outcome: "Megkímélted a katonákat és béke maradt, bár a [[szenátus|szenatus]] elégedetlen, mert [[Karthágó|karthago]] továbbra is erős maradt a tengeren.",
+            fact: "A valóságban sem Róma, sem [[Karthágó|karthago]] nem engedett: mindkettő egyedül akarta uralni a Földközi-tenger nyugati medencéjét."
+          }
+        ]
+      },
+      {
+        id: 4,
+        type: "map",
+        flagKey: "ch4",
+        eraStop: 2,
+        badge: "4. fejezet • Mini-feladat (Térkép)",
+        title: "A második pun háború – Hannibál támadása",
+        illus: "ch3",
+        getText: (flags) => {
+          const intro = flags.ch3 === "sicily_split"
+            ? "A szicíliai béke nem tartott sokáig: Hispánia miatt mégis kitört a nagy háború [[Karthágóval|karthago]]."
+            : "A [[punok|punok]] nem nyugodtak bele a vereségbe, és Hispániában újra összecsaptunk velük.";
+          return `${intro} A pun hadvezér, [[Hannibál|hannibal]] harci elefántokkal átkelt az Alpokon, és Itáliát pusztítja! Válassz haditervet a térképen vagy az alábbi gombokkal!`;
+        },
+        fact: "[[Scipio|scipio]] kitűnő haditervével Afrikába hajózott, így a punok hazahívták [[Hannibált|hannibal]]. Kr. e. 202-ben [[Záma|zama]] mellett Róma győzött, később pedig a Földközi-tenger urává vált.",
+        historyTruth: "Scipio Afrikába hajózott, és Kr. e. 202-ben Záma mellett legyőzte Hannibált."
+      },
+      {
+        id: 5,
+        type: "choice",
+        flagKey: "ch5",
+        eraStop: 3,
+        badge: "5. fejezet • A hadsereg válsága és Spartacus",
+        title: "Tönkrement gazdák és rabszolgalázadás",
+        illus: "ch5",
+        getText: () =>
+          "A távoli háborúk miatt a kisbirtokos római polgárok elszegényedtek, így alig van katona. Közben [[Spartacus|spartacus]] [[gladiátor|gladiator]] vezetésével hatalmas rabszolgafelkelés robbant ki Itáliában! Mit lépsz?",
+        historyTruth: "A nincsteleneket is beengedték a légiókba zsoldért, így ütőképes hadsereggel leverték a lázadást.",
+        choices: [
+          {
+            id: "c5_reform",
+            flagValue: "pro_army",
+            label: "A nincstelen polgárokat is felvesszük a légiókba zsoldért, leszereléskor pedig földet kapnak.",
+            historical: true,
+            deltas: { legiok: 15, szenatus: -10, koznep: 10 },
+            outcome: "Új, jól kiképzett [[légiók|legio]] álltak fel! A szegények munkát és [[zsoldot|zsold]] kaptak, de a [[szenátus|szenatus]] aggódik a magas költségek és a hadvezérek hatalma miatt.",
+            fact: "Egy consul bevezette, hogy a nincstelenek is lehetnek katonák: 16 évig [[zsoldot|zsold]] kaptak, majd [[veteránként|veteran]] földet. [[Spartacus|spartacus]] felkelését több év harc után leverték."
+          },
+          {
+            id: "c5_oldway",
+            flagValue: "force_farmers",
+            label: "Nem változtatunk: továbbra is a tönkrement kisbirtokosokat kényszerítjük katonáskodásra.",
+            historical: false,
+            deltas: { legiok: -15, szenatus: 5, koznep: -25 },
+            outcome: "A kisbirtokosok teljesen tönkrementek, a katonák felszerelés nélkül álltak ki, a köznép pedig lázong Róma utcáin!",
+            fact: "A kisbirtokosokra épülő régi hadsereg már nem tudta megvédeni a hatalmas birodalmat, ezért volt elkerülhetetlen a hadsereg átalakítása."
+          },
+          {
+            id: "c5_free",
+            flagValue: "spartacus_deal",
+            label: "Tárgyalunk Spartacusszal: szabadon elengedjük a lázadókat Itáliából, ha leteszik a fegyvert.",
+            historical: false,
+            deltas: { legiok: 0, szenatus: -20, koznep: 10 },
+            outcome: "Elkerültük a véres harcot és a nép fellélegzett, de a nagybirtokos szenátorok dühöngenek a rabszolgák elvesztése miatt!",
+            fact: "A valóságban a római állam nem tárgyalt a lázadó rabszolgákkal: [[Spartacus|spartacus]] serege több évig harcolt, de a döntő csatában vereséget szenvedett."
+          },
+          {
+            id: "c5_merc",
+            flagValue: "mercenaries",
+            label: "Külföldi zsoldosokat fogadunk fel a kincstárból a rabszolgalázadás leverésére.",
+            historical: false,
+            deltas: { legiok: 5, szenatus: -15, koznep: -5 },
+            outcome: "A zsoldosok segítettek rendet tenni, de kiürült a kincstár, és a római polgárok sem örülnek az idegen fegyvereseknek.",
+            fact: "A valóságban Róma saját szegény polgáraiból szervezett ütőképes, 6000 fős [[légiókból|legio]] álló hivatásos hadsereget."
+          }
+        ]
+      },
+      {
+        id: 6,
+        type: "choice",
+        flagKey: "ch6",
+        eraStop: 3,
+        badge: "6. fejezet • Kr. e. 49 – Kr. e. 44",
+        title: "Julius Caesar – „A kocka el van vetve”",
+        illus: "ch6",
+        getText: (flags) => {
+          const intro = flags.ch5 === "pro_army"
+            ? "Az új hivatásos katonák már jobban bíznak a hadvezérükben, mint a szenátusban."
+            : "A válságok után minden szem a legsikeresebb hadvezérre szegeződik.";
+          return `${intro} [[Julius Caesar|julius_caesar]] meghódította [[Galliát|gallia]], de a [[szenátus|szenatus]] megparancsolta neki, hogy bocsássa el a seregét. Caesar a [[Rubicon|rubicon]] folyónál áll. Kinek az oldalára állsz?`;
+        },
+        historyTruth: "Caesar átlépte a Rubicont, átvette a hatalmat, segítette a szegényeket, de Kr. e. 44-ben meggyilkolták.",
+        choices: [
+          {
+            id: "c6_caesar",
+            flagValue: "caesar_rule",
+            label: "Caesar mellé állunk: földet és ingyengabonát ad a szegényeknek, és bevezeti a Julianus-naptárt.",
+            historical: true,
+            deltas: { legiok: -5, szenatus: -15, koznep: 20 },
+            outcome: "A polgárháborúban néhány [[légió|legio]] megsérült, és a [[szenátus|szenatus]] feldühödött, de a köznép ünnepli Caesart a földosztásért és a munkát adó építkezésekért!",
+            fact: "[[Julius Caesar|julius_caesar]] átlépte a [[Rubicont|rubicon]], átvette az állam vezetését, földet és ingyengabonát adott, és bevezette a [[Julianus-naptárt|julianus_naptar]]. Kr. e. 44-ben azonban a köztársaság hívei meggyilkolták."
+          },
+          {
+            id: "c6_senate",
+            flagValue: "senate_defend",
+            label: "A szenátus mellé állunk: megvédjük a köztársaságot és elutasítjuk Caesar egyeduralmát.",
+            historical: false,
+            deltas: { legiok: -10, szenatus: 20, koznep: -10 },
+            outcome: "Kemény küzdelemben megvédtétek a [[szenátus|szenatus]] hatalmát, de a szegények csalódottak, mert elmaradt a földosztás és az ingyengabona.",
+            fact: "A valóságban [[Julius Caesar|julius_caesar]] győzött a polgárháborúban, a megfélemlített [[szenátus|szenatus]] pedig átadta neki a hatalmat."
+          },
+          {
+            id: "c6_comp",
+            flagValue: "rubicon_pact",
+            label: "Békés egyezséget javasolunk: Caesar letegye a fegyvert, cserébe megválasztják consulnak.",
+            historical: false,
+            deltas: { legiok: 0, szenatus: 5, koznep: 5 },
+            outcome: "Sikerült elkerülni a véres polgárháborút! Mindkét oldal engedett egy kicsit, így a [[légiók|legio]] sértetlenek maradtak.",
+            fact: "A valóságban sem a [[szenátus|szenatus]], sem Caesar nem engedett, ezért belső háború tört ki Rómában."
+          }
+        ]
+      },
+      {
+        id: 7,
+        type: "choice",
+        flagKey: "ch7",
+        eraStop: 4,
+        badge: "7. fejezet • A császárság születése",
+        title: "Köztársaság vagy Császárság?",
+        illus: "ch7",
+        getText: (flags) => {
+          let intro = "Kr. e. 44-ben meggyilkolták Caesart, majd a belső harcokból fogadott fia, Octavianus került ki győztesen.";
+          if (flags.ch6 === "senate_defend") {
+            intro = "Bár megvédtétek a szenátust, újabb hatalmi viták fenyegetik a békét. Az ifjú Octavianus rendet és nyugalmat ígér.";
+          } else if (flags.ch6 === "rubicon_pact") {
+            intro = "A békés egyezség után évek teltek el, most pedig a népszerű Octavianus áll elő az új államrend tervével.";
+          }
+          return `${intro} Milyen kormányzással teremtsünk tartós békét Rómában?`;
+        },
+        historyTruth: "Octavianus felvette az Augustus címet, látszólag megmaradt a köztársaság, de megkezdődött a császárság és a Római Béke.",
+        choices: [
+          {
+            id: "c7_augustus",
+            flagValue: "augustus_pax",
+            label: "Augustus irányít, de tiszteletben tartja a szenátust; fürdőket épít, ingyengabonát ad és békét teremt.",
+            historical: true,
+            deltas: { legiok: 0, szenatus: 5, koznep: 15 },
+            outcome: "Beköszöntött a [[Római Béke|romai_beke]]! A nép munkát és szórakozást kapott, a [[szenátus|szenatus]] megnyugodott, és [[Maecenas|mecenas]] támogatásával felvirágzott a kultúra.",
+            fact: "Octavianus felvette az [[Augustus|augustus]] címet, és megteremtette a [[Római Békét|romai_beke]]. Bár látszólag helyreállt a köztársaság, uralmával megkezdődött a császárság kora."
+          },
+          {
+            id: "c7_tyrant",
+            flagValue: "tyrant_rule",
+            label: "Kegyetlen egyeduralmat vezetünk be: elkobozzuk a szenátorok vagyonát és mindenkit megfélemlítünk.",
+            historical: false,
+            deltas: { legiok: -10, szenatus: -30, koznep: -15 },
+            outcome: "Rettenetes zsarnokság! A [[szenátus|szenatus]] és a nép gyűlöli az uralkodót, a katonák között is zúgolódás támadt.",
+            fact: "Augustus után sajnos valóban akadtak ilyen zsarnokok, például [[Nero|nero]], aki sok előkelőt megöletett és elvette a vagyonukat."
+          },
+          {
+            id: "c7_rep",
+            flagValue: "true_republic",
+            label: "Visszaállítjuk a régi köztársaságot két consullal, de magas adókkal tartjuk fenn a nagy sereget.",
+            historical: false,
+            deltas: { legiok: -5, szenatus: 15, koznep: -10 },
+            outcome: "A [[szenátus|szenatus]] örül a régi szabadságnak, de a magas adók miatt a köznép morgolódik, a hadsereg irányítása pedig lassabb lett.",
+            fact: "A hatalmas birodalmat a régi, évente cserélődő városi tisztségviselőkkel már nagyon nehéz volt kormányozni, ezért alakult ki a császárság."
+          }
+        ]
+      },
+      {
+        id: 8,
+        type: "choice",
+        flagKey: "ch8",
+        eraStop: 4,
+        badge: "8. fejezet • A birodalom virágkora",
+        title: "A hatalmas birodalom és a provinciák",
+        illus: "ch8",
+        getText: (flags) => {
+          const intro = flags.ch7 === "true_republic"
+            ? "A megújított köztársaság óriási területeket ural a Földközi-tenger körül."
+            : "A császárság tovább gyarapodott, később [[Traianus|traianus]] idején éri el legnagyobb kiterjedését.";
+          return `${intro} Sok meghódított nép él a [[provinciákban|provincia]]. Hogyan irányítsuk őket Rómából?`;
+        },
+        historyTruth: "Helytartókat és adószedőket küldtek, utakat és vízvezetékeket építettek, így a népek lassan rómaiakká lettek.",
+        choices: [
+          {
+            id: "c8_romanize",
+            flagValue: "romanize",
+            label: "Helytartót és adószedőt küldünk, közben utakat, vízvezetékeket építünk és bevonjuk őket a kereskedelembe.",
+            historical: true,
+            deltas: { legiok: 0, szenatus: 10, koznep: 10 },
+            outcome: "Bölcs kormányzás! A [[provinciák|provincia]] adót fizetnek, cserébe élvezik a római utakat, vízvezetékeket és békét – lakóik lassan rómaiakká válnak.",
+            fact: "A császárok katonai helytartókkal és gazdasági tisztviselőkkel irányították a [[provinciákat|provincia]]. A fejlett római kultúra, a latin nyelv és a kereskedelem összekapcsolta a birodalmat."
+          },
+          {
+            id: "c8_plunder",
+            flagValue: "plunder",
+            label: "Csak kíméletlen adókat szedünk a provinciáktól, és nem építünk náluk sem utakat, sem vízvezetékeket.",
+            historical: false,
+            deltas: { legiok: -20, szenatus: 10, koznep: -15 },
+            outcome: "Sorozatos lázadások törtek ki a [[provinciákban|provincia]]! A [[légióknak|legio]] folyamatosan harcolniuk kell, és a kereskedelem is visszaesett.",
+            fact: "A valóságban a meghódított népek azért tudtak beilleszkedni a birodalomba, mert a római kultúra, az utak és a kereskedelem előnyeit is élvezhették."
+          },
+          {
+            id: "c8_allies",
+            flagValue: "free_allies",
+            label: "Nagy önállóságot és alacsony adót adunk a tartományoknak, hogy békés szövetségeseink maradjanak.",
+            historical: false,
+            deltas: { legiok: 5, szenatus: -10, koznep: 10 },
+            outcome: "A szövetséges népek szívesen segítenek a határok védelmében, de kevesebb adó folyik be Rómába, ami miatt a [[szenátus|szenatus]] panaszkodik.",
+            fact: "A valóságban a [[provinciák|provincia]] adófizető tartományok voltak, amelyeket közvetlenül Rómából kinevezett tisztségviselők irányítottak."
+          }
+        ]
+      }
+    ];
+
+    // 24 EGYEDI BUKÁS-BEFEJEZÉS (8 fejezet × 3 erőforrás) – pontosan oda szabva, ahol és ami elromlott
+    const FAIL_ENDINGS = {
+      1: {
+        legiok: {
+          title: "⚔️ A hét domb eleste",
+          story: "Róma védtelen maradt a szomszédos itáliai népekkel szemben. Az ifjú várost elfoglalták, így a Tiberis partján sosem született meg a nagy birodalom."
+        },
+        szenatus: {
+          title: "🏛️ A király visszatérése",
+          story: "A szenátus szétesett, a gőgös király pedig idegen segítséggel visszaszerezte a trónt. A köztársaság álma már a kezdeteknél szertefoszlott."
+        },
+        koznep: {
+          title: "👥 Üres utcák a Tiberis partján",
+          story: "A csalódott polgárok elhagyták a várost, és új településeket alapítottak Itáliában. Róma apró, jelentéktelen pásztorfaluvá zsugorodott."
+        }
+      },
+      2: {
+        legiok: {
+          title: "⚔️ Védtelen köztársaság",
+          story: "A szervezetlenség miatt nem maradt elég katona a város védelmére. A szomszédos népek már az elején megállították Róma felemelkedését."
+        },
+        szenatus: {
+          title: "🏛️ Káosz a fórumon",
+          story: "A tisztségviselők és a szenátus nem tudtak megegyezni a feladatokról. A kincstár kiürült, a fiatal köztársaság pedig belső vitákban összeomlott."
+        },
+        koznep: {
+          title: "👥 Elégedetlen polgárok",
+          story: "A köznép elvesztette bizalmát az új városvezetésben. A népgyűléseken eluralkodott a zűrzavar, így Róma irányíthatatlanná vált."
+        }
+      },
+      3: {
+        legiok: {
+          title: "⚔️ Elsüllyedt flotta Szicíliánál",
+          story: "Az első pun háború tengeri csatáiban odavesztek a római katonák. Karthágó uralma alá vonta Szicíliát és az egész nyugati Földközi-tengert."
+        },
+        szenatus: {
+          title: "🏛️ Karthágó békefeltételei",
+          story: "A szenátus kifogyott a pénzből és a tekintélyből. Rómának súlyos hadisarcot kellett fizetnie a punoknak, és le kellett mondania a tengerről."
+        },
+        koznep: {
+          title: "👥 Kimerült város",
+          story: "A súlyos tengeri veszteségek megtörték a római polgárok kitartását. A nép azonnali békét követelt, így Karthágó maradt a tenger ura."
+        }
+      },
+      4: {
+        legiok: {
+          title: "⚔️ Hannibál Róma kapuinál!",
+          story: "A pun hadvezér és harci elefántjai szétverték az utolsó római légiókat is. Róma meghódolt, a Földközi-tenger ura Karthágó lett!"
+        },
+        szenatus: {
+          title: "🏛️ Pánik a szenátusban",
+          story: "Hannibál győzelmei után pánik tört ki a szenátusban. Közös haditerv híján Róma szövetségesei elpártoltak, Itália pedig darabokra szakadt."
+        },
+        koznep: {
+          title: "👥 Itália pusztulása",
+          story: "A pun sereg évekig pusztította a földeket. Az éhező és elkeseredett köznép elvesztette a hitét, és megnyitotta a város kapuit a béke reményében."
+        }
+      },
+      5: {
+        legiok: {
+          title: "⚔️ Spartacus győzelme",
+          story: "A legyengült légiók nem bírtak a gladiátorok hatalmas seregével. Spartacus felkelői uralmuk alá vonták Dél-Itáliát, Róma hatalma pedig megtört."
+        },
+        szenatus: {
+          title: "🏛️ Összeomló államkincstár",
+          story: "A lázadás és a viták miatt a szenátorok elvesztették vagyonukat és befolyásukat. A köztársaság irányítása megbénult."
+        },
+        koznep: {
+          title: "👥 A kisbirtokosok lázadása",
+          story: "A háborúkban tönkrement római gazdák fellázadtak Róma utcáin. A belső zűrzavarban összeomlott a római köztársaság rendje."
+        }
+      },
+      6: {
+        legiok: {
+          title: "⚔️ Elvérzett légiók a Rubicon után",
+          story: "A rómaiak egymás elleni polgárháborújában felőrlődött a hadsereg. A meghódított népek kihasználták Róma gyengeségét, és sorra elszakadtak."
+        },
+        szenatus: {
+          title: "🏛️ A szenátus végső bukása",
+          story: "A szenátus minden hatalmát és tekintélyét elvesztette a polgárháború viharában. A régi római törvények többé nem működtek."
+        },
+        koznep: {
+          title: "👥 A fórum haragja",
+          story: "Az elmaradt földosztás és a polgárháború ínsége miatt a köznép fellázadt. A lázongások elsodorták Róma vezetőit."
+        }
+      },
+      7: {
+        legiok: {
+          title: "⚔️ Lázadó hadsereg",
+          story: "A kimerült légiók megtagadták az engedelmességet. A határok védtelenek maradtak, a hatalmas birodalom pedig részekre szakadt."
+        },
+        szenatus: {
+          title: "🏛️ Összeesküvés a palotában",
+          story: "A megfélemlített és kifosztott szenátorok összeesküvést szőttek az uralkodó ellen. Róma újabb véres polgárháborúba süllyedt."
+        },
+        koznep: {
+          title: "👥 Nincs kenyér, nincs béke",
+          story: "A súlyos adók és a zsarnokság miatt fellázadt a római köznép. A Római Béke kora sosem köszöntött be."
+        }
+      },
+      8: {
+        legiok: {
+          title: "⚔️ Lázadások a provinciákban",
+          story: "A megfogyatkozott légiók már nem tudták megfékezni a fellázadt provinciákat. A tartományok sorra kiszakadtak Róma uralma alól."
+        },
+        szenatus: {
+          title: "🏛️ Kiürült birodalmi kincstár",
+          story: "Adóbevételek és erős vezetés nélkül a hatalmas birodalom fenntarthatatlanná vált. A provinciák önálló államokra bomlottak."
+        },
+        koznep: {
+          title: "👥 Széthulló birodalom",
+          story: "Mind Rómában, mind a tartományokban elszabadult az elégedetlenség. A népek nem fogadták el Róma uralmát, és a birodalom szétesett."
+        }
+      }
+    };
+
+    /* ==========================================================================
+       2. WEB AUDIO API – ALAPBÓL NÉMÍTOTT JELZŐHANGOK
+       ========================================================================== */
+    let soundOn = false;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === "good") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.09);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === "bad") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.2);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === "win") {
+          [523, 659, 784, 1046].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(freq, now + i * 0.09);
+            g.gain.setValueAtTime(0.07, now + i * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.24);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + i * 0.09);
+            o.stop(now + i * 0.09 + 0.24);
+          });
+        }
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       3. FISHER–YATES KEVERÉS, ÁLLAPOTKEZELÉS ÉS MENTÉS
+       ========================================================================== */
+    const SAVE_KEY = "roma_jatek_v2_state";
+    const SNI_KEY = "roma_jatek_v2_sni";
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildShuffledOrders() {
+      const orders = {};
+      CHAPTERS.forEach(ch => {
+        if (ch.type === "choice") {
+          orders["ch_" + ch.id] = shuffleArray(ch.choices.map(c => c.id));
+        } else if (ch.type === "gov") {
+          orders["ch_" + ch.id] = shuffleArray(GOV_TASKS.map(t => t.id));
+        } else if (ch.type === "map") {
+          orders["ch_" + ch.id] = shuffleArray(MAP_PLANS.map(r => r.id));
+        }
+      });
+      return orders;
+    }
+
+    function createFreshState() {
+      return {
+        version: 2,
+        screen: "start", // start | chapter | feedback | fail | victory
+        playerName: "Római Polgár",
+        familyId: null,
+        chapterIndex: 0,
+        stats: { legiok: 45, szenatus: 40, koznep: 40 },
+        flags: {},
+        log: [],
+        shuffledOrders: buildShuffledOrders(),
+        abilityUsed: false,
+        activeHint: null,
+        lastFeedback: null,
+        failStatKey: null,
+        failChapterId: null
+      };
+    }
+
+    let state = createFreshState();
+    let selectedGovAnswers = {};
+    let selectedMapPlanId = null;
+
+    function clampStat(val) {
+      return Math.max(0, Math.min(100, val));
+    }
+
+    function saveState() {
+      try {
+        if (state.screen === "start") {
+          localStorage.removeItem(SAVE_KEY);
+        } else {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        }
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (
+          parsed &&
+          parsed.version === 2 &&
+          parsed.stats &&
+          typeof parsed.stats.legiok === "number" &&
+          typeof parsed.chapterIndex === "number" &&
+          Array.isArray(parsed.log)
+        ) {
+          if (!parsed.shuffledOrders) parsed.shuffledOrders = buildShuffledOrders();
+          if (!parsed.flags || typeof parsed.flags !== "object") parsed.flags = {};
+          if (typeof parsed.abilityUsed !== "boolean") parsed.abilityUsed = false;
+          if (!parsed.activeHint) parsed.activeHint = null;
+          return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function getCurrentFamily() {
+      return FAMILIES.find(f => f.id === state.familyId) || FAMILIES[1];
+    }
+
+    // Aktív nemzetségi képesség (Madárjóslat / Felderítők jelentése / Szenátusi támogatás)
+    function computeFamilyHint(ch, abilityType) {
+      let candidates = [];
+      if (ch.type === "choice") {
+        candidates = ch.choices.map(c => ({
+          id: c.id,
+          historical: c.historical,
+          net: (c.deltas.legiok || 0) + (c.deltas.szenatus || 0) + (c.deltas.koznep || 0)
+        }));
+      } else if (ch.type === "map") {
+        candidates = MAP_PLANS.map(r => {
+          const d = r.getResult(state.flags).deltas;
+          return {
+            id: r.id,
+            historical: r.historical,
+            net: (d.legiok || 0) + (d.szenatus || 0) + (d.koznep || 0)
+          };
+        });
+      }
+      if (candidates.length === 0) return null;
+
+      if (abilityType === "active_spy") {
+        const worst = candidates.reduce((a, b) => (b.net < a.net ? b : a), candidates[0]);
+        if (worst.net <= -10) {
+          return {
+            chapterId: ch.id,
+            optionId: worst.id,
+            kind: "danger",
+            banner: "🔭 Valerius felderítők jelentése: nagy veszélyt szúrtak ki! A pirossal jelölt döntés súlyos veszteséggel jár.",
+            tag: "⚠️ Felderítők figyelmeztetése: súlyos veszteség várható!"
+          };
+        }
+        const best = candidates.reduce((a, b) => (b.net > a.net || (b.net === a.net && b.historical) ? b : a), candidates[0]);
+        return {
+          chapterId: ch.id,
+          optionId: best.id,
+          kind: "good",
+          banner: "🔭 Valerius felderítők jelentése: itt nincs halálos csapda, a legbiztonságosabb utat zölddel jelölték.",
+          tag: "🔭 Felderítők ajánlása: biztos döntés"
+        };
+      }
+
+      if (abilityType === "active_oracle") {
+        const best = candidates.reduce((a, b) => (b.net > a.net || (b.net === a.net && b.historical) ? b : a), candidates[0]);
+        return {
+          chapterId: ch.id,
+          optionId: best.id,
+          kind: "good",
+          banner: "🦅 Az augur megfigyelte a madarak röptét: kedvező jel mutatta meg Róma legjobb útját!",
+          tag: "🦅 Madárjóslat: ez a döntés erősíti legjobban Rómát!"
+        };
+      }
+      return null;
+    }
+
+    function renderActiveAbilityHtml(ch) {
+      const fam = getCurrentFamily();
+      const isHintAbility = fam.abilityType === "active_oracle" || fam.abilityType === "active_spy";
+      const isBoostAbility = fam.abilityType === "active_boost";
+
+      if (state.activeHint && state.activeHint.chapterId === ch.id) {
+        return `<div class="hint-banner">${formatRichText(state.activeHint.banner)}</div>`;
+      }
+      if (state.abilityUsed) {
+        return "";
+      }
+      if (isHintAbility && (ch.type === "choice" || ch.type === "map")) {
+        const btnText = fam.abilityType === "active_oracle"
+          ? "🦅 Madárjóslat kérése (1× használható a játékban)"
+          : "🔭 Felderítők kiküldése (1× használható a játékban)";
+        return `
+          <div class="ability-bar">
+            <button type="button" id="btn-use-ability" class="ability-btn">${btnText}</button>
+          </div>
+        `;
+      }
+      if (isBoostAbility) {
+        return `
+          <div class="ability-bar">
+            <button type="button" id="btn-use-ability" class="ability-btn">⚖️ Fabius szenátusi támogatása: +12 a leggyengébb erőforrásnak (1× használható)</button>
+          </div>
+        `;
+      }
+      return "";
+    }
+
+    function bindActiveAbilityBtn(ch) {
+      const btn = document.getElementById("btn-use-ability");
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        const fam = getCurrentFamily();
+        if (state.abilityUsed) return;
+        playTone("good");
+        state.abilityUsed = true;
+
+        if (fam.abilityType === "active_boost") {
+          const weakestKey = Object.keys(STAT_META)
+            .sort((a, b) => state.stats[a] - state.stats[b])[0];
+          state.stats[weakestKey] = clampStat(state.stats[weakestKey] + 12);
+          state.activeHint = {
+            chapterId: ch.id,
+            optionId: null,
+            kind: "boost",
+            banner: `⚖️ Fabius szenátusi támogatása aktiválódott! Meg erősödött a leggyengébb támaszod (+12 ${STAT_META[weakestKey].emoji} ${STAT_META[weakestKey].label}).`
+          };
+        } else {
+          state.activeHint = computeFamilyHint(ch, fam.abilityType);
+        }
+
+        saveState();
+        render();
+      });
+    }
+
+    /* ==========================================================================
+       4. BIZTONSÁGOS SZÓSZEDET-PARSER: [[megjelenő szó|kulcs]]
+       ========================================================================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatRichText(text) {
+      if (!text) return "";
+      const safe = escapeHtml(text);
+      return safe.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, display, key) => {
+        const cleanKey = key.trim();
+        const cleanDisplay = display.trim();
+        return `<button type="button" class="glossary-term" data-term="${cleanKey}">${cleanDisplay}</button>`;
+      });
+    }
+
+    /* ==========================================================================
+       5. HUD: 3 ERŐFORRÁS (LÉGIÓK, SZENÁTUS, KÖZNÉP) + 5 KORSZAKOS IDŐVONAL
+       ========================================================================== */
+    const hudGamePart = document.getElementById("hud-game-part");
+    const mainArea = document.getElementById("main-area");
+
+    const STAT_META = {
+      legiok: { label: "Légiók", emoji: "⚔️" },
+      szenatus: { label: "Szenátus", emoji: "🏛️" },
+      koznep: { label: "Köznép", emoji: "👥" }
+    };
+
+    const ERA_STOPS = [
+      { short: "Alapítás", x: 38 },
+      { short: "Köztársaság", x: 118 },
+      { short: "Pun háb.", x: 198 },
+      { short: "Válság", x: 278 },
+      { short: "Császárkor", x: 358 }
+    ];
+
+    function renderHUD() {
+      if (state.screen === "start") {
+        hudGamePart.style.display = "none";
+        return;
+      }
+      hudGamePart.style.display = "block";
+
+      const statsHtml = Object.keys(STAT_META).map(key => {
+        const val = state.stats[key];
+        const color = val <= 20 ? "var(--danger)" : (val <= 45 ? "var(--gold)" : "var(--olive)");
+        return `
+          <div class="stat-card ${val <= 20 ? "low" : ""}">
+            <div class="stat-top">
+              <span>${STAT_META[key].emoji} ${STAT_META[key].label}</span>
+              <span>${val}</span>
+            </div>
+            <div class="stat-bar-bg">
+              <div class="stat-bar-fill" style="width:${val}%; background-color:${color};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      let currentStop = 0;
+      if (state.screen === "victory") {
+        currentStop = 4;
+      } else {
+        const ch = CHAPTERS[Math.min(state.chapterIndex, CHAPTERS.length - 1)];
+        currentStop = ch ? ch.eraStop : 0;
+      }
+
+      const activeLineX = ERA_STOPS[currentStop].x;
+      const nodesSvg = ERA_STOPS.map((stop, idx) => {
+        const isDone = idx < currentStop;
+        const isCurr = idx === currentStop;
+        const fill = isCurr ? "#7c1d26" : (isDone ? "#355e3b" : "#d4c4a8");
+        const r = isCurr ? 7.5 : 5.5;
+        const textFill = isCurr ? "#7c1d26" : "#5a4a42";
+        const weight = isCurr ? "700" : "600";
+        return `
+          ${isCurr ? `<circle cx="${stop.x}" cy="15" r="11" fill="#7c1d26" opacity="0.18"/>` : ""}
+          <circle cx="${stop.x}" cy="15" r="${r}" fill="${fill}" stroke="#faf6ee" stroke-width="1.5"/>
+          <text x="${stop.x}" y="34" text-anchor="middle" font-size="9.5" font-weight="${weight}" fill="${textFill}">${stop.short}</text>
+        `;
+      }).join("");
+
+      hudGamePart.innerHTML = `
+        <div class="stats-row">${statsHtml}</div>
+        <div class="route-svg-wrap">
+          <svg viewBox="0 0 396 40" role="img" aria-label="Róma korszakai: Alapítás, Köztársaság, Pun háborúk, Válság, Császárkor">
+            <line x1="38" y1="15" x2="358" y2="15" stroke="#d4c4a8" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="38" y1="15" x2="${activeLineX}" y2="15" stroke="#355e3b" stroke-width="3.5" stroke-linecap="round"/>
+            ${nodesSvg}
+          </svg>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       6. KÉPERNYŐK RENDERELÉSE
+       ========================================================================== */
+    function render() {
+      renderHUD();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (state.screen === "start") renderStart();
+      else if (state.screen === "chapter") renderChapter();
+      else if (state.screen === "feedback") renderFeedback();
+      else if (state.screen === "fail") renderFailEnding();
+      else if (state.screen === "victory") renderVictory();
+
+      bindGlossaryClicks();
+    }
+
+    // KEZDŐKÉPERNYŐ
+    function renderStart() {
+      const saved = loadState();
+      const continueHtml = saved
+        ? `<button type="button" id="btn-continue" class="btn-secondary" style="margin-bottom: 14px;">
+             ▶ Folytatás (${escapeHtml(saved.playerName)} – ${Math.min(saved.chapterIndex + 1, CHAPTERS.length)}. fejezet)
+           </button>`
+        : "";
+
+      const familiesHtml = FAMILIES.map(f => `
+        <button type="button" class="family-btn" data-family="${f.id}">
+          <span class="family-name">${f.name}</span>
+          <span class="family-desc">${f.desc}</span>
+        </button>
+      `).join("");
+
+      mainArea.innerHTML = `
+        <div class="scene-illus decor-only">${ILLUSTRATIONS.start}</div>
+        <span class="chapter-badge">5. osztály • Történelmi döntésjáték</span>
+        <h1 class="scene-title">Róma sorsa a kezedben</h1>
+        <div class="story-card">
+          <p>${formatRichText("Irányítsd Rómát a városalapítástól a hatalmas birodalomig! Tartsd egyensúlyban a [[légiókat|legio]], a [[szenátust|szenatus]] és a köznépet – vigyázz, mert ami az egyiknek tetszik, az a másiknak gyakran nem!")}</p>
+        </div>
+        <div class="glossary-tip">💡 Tipp: a színes, félkövér szavakra koppintva elolvashatod a jelentésüket.</div>
+
+        ${continueHtml}
+
+        <label for="player-name-input" style="font-weight:700; font-size:0.9rem; display:block; margin-bottom:5px;">
+          Neved a zárókártyához (nem kötelező):
+        </label>
+        <input id="player-name-input" class="input-box" type="text" maxlength="24" placeholder="Pl. Márk vagy Eszter" value="${state.playerName === "Római Polgár" ? "" : escapeHtml(state.playerName)}" />
+
+        <h2 style="font-size:1.05rem; margin-bottom:8px;">Válassz római nemzetséget (mindegyik egyedi erősséggel bír):</h2>
+        <div class="choices-col">${familiesHtml}</div>
+      `;
+
+      if (saved) {
+        document.getElementById("btn-continue").addEventListener("click", () => {
+          playTone("click");
+          state = saved;
+          render();
+        });
+      }
+
+      document.querySelectorAll("[data-family]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playTone("good");
+          const nameInput = document.getElementById("player-name-input").value.trim();
+          const familyId = btn.getAttribute("data-family");
+          const fam = FAMILIES.find(f => f.id === familyId) || FAMILIES[1];
+
+          state = createFreshState();
+          state.playerName = nameInput || "Római Polgár";
+          state.familyId = familyId;
+          if (fam.startBonus) {
+            state.stats[fam.startBonus.stat] = clampStat(
+              state.stats[fam.startBonus.stat] + fam.startBonus.amount
+            );
+          }
+          state.screen = "chapter";
+          saveState();
+          render();
+        });
+      });
+    }
+
+    // FEJEZETEK RENDERELÉSE
+    function renderChapter() {
+      const ch = CHAPTERS[state.chapterIndex];
+      if (!ch) {
+        state.screen = "victory";
+        render();
+        return;
+      }
+
+      if (ch.type === "choice") {
+        const orderKey = "ch_" + ch.id;
+        if (!state.shuffledOrders[orderKey]) {
+          state.shuffledOrders[orderKey] = shuffleArray(ch.choices.map(c => c.id));
+          saveState();
+        }
+        const orderedChoices = state.shuffledOrders[orderKey]
+          .map(id => ch.choices.find(c => c.id === id))
+          .filter(Boolean);
+
+        const hint = state.activeHint && state.activeHint.chapterId === ch.id ? state.activeHint : null;
+        const letters = ["A", "B", "C", "D"];
+        const choicesHtml = orderedChoices.map((c, idx) => {
+          const isHinted = hint && hint.optionId === c.id;
+          const hintClass = isHinted ? (hint.kind === "danger" ? "hint-danger" : "hint-good") : "";
+          const hintTagHtml = isHinted
+            ? `<span class="choice-hint-tag ${hint.kind}">${escapeHtml(hint.tag)}</span>`
+            : "";
+          return `
+            <button type="button" class="choice-btn ${hintClass}" data-choice-id="${c.id}">
+              <span class="choice-letter">${letters[idx]}</span>
+              <span class="choice-text">${escapeHtml(c.label)}${hintTagHtml}</span>
+            </button>
+          `;
+        }).join("");
+
+        mainArea.innerHTML = `
+          <div class="scene-illus decor-only">${ILLUSTRATIONS[ch.illus]}</div>
+          <span class="chapter-badge">${ch.badge}</span>
+          <h2 class="scene-title">${ch.title}</h2>
+          <div class="glossary-tip">💡 Tipp: a színes, félkövér szavakra koppintva elolvashatod a jelentésüket.</div>
+          <div class="story-card"><p>${formatRichText(ch.getText(state.flags))}</p></div>
+          ${renderActiveAbilityHtml(ch)}
+          <div class="choices-col">${choicesHtml}</div>
+        `;
+
+        bindActiveAbilityBtn(ch);
+
+        document.querySelectorAll("[data-choice-id]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const cId = btn.getAttribute("data-choice-id");
+            const c = ch.choices.find(x => x.id === cId);
+            if (!c) return;
+            applyOutcomeAndAdvance(ch, {
+              flagValue: c.flagValue,
+              choiceLabel: c.label,
+              historical: c.historical,
+              deltas: c.deltas,
+              outcome: c.outcome,
+              fact: c.fact,
+              extraHtml: ""
+            });
+          });
+        });
+      } else if (ch.type === "gov") {
+        renderGovMiniGame(ch);
+      } else if (ch.type === "map") {
+        renderMapMiniGame(ch);
+      }
+    }
+
+    // 2. FEJEZET – MINI-FELADAT 1: KÖZTÁRSASÁGI HATALOMMEGOSZTÁS
+    function renderGovMiniGame(ch) {
+      const orderKey = "ch_" + ch.id;
+      if (!state.shuffledOrders[orderKey]) {
+        state.shuffledOrders[orderKey] = shuffleArray(GOV_TASKS.map(t => t.id));
+        saveState();
+      }
+      const orderedTasks = state.shuffledOrders[orderKey]
+        .map(id => GOV_TASKS.find(t => t.id === id))
+        .filter(Boolean);
+
+      const answeredCount = Object.keys(selectedGovAnswers).length;
+
+      const cardsHtml = orderedTasks.map((task, idx) => {
+        const chosenBody = selectedGovAnswers[task.id] || null;
+        const btnsHtml = GOV_BODIES.map(b => `
+          <button type="button" class="gov-opt-btn ${chosenBody === b.id ? "selected" : ""}" data-gov-task="${task.id}" data-gov-body="${b.id}">
+            ${b.label}
+          </button>
+        `).join("");
+
+        return `
+          <div class="gov-card">
+            <div class="gov-task-title">${idx + 1}. ${escapeHtml(task.task)}</div>
+            <div class="gov-options">${btnsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      mainArea.innerHTML = `
+        <div class="scene-illus decor-only">${ILLUSTRATIONS.ch2}</div>
+        <span class="chapter-badge">${ch.badge}</span>
+        <h2 class="scene-title">${ch.title}</h2>
+        <div class="story-card"><p>${formatRichText(ch.getText(state.flags))}</p></div>
+        ${renderActiveAbilityHtml(ch)}
+
+        ${cardsHtml}
+
+        <button type="button" id="btn-gov-submit" class="btn-primary" ${answeredCount < GOV_TASKS.length ? "disabled" : ""}>
+          ${answeredCount < GOV_TASKS.length ? `Még ${GOV_TASKS.length - answeredCount} feladatot ossz ki!` : "Kész, lépjen életbe a rend!"}
+        </button>
+      `;
+
+      bindActiveAbilityBtn(ch);
+
+      document.querySelectorAll("[data-gov-task]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playTone("click");
+          const tId = btn.getAttribute("data-gov-task");
+          const bId = btn.getAttribute("data-gov-body");
+          selectedGovAnswers[tId] = bId;
+          renderGovMiniGame(ch);
+          bindGlossaryClicks();
+        });
+      });
+
+      document.getElementById("btn-gov-submit").addEventListener("click", () => {
+        let correctCount = 0;
+        const reviewItems = GOV_TASKS.map(t => {
+          const picked = selectedGovAnswers[t.id];
+          const isOk = picked === t.correct;
+          if (isOk) correctCount++;
+          const pickedLabel = (GOV_BODIES.find(b => b.id === picked) || {}).label || "";
+          return `
+            <div class="review-item ${isOk ? "review-ok" : "review-bad"}">
+              <strong>${isOk ? "✅" : "⚠️"} ${escapeHtml(t.task)}:</strong> Te ezt választottad: <em>${escapeHtml(pickedLabel)}</em>. ${formatRichText(t.explain)}
+            </div>
+          `;
+        }).join("");
+
+        let deltas = { legiok: 0, szenatus: -10, koznep: -10 };
+        let outcome = "Összekeveredtek a feladatok a városvezetésben, így viták és zűrzavar lassították Róma irányítását.";
+        if (correctCount === 3) {
+          deltas = { legiok: 0, szenatus: 15, koznep: 10 };
+          outcome = "Kiváló államszervezés! A [[consulok|consul]], a [[szenátus|szenatus]] és a [[népgyűlés|nepgyules]] zökkenőmentesen működnek együtt.";
+        } else if (correctCount === 2) {
+          deltas = { legiok: 0, szenatus: 5, koznep: 0 };
+          outcome = "Csak egy kisebb vita akadt a hatáskörök körül, de a köztársaság nagyjából jól működik.";
+        }
+
+        applyOutcomeAndAdvance(ch, {
+          flagValue: correctCount === 3 ? "gov_perfect" : "gov_mixed",
+          choiceLabel: `Helyes feladat-kiosztás: ${correctCount} / 3`,
+          historical: correctCount === 3,
+          deltas,
+          outcome,
+          fact: ch.fact,
+          extraHtml: `<div class="review-list">${reviewItems}</div>`
+        });
+        selectedGovAnswers = {};
+      });
+    }
+
+    // 4. FEJEZET – MINI-FELADAT 2: MÁSODIK PUN HÁBORÚ (TÉRKÉP + 3 MEGKEVERT HADITERV)
+    function renderMapMiniGame(ch) {
+      const orderKey = "ch_" + ch.id;
+      if (!state.shuffledOrders[orderKey]) {
+        state.shuffledOrders[orderKey] = shuffleArray(MAP_PLANS.map(r => r.id));
+        saveState();
+      }
+      const orderedPlans = state.shuffledOrders[orderKey]
+        .map(id => MAP_PLANS.find(r => r.id === id))
+        .filter(Boolean);
+
+      const letters = ["A", "B", "C"];
+      const letterById = {};
+      orderedPlans.forEach((r, idx) => { letterById[r.id] = letters[idx]; });
+
+      const activePlan = MAP_PLANS.find(r => r.id === selectedMapPlanId);
+      const hint = state.activeHint && state.activeHint.chapterId === ch.id ? state.activeHint : null;
+
+      const planBtnsHtml = orderedPlans.map((r, idx) => {
+        const isHinted = hint && hint.optionId === r.id;
+        const hintClass = isHinted ? (hint.kind === "danger" ? "hint-danger" : "hint-good") : "";
+        const hintTagHtml = isHinted
+          ? `<span class="choice-hint-tag ${hint.kind}">${escapeHtml(hint.tag)}</span>`
+          : "";
+        return `
+          <button type="button" class="choice-btn ${selectedMapPlanId === r.id ? "selected-route" : ""} ${hintClass}" data-plan-btn="${r.id}">
+            <span class="choice-letter">${letters[idx]}</span>
+            <span class="choice-text">${escapeHtml(r.label)}${hintTagHtml}</span>
+          </button>
+        `;
+      }).join("");
+
+      mainArea.innerHTML = `
+        <span class="chapter-badge">${ch.badge}</span>
+        <h2 class="scene-title">${ch.title}</h2>
+        <div class="story-card"><p>${formatRichText(ch.getText(state.flags))}</p></div>
+        ${renderActiveAbilityHtml(ch)}
+
+        <div class="map-container">
+          <svg viewBox="0 0 360 210" style="width:100%; height:auto; display:block;" role="img" aria-label="A második pun háború hadszíntere: Hispánia, Alpok, Itália, Karthágó">
+            <!-- Tenger -->
+            <rect width="360" height="210" rx="10" fill="#BBD8E8"/>
+            <!-- Hispánia és Európa -->
+            <path d="M0 0 H360 V62 Q280 58 242 54 L286 124 L268 134 L216 74 Q165 62 120 78 L96 130 H24 L0 112 Z" fill="#D9CFAF" stroke="#9E8E6E" stroke-width="1.5"/>
+            <!-- Észak-Afrika / Karthágó -->
+            <path d="M18 168 Q125 158 188 156 Q245 162 340 184 V210 H18 Z" fill="#E3CE9E" stroke="#A68D5B" stroke-width="1.5"/>
+            <!-- Szicília -->
+            <polygon points="228,136 254,132 248,148" fill="#D9CFAF" stroke="#9E8E6E" stroke-width="1.2"/>
+
+            <!-- Feliratok -->
+            <text x="58" y="96" font-size="10" font-weight="700" fill="#5A4A42">HISPÁNIA</text>
+            <text x="196" y="42" font-size="10" font-weight="700" fill="#5A4A42">ALPOK</text>
+            <text x="275" y="96" font-size="10" font-weight="700" fill="#7C1D26">RÓMA</text>
+            <circle cx="256" cy="96" r="4" fill="#7C1D26"/>
+            <text x="194" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7C1D26">KARTHÁGÓ / ZÁMA</text>
+
+            <!-- Hannibál útja pirossal -->
+            <path d="M78 106 Q130 48 192 52 Q226 56 244 82" fill="none" stroke="#A61C1C" stroke-width="2.5" stroke-dasharray="4 3"/>
+
+            <!-- Nyílt csata Itáliában (headon) -->
+            <g class="map-route-btn" data-plan-svg="headon">
+              <circle cx="232" cy="74" r="15" fill="${selectedMapPlanId === 'headon' ? '#355e3b' : '#faf6ee'}" stroke="#7c1d26" stroke-width="2.5"/>
+              <text x="232" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapPlanId === 'headon' ? '#fff' : '#7c1d26'}">${letterById.headon}</text>
+              <text x="180" y="78" text-anchor="end" font-size="9" font-weight="700" fill="#241a16">Nyílt csata</text>
+            </g>
+
+            <!-- Városfalak védelme (delay) -->
+            <g class="map-route-btn" data-plan-svg="delay">
+              <circle cx="288" cy="118" r="15" fill="${selectedMapPlanId === 'delay' ? '#355e3b' : '#faf6ee'}" stroke="#7c1d26" stroke-width="2.5"/>
+              <text x="288" y="123" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapPlanId === 'delay' ? '#fff' : '#7c1d26'}">${letterById.delay}</text>
+              <text x="316" y="144" text-anchor="middle" font-size="9" font-weight="700" fill="#241a16">Városvédelem</text>
+            </g>
+
+            <!-- Scipio terve: Áthajózás Afrikába (scipio) -->
+            <g class="map-route-btn" data-plan-svg="scipio">
+              <path d="M250 104 Q212 136 196 168" fill="none" stroke="${selectedMapPlanId === 'scipio' ? '#355e3b' : '#a67c1e'}" stroke-width="3.5" stroke-dasharray="5 3"/>
+              <circle cx="196" cy="172" r="15" fill="${selectedMapPlanId === 'scipio' ? '#355e3b' : '#faf6ee'}" stroke="#7c1d26" stroke-width="2.5"/>
+              <text x="196" y="177" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapPlanId === 'scipio' ? '#fff' : '#7c1d26'}">${letterById.scipio}</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="choices-col" style="margin-bottom: 14px;">${planBtnsHtml}</div>
+
+        <button type="button" id="btn-map-go" class="btn-primary" ${!activePlan ? "disabled" : ""}>
+          ${activePlan ? `Haditerv indítása: ${activePlan.shortLabel}` : "Válassz egy haditervet!"}
+        </button>
+      `;
+
+      bindActiveAbilityBtn(ch);
+
+      const selectPlan = (planId) => {
+        playTone("click");
+        selectedMapPlanId = planId;
+        renderMapMiniGame(ch);
+        bindGlossaryClicks();
+      };
+
+      document.querySelectorAll("[data-plan-svg]").forEach(el => {
+        el.addEventListener("click", () => selectPlan(el.getAttribute("data-plan-svg")));
+      });
+
+      document.querySelectorAll("[data-plan-btn]").forEach(btn => {
+        btn.addEventListener("click", () => selectPlan(btn.getAttribute("data-plan-btn")));
+      });
+
+      document.getElementById("btn-map-go").addEventListener("click", () => {
+        const chosen = MAP_PLANS.find(r => r.id === selectedMapPlanId);
+        if (!chosen) return;
+        const res = chosen.getResult(state.flags);
+        applyOutcomeAndAdvance(ch, {
+          flagValue: chosen.flagValue,
+          choiceLabel: chosen.shortLabel,
+          historical: chosen.historical,
+          deltas: res.deltas,
+          outcome: res.outcome,
+          fact: ch.fact,
+          extraHtml: ""
+        });
+        selectedMapPlanId = null;
+      });
+    }
+
+    // Döntés alkalmazása, passzív nemzetségi képességek és egyedi bukás-ellenőrzés
+    function applyOutcomeAndAdvance(ch, result) {
+      if (ch.flagKey && result.flagValue) {
+        state.flags[ch.flagKey] = result.flagValue;
+      }
+
+      const fam = getCurrentFamily();
+      const effectiveDeltas = {
+        legiok: result.deltas.legiok || 0,
+        szenatus: result.deltas.szenatus || 0,
+        koznep: result.deltas.koznep || 0
+      };
+      const familyNotes = [];
+
+      // Passzív Cornelius légiós vasfegyelem
+      if (fam.abilityType === "passive_legions" && effectiveDeltas.legiok < 0) {
+        const saved = Math.min(5, -effectiveDeltas.legiok);
+        effectiveDeltas.legiok += saved;
+        familyNotes.push(`✨ Cornelius vasfegyelem: tapasztalt katonáid csökkentették a veszteséget (+${saved} ⚔️ Légiók).`);
+      }
+
+      let net = 0;
+      Object.keys(STAT_META).forEach(k => {
+        const d = effectiveDeltas[k] || 0;
+        net += d;
+        state.stats[k] = clampStat(state.stats[k] + d);
+      });
+
+      // Aurelius vésztartalék: 1 alkalommal megmenti a 15 vagy az alá süllyedő erőforrást (+15)
+      if (fam.abilityType === "passive_reserve" && !state.abilityUsed) {
+        const criticalKey = Object.keys(STAT_META)
+          .filter(k => state.stats[k] <= 15)
+          .sort((a, b) => state.stats[a] - state.stats[b])[0];
+        if (criticalKey) {
+          state.abilityUsed = true;
+          state.stats[criticalKey] = clampStat(state.stats[criticalKey] + 15);
+          familyNotes.push(
+            `✨ Aurelius tartalék aktiválódott! A legnehezebb pillanatban kisegítetted Rómát (+15 ${STAT_META[criticalKey].emoji} ${STAT_META[criticalKey].label}).`
+          );
+        }
+      }
+
+      const existingIdx = state.log.findIndex(item => item.chapterId === ch.id);
+      const entry = {
+        chapterId: ch.id,
+        chapterTitle: ch.title,
+        choiceLabel: result.choiceLabel,
+        historical: result.historical,
+        historyTruth: ch.historyTruth
+      };
+      if (existingIdx >= 0) state.log[existingIdx] = entry;
+      else state.log.push(entry);
+
+      state.activeHint = null;
+      state.lastFeedback = {
+        choiceLabel: result.choiceLabel,
+        deltas: effectiveDeltas,
+        outcome: result.outcome,
+        extraHtml: result.extraHtml || "",
+        familyNotes,
+        fact: result.fact || ch.fact
+      };
+
+      const zeroKey = Object.keys(STAT_META).find(k => state.stats[k] <= 0);
+      if (zeroKey) {
+        playTone("bad");
+        state.failStatKey = zeroKey;
+        state.failChapterId = ch.id;
+        state.screen = "fail";
+      } else {
+        playTone(net >= 0 ? "good" : "bad");
+        state.screen = "feedback";
+      }
+
+      saveState();
+      render();
+    }
+
+    // VISSZAJELZŐ KÉPERNYŐ
+    function renderFeedback() {
+      const fb = state.lastFeedback;
+      const isLast = state.chapterIndex >= CHAPTERS.length - 1;
+
+      const deltasHtml = Object.keys(STAT_META).map(k => {
+        const d = fb.deltas[k] || 0;
+        if (d > 0) {
+          return `<span class="delta-pill delta-up">${STAT_META[k].emoji} ▲ +${d}</span>`;
+        } else if (d < 0) {
+          return `<span class="delta-pill delta-down">${STAT_META[k].emoji} ▼ ${d}</span>`;
+        }
+        return `<span class="delta-pill delta-zero">${STAT_META[k].emoji} • 0</span>`;
+      }).join("");
+
+      const famNotesHtml = (fb.familyNotes && fb.familyNotes.length > 0)
+        ? fb.familyNotes.map(n => `<div class="family-trigger-box">${escapeHtml(n)}</div>`).join("")
+        : "";
+
+      mainArea.innerHTML = `
+        <span class="chapter-badge">Következmény</span>
+        <h2 class="scene-title">${escapeHtml(fb.choiceLabel)}</h2>
+
+        <div class="delta-grid">${deltasHtml}</div>
+
+        ${famNotesHtml}
+
+        <div class="story-card"><p>${formatRichText(fb.outcome)}</p></div>
+
+        ${fb.extraHtml}
+
+        <div id="fact-box-el" class="fact-box">
+          <div class="fact-title">📜 Történelmi háttér</div>
+          <p style="margin:0; font-size:0.94rem;">${formatRichText(fb.fact)}</p>
+        </div>
+
+        <button type="button" id="btn-next" class="btn-primary">
+          ${isLast ? "Zárókártya és értékelés →" : "Tovább a következő fejezethez →"}
+        </button>
+      `;
+
+      setTimeout(() => {
+        const factEl = document.getElementById("fact-box-el");
+        if (factEl && factEl.scrollIntoView) {
+          factEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }, 120);
+
+      document.getElementById("btn-next").addEventListener("click", () => {
+        playTone(isLast ? "win" : "click");
+        if (isLast) {
+          state.screen = "victory";
+        } else {
+          state.chapterIndex += 1;
+          state.screen = "chapter";
+        }
+        saveState();
+        render();
+      });
+    }
+
+    // EGYEDI BUKÁS-BEFEJEZÉS KÉPERNYŐ (Visszalépés nélkül, helyhez és erőforráshoz szabva)
+    function renderFailEnding() {
+      const s = state.stats;
+      const fam = getCurrentFamily();
+      const chId = state.failChapterId || (state.chapterIndex + 1);
+      const statKey = state.failStatKey || "legiok";
+      const chObj = CHAPTERS.find(c => c.id === chId) || CHAPTERS[0];
+      const statMeta = STAT_META[statKey] || { label: "Erőforrás", emoji: "⚠️" };
+      const ending = (FAIL_ENDINGS[chId] && FAIL_ENDINGS[chId][statKey]) || {
+        title: "⚠️ Róma sorsa megpecsételődött",
+        story: "Elfogyott egy kulcsfontosságú támaszod, így Róma nem tudta folytatni felemelkedését."
+      };
+
+      const fb = state.lastFeedback;
+      const histCount = state.log.filter(x => x.historical).length;
+
+      const deltasHtml = fb
+        ? Object.keys(STAT_META).map(k => {
+            const d = fb.deltas[k] || 0;
+            if (d > 0) return `<span class="delta-pill delta-up">${STAT_META[k].emoji} ▲ +${d}</span>`;
+            if (d < 0) return `<span class="delta-pill delta-down">${STAT_META[k].emoji} ▼ ${d}</span>`;
+            return `<span class="delta-pill delta-zero">${STAT_META[k].emoji} • 0</span>`;
+          }).join("")
+        : "";
+
+      const rowsHtml = CHAPTERS.map(ch => {
+        const entry = state.log.find(item => item.chapterId === ch.id);
+        const userChoice = entry ? escapeHtml(entry.choiceLabel) : "— (Nem jutott el idáig)";
+        const badge = entry
+          ? (entry.historical
+              ? `<span class="path-badge path-hist">Történelmi út</span><br>`
+              : `<span class="path-badge path-alt">Alternatív út</span><br>`)
+          : "";
+        return `
+          <tr>
+            <td><strong>${ch.id}. ${ch.title}</strong></td>
+            <td>${badge}${userChoice}</td>
+            <td style="color:var(--text-muted);">${ch.historyTruth}</td>
+          </tr>
+        `;
+      }).join("");
+
+      mainArea.innerHTML = `
+        <div class="screenshot-card fail-card">
+          <span class="chapter-badge" style="margin-bottom:4px;">Alternatív befejezés • ${chObj.id}. fejezet</span>
+          <h2 style="color:var(--danger); font-size:1.28rem; margin-bottom:2px;">${ending.title}</h2>
+          <p style="font-weight:700; margin-bottom:4px;">${escapeHtml(state.playerName)} • ${fam.name}</p>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
+            Elfogyott: <strong>${statMeta.emoji} ${statMeta.label}</strong> (${chObj.title})
+          </p>
+
+          <div class="stats-row" style="margin-bottom:10px;">
+            <div class="stat-card ${s.legiok <= 0 ? "low" : ""}"><strong>⚔️ ${s.legiok}</strong><div style="font-size:0.74rem;">Légiók</div></div>
+            <div class="stat-card ${s.szenatus <= 0 ? "low" : ""}"><strong>🏛️ ${s.szenatus}</strong><div style="font-size:0.74rem;">Szenátus</div></div>
+            <div class="stat-card ${s.koznep <= 0 ? "low" : ""}"><strong>👥 ${s.koznep}</strong><div style="font-size:0.74rem;">Köznép</div></div>
+          </div>
+
+          <p style="font-size:0.86rem; font-weight:700; margin:0; color:var(--danger);">
+            Elért állomás: ${chObj.id} / ${CHAPTERS.length}. fejezet • Történelmi utak: ${histCount}
+          </p>
+        </div>
+        <div class="screenshot-hint">📸 Készíts képernyőképet erről a zárókártyáról!</div>
+
+        <div class="ending-story-box fail-story">
+          <div class="fact-title" style="color:var(--danger);">📜 Így végződött Róma története</div>
+          <p style="margin:0; font-size:0.95rem;">${ending.story}</p>
+        </div>
+
+        ${fb ? `
+          <div class="delta-grid">${deltasHtml}</div>
+          <div class="story-card"><p>${formatRichText(fb.outcome)}</p></div>
+          ${fb.extraHtml || ""}
+          <div class="fact-box">
+            <div class="fact-title">📜 Történelmi háttér</div>
+            <p style="margin:0; font-size:0.94rem;">${formatRichText(fb.fact)}</p>
+          </div>
+        ` : ""}
+
+        <h3 style="font-size:1.08rem; color:var(--crimson); margin-bottom:8px;">Te vs. Történelem</h3>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Fejezet</th>
+                <th>A te döntésed</th>
+                <th>Mi történt a valóságban?</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+
+        <div class="choices-col">
+          <button type="button" id="btn-copy-fail" class="btn-secondary">📋 Eredmény másolása</button>
+          <button type="button" id="btn-restart-fail" class="btn-primary">🔄 Új játék (újra megkevert opciókkal)</button>
+        </div>
+      `;
+
+      document.getElementById("btn-copy-fail").addEventListener("click", () => {
+        const text = [
+          `Róma sorsa a kezedben – Ókori Róma`,
+          `Név: ${state.playerName} (${fam.name})`,
+          `Befejezés (${chObj.id}. fejezet): ${ending.title}`,
+          `Végső erőforrások: ⚔️ Légiók: ${s.legiok} | 🏛️ Szenátus: ${s.szenatus} | 👥 Köznép: ${s.koznep}`,
+          `Történet vége: ${ending.story}`
+        ].join("\n");
+        copyToClipboard(text);
+      });
+
+      document.getElementById("btn-restart-fail").addEventListener("click", () => {
+        playTone("click");
+        state = createFreshState();
+        selectedGovAnswers = {};
+        selectedMapPlanId = null;
+        saveState();
+        render();
+      });
+    }
+
+    // DINAMIKUS ZÁRÓTÖRTÉNET ÖSSZEÁLLÍTÁSA A FLAGS ALAPJÁN
+    function buildEndingStory(flags) {
+      const parts = [];
+
+      if (flags.ch4 === "scipio_zama") {
+        parts.push("A zámai győzelemmel legyőztétek Karthágót, így Róma a Földközi-tenger medencéjének ura lett.");
+      } else if (flags.ch4 === "delay_walls") {
+        parts.push("Türelmes védekezéssel kifárasztottátok Hannibált, és megvédtétek Itáliát a végső pusztulástól.");
+      } else {
+        parts.push("Nehéz küzdelmek árán sikerült kiűzni a punokat Itáliából, bár a háború sok erőt vett el.");
+      }
+
+      if (flags.ch7 === "true_republic") {
+        parts.push("Az állam végül megőrizte a köztársasági rendet, ahol a szenátus és a consulok továbbra is közösen kormányoznak.");
+      } else if (flags.ch7 === "tyrant_rule") {
+        parts.push("Rómát szigorú, félelemmel teli egyeduralom tartja össze, amelyben mindig új összeesküvésektől kell tartani.");
+      } else {
+        parts.push("Augustus okos politikájával beköszöntött a Római Béke: fürdők, utak és virágzó kultúra teszik híressé a császárságot.");
+      }
+
+      if (flags.ch8 === "free_allies") {
+        parts.push("A provinciák szabadabb szövetségesként segítik Rómát, így békések maradtak a határok.");
+      } else if (flags.ch8 === "plunder") {
+        parts.push("A súlyosan megadóztatott provinciákban azonban a légióknak állandóan őrködniük kell a béke felett.");
+      } else {
+        parts.push("A provinciákban épült utak, vízvezetékek és a közös kereskedelem révén a meghódított népek lassan rómaiakká váltak.");
+      }
+
+      return parts.join(" ");
+    }
+
+    // ZÁRÓKÉPERNYŐ
+    function renderVictory() {
+      const s = state.stats;
+      const avg = Math.round((s.legiok + s.szenatus + s.koznep) / 3);
+      const histCount = state.log.filter(x => x.historical).length;
+      const fam = getCurrentFamily();
+
+      let rank = "📜 Kitartó Államférfi";
+      if (avg >= 66) rank = "🏆 Róma Nagy Építője";
+      else if (avg >= 54) rank = "🦅 Bölcs Consul";
+      else if (s.koznep >= 75) rank = "👥 A Köznép Kedvence";
+
+      const endingStory = buildEndingStory(state.flags);
+
+      const rowsHtml = CHAPTERS.map(ch => {
+        const entry = state.log.find(item => item.chapterId === ch.id);
+        const userChoice = entry ? escapeHtml(entry.choiceLabel) : "— (Átugorva)";
+        const badge = entry
+          ? (entry.historical
+              ? `<span class="path-badge path-hist">Történelmi út</span><br>`
+              : `<span class="path-badge path-alt">Alternatív út</span><br>`)
+          : "";
+        return `
+          <tr>
+            <td><strong>${ch.id}. ${ch.title}</strong></td>
+            <td>${badge}${userChoice}</td>
+            <td style="color:var(--text-muted);">${ch.historyTruth}</td>
+          </tr>
+        `;
+      }).join("");
+
+      mainArea.innerHTML = `
+        <div class="screenshot-card">
+          <span class="chapter-badge" style="margin-bottom:4px;">Küldetés teljesítve!</span>
+          <h2 style="color:var(--crimson); font-size:1.32rem; margin-bottom:2px;">${rank}</h2>
+          <p style="font-weight:700; margin-bottom:10px;">${escapeHtml(state.playerName)} • ${fam.name}</p>
+
+          <div class="stats-row" style="margin-bottom:10px;">
+            <div class="stat-card"><strong>⚔️ ${s.legiok}</strong><div style="font-size:0.74rem;">Légiók</div></div>
+            <div class="stat-card"><strong>🏛️ ${s.szenatus}</strong><div style="font-size:0.74rem;">Szenátus</div></div>
+            <div class="stat-card"><strong>👥 ${s.koznep}</strong><div style="font-size:0.74rem;">Köznép</div></div>
+          </div>
+
+          <p style="font-size:0.88rem; font-weight:700; margin:0; color:var(--olive);">
+            Történelmi utak: ${histCount} / ${CHAPTERS.length} • Alternatív utak: ${state.log.length - histCount}
+          </p>
+        </div>
+        <div class="screenshot-hint">📸 Készíts képernyőképet erről a kártyáról!</div>
+
+        <div class="ending-story-box">
+          <div class="fact-title">✨ A te történelmed vége</div>
+          <p style="margin:0; font-size:0.94rem;">${endingStory}</p>
+        </div>
+
+        <h3 style="font-size:1.08rem; color:var(--crimson); margin-bottom:8px;">Te vs. Történelem</h3>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Fejezet</th>
+                <th>A te döntésed</th>
+                <th>Mi történt a valóságban?</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+
+        <div class="choices-col">
+          <button type="button" id="btn-copy" class="btn-secondary">📋 Eredmény másolása</button>
+          <button type="button" id="btn-new-game" class="btn-primary">🔄 Új játék (újra megkevert opciókkal)</button>
+        </div>
+      `;
+
+      document.getElementById("btn-copy").addEventListener("click", () => {
+        const text = [
+          `Róma sorsa a kezedben – Ókori Róma`,
+          `Név: ${state.playerName} (${fam.name})`,
+          `Elért rang: ${rank}`,
+          `Végső erőforrások: ⚔️ Légiók: ${s.legiok} | 🏛️ Szenátus: ${s.szenatus} | 👥 Köznép: ${s.koznep}`,
+          `Történelmi utak: ${histCount} / ${CHAPTERS.length}`,
+          `A te történelmed vége: ${endingStory}`
+        ].join("\n");
+        copyToClipboard(text);
+      });
+
+      document.getElementById("btn-new-game").addEventListener("click", () => {
+        playTone("click");
+        state = createFreshState();
+        selectedGovAnswers = {};
+        selectedMapPlanId = null;
+        saveState();
+        render();
+      });
+    }
+
+    /* ==========================================================================
+       7. SZÓSZEDET MODAL, ÚJRAKEZDÉS MODAL, VÁGÓLAP ÉS TOAST
+       ========================================================================== */
+    const glossaryModal = document.getElementById("glossary-modal");
+    const glossaryTitle = document.getElementById("glossary-title");
+    const glossaryDesc = document.getElementById("glossary-desc");
+
+    function closeGlossaryModal() {
+      glossaryModal.classList.add("hidden");
+    }
+
+    function bindGlossaryClicks() {
+      document.querySelectorAll(".glossary-term").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playTone("click");
+          const key = btn.getAttribute("data-term");
+          const displayLabel = btn.textContent.trim();
+          glossaryTitle.textContent = displayLabel
+            ? displayLabel.charAt(0).toUpperCase() + displayLabel.slice(1)
+            : key;
+          glossaryDesc.textContent = GLOSSARY[key] || "Történelmi fogalom.";
+          glossaryModal.classList.remove("hidden");
+        });
+      });
+    }
+
+    document.getElementById("glossary-close").addEventListener("click", closeGlossaryModal);
+    glossaryModal.addEventListener("click", (e) => {
+      if (e.target === glossaryModal) closeGlossaryModal();
+    });
+
+    const confirmModal = document.getElementById("confirm-modal");
+    function openConfirmModal() {
+      if (state.screen === "start") {
+        showToast("Már a kezdőképernyőn vagy!");
+        return;
+      }
+      confirmModal.classList.remove("hidden");
+    }
+
+    document.getElementById("btn-restart-top").addEventListener("click", () => {
+      playTone("click");
+      openConfirmModal();
+    });
+
+    document.getElementById("confirm-yes").addEventListener("click", () => {
+      playTone("click");
+      confirmModal.classList.add("hidden");
+      state = createFreshState();
+      selectedGovAnswers = {};
+      selectedMapPlanId = null;
+      saveState();
+      render();
+    });
+
+    document.getElementById("confirm-no").addEventListener("click", () => {
+      confirmModal.classList.add("hidden");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeGlossaryModal();
+        confirmModal.classList.add("hidden");
+      }
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function copyToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Kimásolva!");
+      } catch (e) {
+        showToast("A másolás nem sikerült.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ==========================================================================
+       8. OLVASÁSBARÁT (SNI) MÓD, HANG ÉS TANÁRI FEJEZETUGRÓ MÓD
+       ========================================================================== */
+    const btnSni = document.getElementById("btn-sni");
+    const btnSound = document.getElementById("btn-sound");
+
+    function setSniMode(enabled) {
+      document.body.classList.toggle("sni-mode", enabled);
+      btnSni.classList.toggle("active", enabled);
+      btnSni.setAttribute("aria-pressed", String(enabled));
+      btnSni.textContent = enabled ? "✓ Olvasásbarát" : "Olvasásbarát";
+      try { localStorage.setItem(SNI_KEY, enabled ? "1" : "0"); } catch (e) {}
+    }
+
+    btnSni.addEventListener("click", () => {
+      playTone("click");
+      setSniMode(!document.body.classList.contains("sni-mode"));
+    });
+
+    btnSound.addEventListener("click", () => {
+      soundOn = !soundOn;
+      btnSound.classList.toggle("active", soundOn);
+      btnSound.setAttribute("aria-pressed", String(soundOn));
+      btnSound.textContent = soundOn ? "🔊 Hang: Be" : "🔇 Hang: Ki";
+      if (soundOn) playTone("click");
+    });
+
+    const teacherPanel = document.getElementById("teacher-panel");
+    const teacherBtnsWrap = document.getElementById("teacher-btns");
+
+    function toggleTeacherPanel(forceShow) {
+      if (typeof forceShow === "boolean") {
+        teacherPanel.classList.toggle("hidden", !forceShow);
+      } else {
+        teacherPanel.classList.toggle("hidden");
+      }
+    }
+
+    function initTeacherPanel() {
+      const jumps = [
+        { label: "Kezdés", action: () => { state.screen = "start"; } },
+        ...CHAPTERS.map((ch, idx) => ({
+          label: `${ch.id}. fejezet`,
+          action: () => {
+            if (!state.familyId) state.familyId = "cornelius";
+            state.chapterIndex = idx;
+            state.screen = "chapter";
+            state.activeHint = null;
+            selectedGovAnswers = {};
+            selectedMapPlanId = null;
+          }
+        })),
+        {
+          label: "Zárókártya",
+          action: () => {
+            if (!state.familyId) state.familyId = "cornelius";
+            state.screen = "victory";
+          }
+        }
+      ];
+
+      teacherBtnsWrap.innerHTML = "";
+      jumps.forEach(j => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "teacher-btn";
+        b.textContent = j.label;
+        b.addEventListener("click", () => {
+          j.action();
+          render();
+        });
+        teacherBtnsWrap.appendChild(b);
+      });
+    }
+
+    document.getElementById("btn-teacher-toggle").addEventListener("click", () => toggleTeacherPanel());
+    document.getElementById("btn-teacher-close").addEventListener("click", () => toggleTeacherPanel(false));
+
+    /* ==========================================================================
+       9. INDÍTÁS
+       ========================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        if (localStorage.getItem(SNI_KEY) === "1") setSniMode(true);
+      } catch (e) {}
+
+      initTeacherPanel();
+
+      if (window.location.search.includes("tanar=1")) {
+        toggleTeacherPanel(true);
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>
