@@ -3,40 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Út az Új Hazába – Honfoglaló Törzsfő</title>
+  <title>Történelem Játéktár – 5. osztály</title>
   <style>
     /* ==========================================================================
-       1. ALAP DESIGN TOKENEK (Meleg pergamen, bordó, arany, fenyőzöld)
+       1. ALAP DESIGN TOKENEK (Meleg pergamen, múzeumi arany, bordó, olajzöld)
        ========================================================================== */
     :root {
-      --bg-page: #ebe2ce;
-      --bg-card: #f8f3e8;
-      --bg-panel: #efe6d4;
+      --bg-page: #eae1ce;
+      --bg-card: #faf5ea;
+      --bg-panel: #f0e7d5;
       --bg-panel-hover: #e5d8bf;
-      --text-main: #2a1d15;
-      --text-muted: #5c493d;
-      --border-soft: #d5c4a3;
-      --border-strong: #b39869;
+      --text-main: #261b14;
+      --text-muted: #5a483c;
+      --border-soft: #d4c3a3;
+      --border-strong: #b0966c;
 
-      --burgundy: #8b1e24;
-      --burgundy-dark: #681419;
-      --gold: #b8860b;
-      --gold-bg: #fcf5e0;
-      --pine: #2d5a3c;
-      --pine-bg: #e2f1e7;
-      --danger: #a61c1c;
-      --danger-bg: #fce4e4;
-      --glossary-color: #8b1e24;
-      --glossary-hover-bg: rgba(139, 30, 36, 0.1);
+      --accent: #821d24;
+      --accent-dark: #611319;
+      --gold: #ad7e14;
+      --gold-bg: #fcf4df;
+      --green: #2d5a3c;
+      --green-bg: #e2f1e7;
 
       --font-heading: "Georgia", "Palatino Linotype", serif;
       --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       --base-size: 16px;
       --line-height: 1.55;
       --letter-spacing: 0;
+      --radius-lg: 18px;
       --radius-md: 14px;
       --radius-sm: 10px;
-      --shadow: 0 8px 24px rgba(42, 29, 21, 0.11);
+      --shadow: 0 10px 28px rgba(38, 27, 20, 0.12);
     }
 
     /* ==========================================================================
@@ -52,21 +49,17 @@
       --border-soft: #7b8794;
       --border-strong: #1f2933;
 
-      --burgundy: #0b4f8c;
-      --burgundy-dark: #073863;
+      --accent: #0b4f8c;
+      --accent-dark: #073863;
       --gold: #7a5200;
       --gold-bg: #fff9e6;
-      --pine: #14532d;
-      --pine-bg: #e6f7ec;
-      --danger: #991b1b;
-      --danger-bg: #fee2e2;
-      --glossary-color: #0b4f8c;
-      --glossary-hover-bg: rgba(11, 79, 140, 0.12);
+      --green: #14532d;
+      --green-bg: #e6f7ec;
 
       --font-heading: Verdana, Arial, sans-serif;
       --font-body: Verdana, Arial, sans-serif;
       --base-size: 18.5px;
-      --line-height: 1.8;
+      --line-height: 1.78;
       --letter-spacing: 0.02em;
       --shadow: none;
       background-image: none !important;
@@ -87,7 +80,7 @@
       min-height: 100%;
       width: 100%;
       background-color: var(--bg-page);
-      background-image: radial-gradient(circle at 50% 0%, #f5eedf 0%, #dfd2b7 100%);
+      background-image: radial-gradient(circle at 50% 0%, #f6efe0 0%, #ddd0b6 100%);
       color: var(--text-main);
       font-family: var(--font-body);
       font-size: var(--base-size);
@@ -98,53 +91,59 @@
 
     .app-shell {
       width: 100%;
-      max-width: 600px;
+      max-width: 680px;
       min-height: 100vh;
       margin: 0 auto;
       background-color: var(--bg-card);
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      position: relative;
       overflow-x: hidden;
     }
 
-    @media (min-width: 640px) {
-      body { padding: 18px 12px; }
+    @media (min-width: 680px) {
+      body { padding: 20px 14px; }
       .app-shell {
-        min-height: calc(100vh - 36px);
-        border-radius: 18px;
+        min-height: calc(100vh - 40px);
+        border-radius: var(--radius-lg);
         border: 2px solid var(--border-soft);
       }
     }
 
     h1, h2, h3 {
       font-family: var(--font-heading);
-      margin: 0 0 0.5rem 0;
-      line-height: 1.3;
+      margin: 0 0 0.45rem 0;
+      line-height: 1.28;
       color: var(--text-main);
     }
 
     p { margin: 0 0 0.85rem 0; }
 
     /* ==========================================================================
-       3. FELSŐ ESZKÖZTÁR, ERŐFORRÁSOK ÉS 5 ÁLLOMÁSOS SVG ÚTVONALTÉRKÉP
+       3. FELSŐ ESZKÖZTÁR
        ========================================================================== */
     .top-bar {
       position: sticky;
       top: 0;
-      z-index: 40;
+      z-index: 30;
       background-color: var(--bg-panel);
       border-bottom: 2px solid var(--border-soft);
-      padding: 8px 12px;
-    }
-
-    .control-btns {
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .brand-tag {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .pill-btn {
@@ -152,16 +151,16 @@
       color: var(--text-main);
       border: 1.5px solid var(--border-strong);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.8rem;
+      padding: 7px 14px;
+      font-size: 0.84rem;
       font-weight: 700;
       font-family: var(--font-body);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      min-height: 40px;
       transition: background-color 0.15s, border-color 0.15s;
-      min-height: 38px;
     }
 
     .pill-btn:hover, .pill-btn:active {
@@ -169,627 +168,245 @@
     }
 
     .pill-btn.active {
-      background-color: var(--pine);
+      background-color: var(--green);
       color: #ffffff;
-      border-color: var(--pine);
-    }
-
-    /* Erőforrás-sáv (0–100 skála) */
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      margin-top: 8px;
-    }
-
-    .stat-card {
-      background-color: var(--bg-card);
-      border: 1.5px solid var(--border-soft);
-      border-radius: var(--radius-sm);
-      padding: 5px 7px;
-      transition: border-color 0.2s, background-color 0.2s;
-    }
-
-    .stat-card.low {
-      border-color: var(--danger);
-      background-color: var(--danger-bg);
-    }
-
-    .stat-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-      gap: 2px;
-    }
-
-    .stat-bar-bg {
-      height: 7px;
-      background-color: var(--bg-panel-hover);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .stat-bar-fill {
-      height: 100%;
-      border-radius: 99px;
-      transition: width 0.35s ease, background-color 0.3s ease;
-    }
-
-    /* 5 állomásos SVG útvonaltérkép */
-    .route-svg-wrap {
-      margin-top: 8px;
-      padding-top: 6px;
-      border-top: 1px dashed var(--border-soft);
-      width: 100%;
-    }
-
-    .route-svg-wrap svg {
-      width: 100%;
-      height: auto;
-      display: block;
+      border-color: var(--green);
     }
 
     /* ==========================================================================
-       4. FŐ TARTALOM, ILLUSZTRÁCIÓ ÉS SZÓSZEDET (ALÁHÚZÁS NÉLKÜL)
+       4. FŐ TARTALOM ÉS JÁTÉKKÁRTYÁK
        ========================================================================== */
     .main-area {
       flex: 1;
-      padding: 14px 15px 24px;
+      padding: 18px 16px 26px;
       display: flex;
       flex-direction: column;
-      animation: fadeIn 0.22s ease-out;
+      gap: 16px;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .scene-illus {
-      width: 100%;
-      height: 136px;
+    .hero-box {
       background-color: var(--bg-panel);
       border: 1.5px solid var(--border-soft);
-      border-radius: var(--radius-md);
-      margin-bottom: 12px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      border-left: 5px solid var(--gold);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 16px;
     }
 
-    .scene-illus svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .chapter-badge {
+    .grade-badge {
       display: inline-block;
       font-size: 0.76rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--burgundy);
-      background-color: var(--bg-panel);
+      color: var(--accent);
+      background-color: var(--bg-card);
       border: 1px solid var(--border-soft);
       padding: 3px 10px;
       border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      font-size: 1.48rem;
+      color: var(--accent);
       margin-bottom: 6px;
     }
 
-    .scene-title {
-      font-size: 1.3rem;
-      color: var(--burgundy);
-      margin-bottom: 10px;
-    }
-
-    .story-card {
-      background-color: var(--bg-panel);
-      border-left: 4px solid var(--gold);
-      border-top: 1px solid var(--border-soft);
-      border-right: 1px solid var(--border-soft);
-      border-bottom: 1px solid var(--border-soft);
-      border-radius: 0 var(--radius-md) var(--radius-md) 0;
-      padding: 13px 14px;
-      margin-bottom: 14px;
-    }
-
-    .story-card p:last-child { margin-bottom: 0; }
-
-    .glossary-tip {
-      font-size: 0.8rem;
+    .hero-sub {
       color: var(--text-muted);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    /* Kattintható szószedet kulcsfogalom – ALÁHÚZÁS NÉLKÜL, csak félkövér + accent szín */
-    .glossary-term {
-      background: transparent;
-      border: none;
-      text-decoration: none;
-      padding: 1px 3px;
-      margin: 0 -2px;
-      font: inherit;
-      font-weight: 700;
-      color: var(--glossary-color);
-      cursor: pointer;
-      display: inline;
-      border-radius: 4px;
-      transition: background-color 0.15s;
-    }
-
-    .glossary-term:hover,
-    .glossary-term:active,
-    .glossary-term:focus-visible {
-      background-color: var(--glossary-hover-bg);
-      outline: none;
-    }
-
-    /* ==========================================================================
-       5. GOMBOK, DÖNTÉSI OPCIÓK (NORMÁL BETŰVASTAGSÁGGAL) ÉS MINI-FELADATOK
-       ========================================================================== */
-    .choices-col {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .choice-btn {
-      width: 100%;
-      min-height: 54px;
-      text-align: left;
-      background-color: var(--bg-card);
-      border: 2px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      font-family: var(--font-body);
-      font-size: 0.98rem;
-      font-weight: 400;
-      line-height: 1.5;
-      color: var(--text-main);
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      transition: transform 0.1s, border-color 0.15s, background-color 0.15s;
-    }
-
-    .choice-btn:hover {
-      border-color: var(--burgundy);
-      background-color: var(--bg-panel);
-    }
-
-    .choice-btn:active { transform: scale(0.985); }
-
-    .choice-btn.selected-route {
-      border-color: var(--pine);
-      background-color: var(--pine-bg);
-    }
-
-    .choice-btn.hint-good {
-      border-color: var(--pine);
-      background-color: var(--pine-bg);
-      box-shadow: 0 0 0 2px var(--pine);
-    }
-
-    .choice-btn.hint-danger {
-      border-color: var(--danger);
-      background-color: var(--danger-bg);
-      box-shadow: 0 0 0 2px var(--danger);
-    }
-
-    .choice-hint-tag {
-      display: block;
-      margin-top: 6px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .choice-hint-tag.good { color: var(--pine); }
-    .choice-hint-tag.danger { color: var(--danger); }
-
-    .ability-bar {
-      margin-bottom: 12px;
-    }
-
-    .ability-btn {
-      width: 100%;
-      min-height: 46px;
-      background-color: var(--gold-bg);
-      color: var(--text-main);
-      border: 2px dashed var(--gold);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      font-family: var(--font-body);
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background-color 0.15s, border-color 0.15s;
-    }
-
-    .ability-btn:hover {
-      background-color: var(--bg-panel-hover);
-      border-style: solid;
-    }
-
-    .hint-banner {
-      background-color: var(--gold-bg);
-      border: 1.5px solid var(--gold);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-
-    .tribe-trigger-box {
-      background-color: var(--pine-bg);
-      border: 1.5px solid var(--pine);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 0.9rem;
-      color: var(--text-main);
-    }
-
-    .choice-letter {
-      flex-shrink: 0;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background-color: var(--bg-panel);
-      border: 1.5px solid var(--burgundy);
-      color: var(--burgundy);
-      font-weight: 800;
-      font-size: 0.9rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 1px;
-    }
-
-    .choice-btn.selected-route .choice-letter {
-      background-color: var(--pine);
-      border-color: var(--pine);
-      color: #ffffff;
-    }
-
-    .choice-text {
-      flex: 1;
-      font-weight: 400;
-    }
-
-    /* Törzsválasztó gomb */
-    .tribe-btn {
-      width: 100%;
-      min-height: 52px;
-      text-align: left;
-      background-color: var(--bg-card);
-      border: 2px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 11px 14px;
-      font-family: var(--font-body);
-      color: var(--text-main);
-      cursor: pointer;
-      transition: border-color 0.15s, background-color 0.15s;
-    }
-
-    .tribe-btn:hover {
-      border-color: var(--burgundy);
-      background-color: var(--bg-panel);
-    }
-
-    .tribe-name {
-      display: block;
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--burgundy);
-      margin-bottom: 2px;
-    }
-
-    .tribe-desc {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 400;
-      color: var(--text-muted);
-    }
-
-    .btn-primary {
-      width: 100%;
-      min-height: 54px;
-      background-color: var(--burgundy);
-      color: #ffffff;
-      border: none;
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      font-family: var(--font-body);
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background-color 0.15s, transform 0.1s;
-    }
-
-    .btn-primary:hover { background-color: var(--burgundy-dark); }
-    .btn-primary:active { transform: scale(0.985); }
-    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-secondary {
-      width: 100%;
-      min-height: 52px;
-      background-color: var(--pine);
-      color: #ffffff;
-      border: none;
-      border-radius: var(--radius-md);
-      padding: 13px 16px;
-      font-family: var(--font-body);
       font-size: 0.96rem;
-      font-weight: 700;
-      cursor: pointer;
+      margin-bottom: 0;
     }
 
-    .btn-outline {
-      width: 100%;
-      min-height: 52px;
-      background-color: transparent;
-      color: var(--burgundy);
-      border: 2px solid var(--burgundy);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      font-family: var(--font-body);
-      font-size: 0.94rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .input-box {
-      width: 100%;
-      min-height: 48px;
-      padding: 11px 14px;
-      font-size: 1rem;
-      font-family: var(--font-body);
-      border: 2px solid var(--border-strong);
+    .teacher-banner {
+      background-color: #232323;
+      color: #ffffff;
+      border-left: 5px solid var(--gold);
       border-radius: var(--radius-sm);
-      background-color: var(--bg-card);
-      color: var(--text-main);
-      margin-bottom: 14px;
-    }
-
-    /* Mini-feladat 1: Pakolás (6 kártya) */
-    .pack-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .pack-item {
-      min-height: 84px;
-      background-color: var(--bg-card);
-      border: 2px solid var(--border-soft);
-      border-radius: var(--radius-sm);
-      padding: 10px 8px;
-      text-align: center;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      font-family: var(--font-body);
-      color: var(--text-main);
-      transition: all 0.15s;
-    }
-
-    .pack-item.selected {
-      border-color: var(--pine);
-      background-color: var(--pine-bg);
-      box-shadow: 0 0 0 2px var(--pine);
-    }
-
-    .pack-item-emoji { font-size: 1.5rem; }
-    .pack-item-name { font-size: 0.86rem; font-weight: 400; line-height: 1.3; }
-    .pack-item.selected .pack-item-name { font-weight: 700; }
-
-    .pack-review-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      margin-bottom: 14px;
-    }
-
-    .pack-review-item {
-      padding: 9px 11px;
-      border-radius: var(--radius-sm);
+      padding: 10px 14px;
       font-size: 0.88rem;
-      border: 1.5px solid var(--border-soft);
-    }
-
-    .pack-review-ok { background-color: var(--pine-bg); border-color: var(--pine); }
-    .pack-review-bad { background-color: var(--danger-bg); border-color: var(--danger); }
-
-    /* Mini-feladat 2: Interaktív Kárpátok SVG térkép */
-    .map-container {
-      background-color: var(--bg-panel);
-      border: 2px solid var(--border-soft);
-      border-radius: var(--radius-md);
-      padding: 8px;
-      margin-bottom: 12px;
-    }
-
-    .map-route-btn { cursor: pointer; }
-
-    /* ==========================================================================
-       6. VISSZAJELZÉS, TÖRTÉNELMI HÁTTÉR ÉS ZSÁKUTCA
-       ========================================================================== */
-    .delta-grid {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .delta-pill {
-      font-size: 0.94rem;
-      font-weight: 700;
-      padding: 7px 12px;
-      border-radius: var(--radius-sm);
-      display: inline-flex;
       align-items: center;
-      gap: 5px;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .delta-up {
-      background-color: var(--pine-bg);
-      color: var(--pine);
-      border: 1.5px solid var(--pine);
+    .teacher-banner.hidden { display: none; }
+
+    /* Játékkártyák rácsa (mobilon 1, nagyobb képernyőn 2 oszlop) */
+    .games-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
     }
 
-    .delta-down {
-      background-color: var(--danger-bg);
-      color: var(--danger);
-      border: 1.5px solid var(--danger);
+    @media (min-width: 600px) {
+      .games-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
-    .delta-zero {
-      background-color: var(--bg-panel);
-      color: var(--text-muted);
-      border: 1.5px solid var(--border-soft);
-    }
-
-    .fact-box {
-      background-color: var(--gold-bg);
-      border: 1.5px solid var(--gold);
+    .game-card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-strong);
       border-radius: var(--radius-md);
-      padding: 13px 14px;
-      margin-bottom: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .fact-title {
-      font-size: 0.82rem;
+    .game-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(38, 27, 20, 0.12);
+    }
+
+    .card-illus {
+      width: 100%;
+      height: 124px;
+      background-color: var(--bg-panel);
+      border-bottom: 1.5px solid var(--border-soft);
+      overflow: hidden;
+    }
+
+    .card-illus svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .era-pill {
+      font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 5px;
-    }
-
-    .deadend-box {
-      background-color: var(--danger-bg);
-      border: 2px solid var(--danger);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      text-align: center;
-      margin-bottom: 16px;
-    }
-
-    /* ==========================================================================
-       7. ZÁRÓKÁRTYA ÉS TE VS. TÖRTÉNELEM TÁBLÁZAT
-       ========================================================================== */
-    .screenshot-card {
+      color: var(--text-muted);
       background-color: var(--bg-panel);
-      border: 3px solid var(--gold);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      margin-bottom: 8px;
-      text-align: center;
-    }
-
-    .screenshot-hint {
-      text-align: center;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--pine);
-      margin-bottom: 16px;
-    }
-
-    .ending-story-box {
-      background-color: var(--gold-bg);
-      border: 2px solid var(--gold);
-      border-radius: var(--radius-md);
-      padding: 13px 14px;
-      margin-bottom: 16px;
-    }
-
-    .path-badge {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 7px;
+      border: 1px solid var(--border-soft);
+      padding: 3px 9px;
       border-radius: 999px;
-      margin-bottom: 4px;
     }
 
-    .path-hist {
-      background-color: var(--pine-bg);
-      color: var(--pine);
-      border: 1px solid var(--pine);
+    .status-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
     }
 
-    .path-alt {
+    .status-new {
       background-color: var(--gold-bg);
       color: var(--gold);
       border: 1px solid var(--gold);
     }
 
-    .tribe-bonus {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--pine);
-      background-color: var(--pine-bg);
-      padding: 2px 8px;
-      border-radius: 999px;
+    .status-progress {
+      background-color: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green);
     }
 
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      margin-bottom: 18px;
-      border: 1.5px solid var(--border-soft);
-      border-radius: var(--radius-sm);
+    .card-title {
+      font-size: 1.18rem;
+      color: var(--accent);
+      margin-bottom: 6px;
     }
 
-    .compare-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-      background-color: var(--bg-card);
+    .card-desc {
+      font-size: 0.92rem;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      flex: 1;
     }
 
-    .compare-table th {
+    .card-stats-preview {
+      font-size: 0.8rem;
+      color: var(--text-muted);
       background-color: var(--bg-panel);
-      color: var(--burgundy);
-      text-align: left;
-      padding: 8px;
-      border-bottom: 2px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      margin-bottom: 12px;
     }
 
-    .compare-table td {
-      padding: 8px;
-      border-bottom: 1px solid var(--border-soft);
-      vertical-align: top;
+    .play-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 50px;
+      background-color: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      transition: background-color 0.15s, transform 0.1s;
     }
 
-    .compare-table tr:last-child td { border-bottom: none; }
+    .play-link:hover {
+      background-color: var(--accent-dark);
+    }
+
+    .play-link:active {
+      transform: scale(0.985);
+    }
 
     /* ==========================================================================
-       8. MODÁLIS ABLAKOK, TOAST ÉS TANÁRI FEJEZETUGRÓ SÁV
+       5. LÁBLÉC ÉS MODÁLIS TÁJÉKOZTATÓ (ELŐNÉZETI MÓDHOZ)
        ========================================================================== */
+    .footer-bar {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-soft);
+      background-color: var(--bg-panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .teacher-link-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+
+    .teacher-link-btn:hover {
+      background-color: var(--bg-panel-hover);
+      color: var(--text-main);
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(0, 0, 0, 0.58);
+      background-color: rgba(0, 0, 0, 0.56);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -801,9 +418,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 420px;
-      max-height: 85vh;
-      overflow-y: auto;
+      max-width: 430px;
       background-color: var(--bg-card);
       border: 2.5px solid var(--gold);
       border-radius: var(--radius-md);
@@ -811,915 +426,156 @@
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     }
 
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background-color: #1f1f1f;
+    .modal-btn {
+      width: 100%;
+      min-height: 48px;
+      background-color: var(--accent);
       color: #ffffff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s;
-      z-index: 120;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .footer-bar {
-      padding: 10px 14px;
-      text-align: center;
-      border-top: 1px solid var(--border-soft);
-      background-color: var(--bg-panel);
-    }
-
-    .teacher-toggle-link {
-      background: none;
       border: none;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 8px;
-    }
-
-    .teacher-panel {
-      background-color: #232323;
-      color: #ffffff;
-      padding: 10px 12px;
-      border-top: 3px solid var(--gold);
-    }
-
-    .teacher-panel.hidden { display: none; }
-
-    .teacher-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .teacher-btn {
-      background-color: #3d3d3d;
-      color: #ffffff;
-      border: 1px solid #666;
-      border-radius: 6px;
-      padding: 6px 9px;
-      font-size: 0.78rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
     }
-
-    .teacher-btn:hover { background-color: var(--gold); color: #111; }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <!-- FELSŐ ESZKÖZTÁR -->
     <header class="top-bar">
-      <div class="control-btns">
-        <button type="button" id="btn-sni" class="pill-btn" aria-pressed="false">Olvasásbarát</button>
-        <button type="button" id="btn-sound" class="pill-btn" aria-pressed="false">🔇 Hang: Ki</button>
-        <button type="button" id="btn-restart-top" class="pill-btn">🔄 Újrakezdés</button>
-      </div>
-      <!-- Erőforrás-sáv és 5 állomásos SVG útvonaltérkép -->
-      <div id="hud-game-part" style="display: none;"></div>
+      <div class="brand-tag">📜 Történelem Játéktár</div>
+      <button type="button" id="btn-sni" class="pill-btn" aria-pressed="false">Olvasásbarát</button>
     </header>
 
     <!-- FŐ TARTALOM -->
-    <main id="main-area" class="main-area"></main>
+    <main class="main-area">
+      <section class="hero-box">
+        <span class="grade-badge">5. osztály • Döntésalapú játékok</span>
+        <h1 class="hero-title">Válassz történelmi kalandot!</h1>
+        <p class="hero-sub">
+          Lépj egy nép vagy város vezetőjének helyébe! Minden döntésed alakítja a történetet.
+          A játék végén a böngésző Vissza gombjával bármikor visszatérhetsz erre az oldalra.
+        </p>
+      </section>
 
-    <!-- LÁBLÉC ÉS TANÁRI FEJEZETUGRÓ MÓD -->
+      <!-- TANÁRI MÓD JELZŐSÁV -->
+      <div id="teacher-banner" class="teacher-banner hidden">
+        <span>👩‍🏫 <strong>Tanári mód aktív:</strong> a játékok fejezetugró sávval nyílnak meg.</span>
+        <button type="button" id="btn-teacher-off" class="pill-btn" style="min-height:34px; padding:4px 10px;">Kikapcsolás</button>
+      </div>
+
+      <!-- JÁTÉKKÁRTYÁK HELYE -->
+      <section id="games-grid" class="games-grid" aria-label="Választható történelmi játékok"></section>
+    </main>
+
+    <!-- LÁBLÉC -->
     <footer class="footer-bar">
-      <button type="button" id="btn-teacher-toggle" class="teacher-toggle-link">Tanári mód</button>
+      <span>Tipp: a haladásod automatikusan mentődik ezen az eszközön.</span>
+      <button type="button" id="btn-teacher-toggle" class="teacher-link-btn">Tanári mód</button>
     </footer>
-
-    <div id="teacher-panel" class="teacher-panel hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-weight:700;">
-        <span>Tanári fejezetugró mód</span>
-        <button type="button" id="btn-teacher-close" class="teacher-btn">Bezárás ✕</button>
-      </div>
-      <div class="teacher-btns" id="teacher-btns"></div>
-    </div>
   </div>
 
-  <!-- SZÓSZEDET MAGYARÁZÓ ABLAK -->
-  <div id="glossary-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+  <!-- ELŐNÉZETI TÁJÉKOZTATÓ ABLAK (csak akkor jelenik meg, ha elszigetelt Preview-ban kattintasz) -->
+  <div id="preview-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
     <div class="modal-card">
-      <h3 id="glossary-title" style="color: var(--burgundy); margin-bottom: 8px;">Fogalom</h3>
-      <p id="glossary-desc" style="margin-bottom: 18px;"></p>
-      <button type="button" id="glossary-close" class="btn-primary">Bezárás</button>
+      <h3 id="preview-modal-title" style="color: var(--accent); margin-bottom: 8px;">Átirányítás a játékra</h3>
+      <p id="preview-modal-text" style="margin-bottom: 16px;"></p>
+      <button type="button" id="preview-modal-close" class="modal-btn">Rendben</button>
     </div>
   </div>
-
-  <!-- ÚJRAKEZDÉS MEGERŐSÍTŐ ABLAK -->
-  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <h3 style="color: var(--burgundy); margin-bottom: 8px;">Újrakezded a játékot?</h3>
-      <p style="margin-bottom: 16px;">Az eddigi haladásod és döntéseid törlődnek, és visszatérsz a törzsválasztáshoz.</p>
-      <div class="choices-col">
-        <button type="button" id="confirm-yes" class="btn-primary">Igen, újrakezdem</button>
-        <button type="button" id="confirm-no" class="btn-outline">Mégse, maradok</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOAST ÉRTESÍTÉS -->
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     /* ==========================================================================
-       1. ADATOBJEKTUMOK: 24 SZÓSZEDET-FOGALOM, 7 MAGYAR TÖRZS (+5 BÓNUSZ), 8 FEJEZET
+       1. JÁTÉKOK LISTÁJA – Új játék hozzáadásához elég ide beszúrni egy új elemet!
+          Mindkét meglévő játék teljesen érintetlenül, saját fájlban fut.
        ========================================================================== */
-
-    const GLOSSARY = {
-      "magna_hungaria": "„Nagy vagy régi Magyarország” a Volga és a Káma folyók találkozásánál.",
-      "nomad": "Állandóan vándorló, állattartó életmód; ha elfogyott a fű, továbbhajtották a nyájat.",
-      "nagycsalad": "A társadalom legkisebb egysége, amelynek tagjait vérségi kötelék és közös nyáj kötötte össze.",
-      "nemzetseg": "Több nagycsaládból álló közösség, amelyet a közös ős tudata tartott össze.",
-      "torzs": "Több nemzetség szövetsége a törzsfő vezetése alatt.",
-      "taltos": "Az ősmagyarok különleges képességű varázslója (sámánja), aki dobolással megidézte a szellemeket és tanácsot adott.",
-      "jurta": "Könnyű, szétszedhető fa vázú sátor, amelyet kívülről meleg nemezlapokkal fedtek be.",
-      "visszacsapo_ij": "A magyar lovasok leghíresebb fegyvere, amely messzire repítette a nyílvesszőt.",
-      "szablya": "Enyhén ívelt pengéjű, egyélű lovas kard.",
-      "tarsoly": "Övre fűzött kis bőrtáska, amelyben tűzszerszámot és kést tartottak.",
-      "suveg": "Nemezből készült, csúcsos kalap, amelyet az előkelők fémdísszel is ékesítettek.",
-      "levedia": "A magyarok 8. századi szálláshelye a Don folyó vidékén, nevét Levedi vajdáról kapta.",
-      "kazarok": "Erős sztyeppei birodalom a Don és a Volga között, amelynek fennhatósága alatt éltek egy ideig őseink.",
-      "besenyok": "Kelet felől érkező, harcias nomád nép, amely többször megtámadta a magyarokat.",
-      "kabarok": "A Kazár Birodalom ellen fellázadt harcos csoport, amely csatlakozott a magyarokhoz.",
-      "etelkoz": "Jelentése „folyóköz”; a honfoglalás előtti utolsó szálláshely a Dnyeper és a Dnyeszter között.",
-      "felnomad": "Olyan életmód, ahol a földművelés miatt állandó szállásaik voltak, csak az állatokat hajtották távolabbra.",
-      "verszerzodes": "A hét magyar törzs ünnepélyes szövetsége Etelközben, ahol Álmost választották fejedelemnek.",
-      "fejedelem": "A hét törzs szövetségének legfőbb vezetője; az első fejedelem Álmos volt.",
-      "arpad": "Álmos fia, aki a honfoglalás idején vezette a magyarokat az új hazába.",
-      "kurszan": "A honfoglalás korának egyik legfontosabb magyar vezetője Árpád mellett.",
-      "honfoglalas": "A Kr. u. 895-ben kezdődött folyamat, amelynek során a magyarok birtokba vették a Kárpát-medencét.",
-      "vereckei_hago": "A Kárpátok egyik legfontosabb északkeleti átjárója, amelyen őseink bevonultak.",
-      "pozsonyi_csata": "A Kr. u. 907-ben megvívott győztes csata, amellyel őseink végleg megvédték az új hazát.",
-      "enns": "Nyugati folyó (ma Ausztriában), amelyig a magyarok a honfoglalás után kiterjesztették hatalmukat."
-    };
-
-    // Mind a 7 valós magyar törzs – mindegyik egyedi, játék közben megmutatkozó képességgel
-    const TRIBES = [
+    const GAMES = [
       {
-        id: "nyek",
-        name: "Nyék",
-        desc: "Gyors, éles szemű felderítők, akik mindig a sereg élén lovagolnak.",
-        abilityType: "active_scout",
-        abilityName: "Nyék felderítés",
-        startBonus: null
+        id: "honfoglalas",
+        era: "Magyar őstörténet",
+        title: "Út az Új Hazába – Honfoglaló Törzsfő",
+        file: "honfoglalas-jatek.html",
+        desc: "Válassz egyet a 7 magyar törzs közül, és vezesd el népedet Magna Hungaria vidékéről egészen a Kárpát-medencéig!",
+        statsInfo: "Erőforrások: 🐎 Nyáj • 🏹 Harcosok • 🤝 Összetartás",
+        saveKey: "honfoglalas_v5_state",
+        sniKey: "honfoglalas_v5_sni",
+        totalChapters: 8,
+        illus: `<svg viewBox="0 0 400 135" fill="none" role="img" aria-label="Honfoglalás illusztráció"><rect width="400" height="135" fill="#EFE6D4"/><path d="M0 95 Q100 78 200 94 T400 88 V135 H0 Z" fill="#C9B382"/><path d="M0 108 Q160 92 400 110 V135 H0 Z" fill="#8C9E6E"/><circle cx="335" cy="34" r="18" fill="#E6B655"/><path d="M72 98 L112 58 L152 98 Z" fill="#F8F3E8" stroke="#8B1E24" stroke-width="2.5"/><path d="M102 98 V78 H122 V98" fill="#8B1E24"/><path d="M210 100 L242 70 L274 100 Z" fill="#F8F3E8" stroke="#5C493D" stroke-width="2"/><ellipse cx="180" cy="108" rx="10" ry="6" fill="#FFFFFF" stroke="#5C493D" stroke-width="1.5"/><ellipse cx="305" cy="106" rx="11" ry="6" fill="#8C5A32"/></svg>`
       },
       {
-        id: "megyer",
-        name: "Megyer",
-        desc: "Árpád nagy tekintélyű, népes törzse, amelyre a többiek is felnéznek.",
-        abilityType: "passive_unity",
-        abilityName: "Vezetői tekintély",
-        startBonus: { stat: "osszetartas", amount: 6 }
-      },
-      {
-        id: "ker",
-        name: "Kér",
-        desc: "Tapasztalt pásztorok és állattartók, akik a nehéz teleken is megóvják a jószágot.",
-        abilityType: "passive_herd",
-        abilityName: "Pásztormesterek",
-        startBonus: { stat: "nyaj", amount: 8 }
-      },
-      {
-        id: "kurtgyarmat",
-        name: "Kürtgyarmat",
-        desc: "Két nagy nemzetség szövetsége, ahol nagy tisztelet övezi a bölcs táltosokat.",
-        abilityType: "active_taltos",
-        abilityName: "Táltos tanácsa",
-        startBonus: null
-      },
-      {
-        id: "tarjan",
-        name: "Tarján",
-        desc: "Ügyes fegyverkovácsok és edzett lovasok, akik erős pajzsokat és pengéket készítenek.",
-        abilityType: "passive_warriors",
-        abilityName: "Edzett fegyverzet",
-        startBonus: { stat: "harcos", amount: 8 }
-      },
-      {
-        id: "jeno",
-        name: "Jenő",
-        desc: "Bölcs tanácsadók, akik mindig alaposan átgondolják a döntéseiket.",
-        abilityType: "active_rethink",
-        abilityName: "Bölcs újratervezés",
-        startBonus: null
-      },
-      {
-        id: "keszi",
-        name: "Keszi",
-        desc: "Szívós, előrelátó vándorok, akik a legnehezebb órákra mindig félretesznek tartalékot.",
-        abilityType: "passive_reserve",
-        abilityName: "Vésztartalék",
-        startBonus: null
-      }
-    ];
-
-    // 2. fejezet – Mini-feladat 1 tárgyai (6-ból 3 választandó, szigorúan logikus hatásokkal)
-    const PACK_ITEMS = [
-      {
-        id: "jurta",
-        emoji: "⛺",
-        name: "Könnyű, szétszedhető [[jurta|jurta]]",
-        plainName: "Könnyű, szétszedhető jurta",
-        good: true,
-        deltas: { nyaj: 0, harcos: 0, osszetartas: 8 },
-        reason: "Meleg, gyorsan felállítható otthon, amely megóvja a családokat."
-      },
-      {
-        id: "fegyver",
-        emoji: "🏹",
-        name: "[[Visszacsapó íj|visszacsapo_ij]] és [[szablya|szablya]]",
-        plainName: "Visszacsapó íj és szablya",
-        good: true,
-        deltas: { nyaj: 0, harcos: 8, osszetartas: 0 },
-        reason: "Tartalék fegyverzet és nyílvesszők, amelyekkel felkészültebbek a harcosok."
-      },
-      {
-        id: "tarsoly",
-        emoji: "👝",
-        name: "[[Tarsoly|tarsoly]] tűzszerszámmal és késsel",
-        plainName: "Tarsoly tűzszerszámmal és késsel",
-        good: true,
-        deltas: { nyaj: 8, harcos: 0, osszetartas: 0 },
-        reason: "Nélkülözhetetlen a tűzrakáshoz, élelemhez és a nyáj ellátásához."
-      },
-      {
-        id: "kaftan",
-        emoji: "🧥",
-        name: "Fémdíszes kaftán és [[süveg|suveg]]",
-        plainName: "Fémdíszes kaftán és süveg",
-        good: true,
-        deltas: { nyaj: -5, harcos: 0, osszetartas: 5 },
-        reason: "Emeli a törzsfő tekintélyét, de hasznos élelem helyét foglalja el."
-      },
-      {
-        id: "ko",
-        emoji: "🪨",
-        name: "Nehéz kőfaragó szerszámok",
-        plainName: "Nehéz kőfaragó szerszámok",
-        good: false,
-        deltas: { nyaj: -15, harcos: -10, osszetartas: -5 },
-        reason: "Rengeteg súlyt cipelnek a lovak: kidőlnek az állatok és kimerülnek a lovasok."
-      },
-      {
-        id: "korsok",
-        emoji: "🏺",
-        name: "Törékeny díszkorsók",
-        plainName: "Törékeny díszkorsók",
-        good: false,
-        deltas: { nyaj: -10, harcos: 0, osszetartas: -10 },
-        reason: "Összetörnek a szekéren, feleslegesen terhelték a málhás állatokat."
-      }
-    ];
-
-    // 7. fejezet – Mini-feladat 2 útvonalai (Kárpátok térkép, logikus veszteségekkel és bolgár béke szinergiával)
-    const MAP_ROUTES = [
-      {
-        id: "verecke",
-        flagValue: "verecke",
-        label: "Északkeleti út: átkelés a Vereckei-hágón a Felső-Tisza vidékére.",
-        shortLabel: "Vereckei-hágó",
-        historical: true,
-        getResult: () => ({
-          deltas: { nyaj: 10, harcos: -5, osszetartas: 5 },
-          outcome: "A [[Vereckei-hágón|vereckei_hago]] néhány kisebb összecsapás árán átkeltünk, de a Felső-Tisza bővizű legelőin megerősödött a nyáj és a nép."
-        })
-      },
-      {
-        id: "erdely",
-        flagValue: "erdely",
-        label: "Keleti út: átkelés Erdély szűk hegyi szorosain.",
-        shortLabel: "Erdélyi szorosok",
-        historical: false,
-        getResult: () => ({
-          deltas: { nyaj: 5, harcos: -10, osszetartas: 0 },
-          outcome: "A meredek szorosok őrségei ellen több harcosunk elesett, de a dús erdélyi völgyekben jó legelőkre találtunk."
-        })
-      },
-      {
-        id: "alduna",
-        flagValue: "alduna",
-        label: "Déli út: átkelés az Al-Duna mentén, a bolgárok határánál.",
-        shortLabel: "Al-Duna (déli út)",
-        historical: false,
-        getResult: (flags) => {
-          if (flags && flags.ch6 === "bulgar_peace") {
-            return {
-              deltas: { nyaj: 15, harcos: 0, osszetartas: 10 },
-              outcome: "Mivel korábban békét kötöttél a bolgárokkal, szabadon átengedtek a sík déli kapun! Harc nélkül, gyorsan elértük a gazdag legelőket."
-            };
-          }
-          return {
-            deltas: { nyaj: -20, harcos: -25, osszetartas: -15 },
-            outcome: "Csapda! A bolgár őrségek rajtaütöttek a vonuló oszlopokon. Súlyos harcos- és állatveszteségek árán jutottunk át!"
-          };
-        }
-      }
-    ];
-
-    // Beágyazott, tiszta SVG illusztrációk minden fejezethez
-    const ILLUSTRATIONS = {
-      start: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#EFE6D4"/><path d="M0 95 Q100 78 200 94 T400 88 V135 H0 Z" fill="#C9B382"/><path d="M0 108 Q160 92 400 110 V135 H0 Z" fill="#8C9E6E"/><circle cx="335" cy="34" r="18" fill="#E6B655"/><path d="M72 98 L112 58 L152 98 Z" fill="#F8F3E8" stroke="#8B1E24" stroke-width="2.5"/><path d="M102 98 V78 H122 V98" fill="#8B1E24"/><path d="M210 100 L242 70 L274 100 Z" fill="#F8F3E8" stroke="#5C493D" stroke-width="2"/><ellipse cx="180" cy="108" rx="10" ry="6" fill="#FFFFFF" stroke="#5C493D" stroke-width="1.5"/><ellipse cx="305" cy="106" rx="11" ry="6" fill="#8C5A32"/></svg>`,
-      ch1: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#F2E7CF"/><path d="M0 98 Q180 82 400 96 V135 H0 Z" fill="#9BB07C"/><path d="M60 96 L105 56 L150 96 Z" fill="#FAF4E8" stroke="#8B1E24" stroke-width="2.5"/><rect x="96" y="76" width="18" height="20" fill="#8B1E24"/><ellipse cx="225" cy="104" rx="16" ry="9" fill="#FFFFFF" stroke="#5C493D" stroke-width="1.8"/><circle cx="242" cy="100" r="5" fill="#FFFFFF" stroke="#5C493D" stroke-width="1.5"/><ellipse cx="285" cy="108" rx="14" ry="8" fill="#D9C3A3" stroke="#5C493D" stroke-width="1.8"/><ellipse cx="335" cy="102" rx="15" ry="9" fill="#7A4924"/></svg>`,
-      ch2: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#EFE6D4"/><path d="M0 102 H400 V135 H0 Z" fill="#C9B382"/><rect x="115" y="54" width="150" height="44" rx="6" fill="#8C5A32" stroke="#2A1D15" stroke-width="2.5"/><path d="M125 54 Q190 22 255 54" fill="#F8F3E8" stroke="#8B1E24" stroke-width="2.5"/><circle cx="145" cy="102" r="18" fill="#D5C4A3" stroke="#2A1D15" stroke-width="3"/><circle cx="235" cy="102" r="18" fill="#D5C4A3" stroke="#2A1D15" stroke-width="3"/><circle cx="145" cy="102" r="4" fill="#2A1D15"/><circle cx="235" cy="102" r="4" fill="#2A1D15"/></svg>`,
-      ch3: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#E6EEF2"/><rect y="78" width="400" height="57" fill="#4A7C9B"/><path d="M0 94 Q40 86 80 94 T160 94 T240 94 T320 94 T400 94" stroke="#85B3CE" stroke-width="2"/><path d="M0 78 Q90 62 175 78 H0 Z" fill="#9BB07C"/><path d="M245 78 Q325 60 400 78 H245 Z" fill="#B59E72"/><path d="M35 76 L62 48 L89 76 Z" fill="#F8F3E8" stroke="#8B1E24" stroke-width="2"/><path d="M310 76 L337 48 L364 76 Z" fill="#F8F3E8" stroke="#2D5A3C" stroke-width="2"/></svg>`,
-      ch4: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#F2E5CE"/><rect y="94" width="400" height="41" fill="#D4B46A"/><circle cx="200" cy="64" r="44" fill="#FCF5E0" stroke="#B8860B" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M178 36 H222 L215 70 C212 79 188 79 185 70 Z" fill="#B8860B" stroke="#8B1E24" stroke-width="2.5"/><rect x="196" y="78" width="8" height="14" fill="#B8860B"/><rect x="182" y="92" width="36" height="7" rx="3" fill="#8B1E24"/><path d="M52 94 L82 64 L112 94 Z" fill="#F8F3E8" stroke="#5C493D" stroke-width="2"/><path d="M288 94 L318 64 L348 94 Z" fill="#F8F3E8" stroke="#5C493D" stroke-width="2"/></svg>`,
-      ch5: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#EFE6D4"/><rect y="98" width="400" height="37" fill="#A3B18A"/><ellipse cx="195" cy="82" rx="36" ry="16" fill="#7A4924"/><path d="M224 76 L244 54 L254 62 L242 78 Z" fill="#7A4924"/><line x1="170" y1="92" x2="158" y2="114" stroke="#4A2E19" stroke-width="4"/><line x1="215" y1="92" x2="232" y2="114" stroke="#4A2E19" stroke-width="4"/><circle cx="192" cy="48" r="9" fill="#E8C39E"/><rect x="184" y="57" width="16" height="22" rx="4" fill="#8B1E24"/><path d="M168 44 C156 52 156 68 168 74" stroke="#2A1D15" stroke-width="3"/><line x1="158" y1="59" x2="110" y2="59" stroke="#8B1E24" stroke-width="2.5"/><polygon points="110,59 120,54 120,64" fill="#8B1E24"/></svg>`,
-      ch6: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#F2D7D0"/><path d="M0 96 Q200 80 400 96 V135 H0 Z" fill="#B5936B"/><path d="M150 96 L195 56 L240 96 Z" fill="#F8F3E8" stroke="#5C493D" stroke-width="2.5"/><path d="M185 56 Q195 30 208 42 Q220 20 232 38" stroke="#D9534F" stroke-width="5" stroke-linecap="round" opacity="0.8"/><path d="M68 90 L125 65 M332 90 L275 65" stroke="#8B1E24" stroke-width="3.5" stroke-linecap="round"/><polygon points="125,65 114,64 119,74" fill="#8B1E24"/><polygon points="275,65 286,64 281,74" fill="#8B1E24"/></svg>`,
-      ch8: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#DFEFF5"/><path d="M0 78 L75 38 L145 78 L220 45 L300 78 L365 48 L400 72 V135 H0 Z" fill="#8FA88B"/><path d="M0 92 Q120 76 240 92 T400 88 V135 H0 Z" fill="#6F9A64"/><path d="M168 88 Q210 108 182 135 H238 Q252 104 202 88 Z" fill="#4A8BB2"/><path d="M70 100 L98 72 L126 100 Z" fill="#F8F3E8" stroke="#8B1E24" stroke-width="2.5"/><path d="M275 102 L300 76 L325 102 Z" fill="#F8F3E8" stroke="#2D5A3C" stroke-width="2.5"/><circle cx="332" cy="28" r="15" fill="#F2C94C"/></svg>`
-    };
-
-    // A 8 FEJEZET – SZIGORÚ OK-OKOZATI ERŐFORRÁSOKKAL ÉS VALÓDI TÉTJEKKEL
-    const CHAPTERS = [
-      {
-        id: 1,
-        type: "choice",
-        flagKey: "ch1",
-        routeStop: 0,
-        badge: "1. fejezet • Őshaza és Magna Hungaria",
-        title: "Az őshaza és Magna Hungaria",
-        illus: "ch1",
-        getText: () =>
-          "A Dél-Urál környékén, majd [[Magna Hungaria|magna_hungaria]] vidékén él a népünk. [[Nomád|nomad]] pásztorok vagyunk, de a legelők kimerülnek, és új fegyverekre is szükségünk van.",
-        historyTruth: "Állatokat cseréltek fegyverre, majd a 8. században délnyugat felé vándoroltak.",
-        choices: [
-          {
-            id: "c1_trade",
-            flagValue: "trade_west",
-            label: "Állatokat cserélünk jó fegyverre és szerszámra, majd délnyugat felé indulunk.",
-            historical: true,
-            deltas: { nyaj: -10, harcos: 10, osszetartas: 5 },
-            outcome: "Kevesebb állatunk maradt a csere miatt, de a harcosok új fegyvereket kaptak, és bizakodva indultunk el.",
-            fact: "Az ősmagyarok sok állatot tartottak, hogy egy részüket élelmiszerre, szerszámokra és fegyverekre cserélhessék."
-          },
-          {
-            id: "c1_grow",
-            flagValue: "grow_herd",
-            label: "Még egy évig maradunk legeltetni a nyájat, és csak utána indulunk el.",
-            historical: false,
-            deltas: { nyaj: 10, harcos: -5, osszetartas: -5 },
-            outcome: "Szaporodott a nyáj, de a kimerülő legelőkön viták törtek ki, és elöregedett fegyverekkel vágunk neki az útnak.",
-            fact: "A valóságban a magyarok már a Kr. u. 8. században délnyugatra vándoroltak, és állataik egy részét fegyverekre cserélték."
-          }
-        ]
-      },
-      {
-        id: 2,
-        type: "pack",
-        flagKey: "ch2",
-        routeStop: 1,
-        badge: "2. fejezet • Mini-feladat",
-        title: "Pakolás a vándorlásra",
-        illus: "ch2",
-        getText: (flags) => {
-          const intro = flags.ch1 === "grow_herd"
-            ? "A megnövelt nyájjal végre elindulunk délnyugat felé."
-            : "Az új fegyverekkel felszerelve készen állunk az útra.";
-          return `${intro} A [[nagycsaládok|nagycsalad]] és [[nemzetségek|nemzetseg]] pakolnak. Válassz pontosan 3 dolgot, amit magatokkal visztek!`;
-        },
-        fact: "A [[nomádok|nomad]] könnyű, nemezzel borított [[jurtákban|jurta]] laktak, övükön [[tarsolyban|tarsoly]] hordták a tűzszerszámot és a kést, fegyverük pedig a [[visszacsapó íj|visszacsapo_ij]] és a [[szablya|szablya]] volt.",
-        historyTruth: "Könnyű jurta, visszacsapó íj és szablya, tarsoly tűzszerszámmal."
-      },
-      {
-        id: 3,
-        type: "choice",
-        flagKey: "ch3",
-        routeStop: 2,
-        badge: "3. fejezet • Levédia (8. század)",
-        title: "Levédia és a Kazár Birodalom",
-        illus: "ch3",
-        getText: () =>
-          "Megérkezünk [[Levédiába|levedia]], a Don vidékére, a [[Kazár Birodalom|kazarok]] fennhatósága alá. Keletről a [[besenyők|besenyok]] támadnak ránk, miközben a kazároktól elszakadt [[kabarok|kabarok]] hozzánk csatlakoznának.",
-        historyTruth: "Befogadták a kabarokat, és nyugatabbra költöztek a kazárok elől.",
-        choices: [
-          {
-            id: "c3_kabar",
-            flagValue: "kabar_west",
-            label: "Befogadjuk a kabar harcosokat, és nyugatabbra költözünk a kazárok elől.",
-            historical: true,
-            deltas: { nyaj: -10, harcos: 15, osszetartas: 5 },
-            outcome: "A gyors elvonulásnál elmaradt pár állat, de a csatlakozó [[kabar|kabarok]] harcosokkal megerősödött a seregünk és függetlenek lettünk.",
-            fact: "A [[besenyőktől|besenyok]] elszenvedett vereség után a magyarokhoz csatlakoztak a lázadó [[kabarok|kabarok]], és nyugatabbra költözve kikerültek a kazár fennhatóság alól."
-          },
-          {
-            id: "c3_kazar",
-            flagValue: "kazar_ally",
-            label: "Elutasítjuk a kabarokat, és a kazárok oldalán harcolunk tovább a besenyők ellen.",
-            historical: false,
-            deltas: { nyaj: -10, harcos: -25, osszetartas: -15 },
-            outcome: "Súlyos vereséget szenvedtünk a [[besenyőktől|besenyok]]! Sok harcosunk elesett, a kazár adó elvitte az állatokat, a nép pedig elkeseredett.",
-            fact: "A valóságban a magyarok nem maradtak a [[kazárok|kazarok]] alatt: befogadták a fellázadt [[kabarokat|kabarok]], és nyugatabbra vonultak."
-          },
-          {
-            id: "c3_pay",
-            flagValue: "pay_besenyo",
-            label: "Nagy csordával békét veszünk a besenyőktől, a kabarokkal pedig nyugatra megyünk.",
-            historical: false,
-            deltas: { nyaj: -20, harcos: 15, osszetartas: 5 },
-            outcome: "Rengeteg állatunkba került a béke, de csata nélkül, a [[kabar|kabarok]] harcosokkal megerősödve vonultunk tovább.",
-            fact: "A valóságban fegyveres harc tört ki a [[besenyőkkel|besenyok]], amelyben a magyarok vereséget szenvedtek, majd a kabarokkal nyugatabbra költöztek."
-          },
-          {
-            id: "c3_north",
-            flagValue: "north_detour",
-            label: "Befogadjuk a kabarokat, és a sűrű erdős északi úton kerüljük meg a besenyőket.",
-            historical: false,
-            deltas: { nyaj: -10, harcos: 5, osszetartas: -10 },
-            outcome: "A [[kabarok|kabarok]] erősítettek minket, de az erdős kerülőúton kevés volt a fű az állatoknak, és a fárasztó út vitákat szült.",
-            fact: "A magyarok a Don vidékéről közvetlenül nyugat felé, [[Etelközbe|etelkoz]] költöztek a kabarokkal együtt."
-          }
-        ]
-      },
-      {
-        id: 4,
-        type: "choice",
-        flagKey: "ch4",
-        routeStop: 3,
-        badge: "4. fejezet • Etelköz (9. század)",
-        title: "Etelköz és a törzsek szövetsége",
-        illus: "ch4",
-        getText: (flags) => {
-          const intro = flags.ch3 === "kazar_ally"
-            ? "A kazár adók és vereségek után végül mi is nyugatabbra, [[Etelközbe|etelkoz]] menekültünk."
-            : "A kabarokkal megerősödve megérkeztünk [[Etelközbe|etelkoz]], a Dnyeper és Dnyeszter közére.";
-          return `${intro} Itt már földet is művelünk ([[félnomád|felnomad]] életmód). Hogyan irányítsuk együtt a hét magyar [[törzset|torzs]]?`;
-        },
-        historyTruth: "Vérszerződéssel Álmost választották fejedelemmé.",
-        choices: [
-          {
-            id: "c4_blood",
-            flagValue: "blood_oath",
-            label: "Vérszerződéssel egy fejedelmet (Álmost) választunk a törzsek élére.",
-            historical: true,
-            deltas: { nyaj: -5, harcos: 0, osszetartas: 15 },
-            outcome: "A közös udvar ellátása pár állatba került, de a hét törzs testvérré fogadta egymást, így az egységünk sziklaszilárd lett.",
-            fact: "[[Etelközben|etelkoz]] a hét törzs [[vérszerződéssel|verszerzodes]] Álmost választotta [[fejedelemmé|fejedelem]], így szoros szövetségben tudtak fellépni."
-          },
-          {
-            id: "c4_council",
-            flagValue: "council",
-            label: "Nem választunk fejedelmet, minden törzs a saját földjét és nyáját gyarapítja.",
-            historical: false,
-            deltas: { nyaj: 15, harcos: -5, osszetartas: -15 },
-            outcome: "Bőséges termésünk és nagy nyájunk lett, de közös vezetés nélkül széthúznak a törzsek, és gyengül a fegyelem.",
-            fact: "A valóságban a hét törzs egyetlen [[fejedelmet|fejedelem]] (Álmost) választott, hogy közös vezetéssel védhessék meg magukat."
-          },
-          {
-            id: "c4_war",
-            flagValue: "war_pact",
-            label: "Katonai fővezért választunk, és a fiatalokat mind harcosnak képezzük ki.",
-            historical: false,
-            deltas: { nyaj: -10, harcos: 10, osszetartas: -5 },
-            outcome: "Új harcosokat képeztünk ki, de kevesebb kéz maradt az állatok mellett, és a szigorú parancsok feszültséget szültek.",
-            fact: "A valóságban a [[vérszerződésen|verszerzodes]] választott fejedelem mellett a hadsereget irányító fővezérnek is nagy hatalma volt."
-          }
-        ]
-      },
-      {
-        id: 5,
-        type: "choice",
-        flagKey: "ch5",
-        routeStop: 3,
-        badge: "5. fejezet • Etelköz",
-        title: "A magyar harcmodor és a felderítés",
-        illus: "ch5",
-        getText: (flags) => {
-          let intro = "Álmos fejedelem vezetése alatt egyre messzebbre eljutunk.";
-          if (flags.ch4 === "council") intro = "A törzsfők tanácsa úgy dönt, megismerjük a nyugati szomszédokat.";
-          else if (flags.ch4 === "war_pact") intro = "Az új katonai fővezér azonnal próbára akarja tenni a sereget.";
-          return `${intro} Idegen uralkodók szövetségesnek hívnak minket, közben a gazdag Kárpát-medencét is felderíthetjük. Melyik utat választod?`;
-        },
-        historyTruth: "Könnyűlovas csellel (színlelt meneküléssel) harcoltak és felderítették a Kárpát-medencét.",
-        choices: [
-          {
-            id: "c5_retreat",
-            flagValue: "feigned_retreat",
-            label: "Gyors lovasokkal cselhez folyamodunk: menekülést színlelünk, majd bekerítjük az ellenséget.",
-            historical: true,
-            deltas: { nyaj: 15, harcos: -5, osszetartas: 5 },
-            outcome: "A csel bevált! Csak kevés harcosunk esett el, közben gazdag zsákmányt és jószágot hoztunk haza, és megismertük a Kárpát-medencét.",
-            fact: "A könnyűlovas magyarok rettegett csele volt a színlelt menekülés, majd a gyors visszafordulás és nyílzápor."
-          },
-          {
-            id: "c5_scouts",
-            flagValue: "scouts_trade",
-            label: "Csata helyett békés felderítőket és kereskedőket küldünk a Kárpát-medencébe.",
-            historical: false,
-            deltas: { nyaj: 5, harcos: 0, osszetartas: 5 },
-            outcome: "Senki sem esett el, csendes üzletekkel kicsit gyarapodtunk, és jól felmértük a Kárpát-medence vidékét.",
-            fact: "A magyarok [[Etelközből|etelkoz]] gyakran indítottak zsákmányszerző és szövetséges hadjáratokat, így ismerték meg a Kárpát-medencét."
-          },
-          {
-            id: "c5_charge",
-            flagValue: "frontal_charge",
-            label: "Csel nélkül, szemtől szembeni nyílt rohammal támadjuk meg a páncélos seregeket.",
-            historical: false,
-            deltas: { nyaj: -10, harcos: -30, osszetartas: -15 },
-            outcome: "Katasztrófa! A nehézpáncélosok elleni nyílt rohamban rengeteg harcosunk és lovunk odaveszett, gyász borult a táborra.",
-            fact: "A magyarok könnyűfegyverzetű lovasok voltak, ezért a nyílt összecsapás helyett a mozgékonyságra és a cselre támaszkodtak."
-          }
-        ]
-      },
-      {
-        id: 6,
-        type: "choice",
-        flagKey: "ch6",
-        routeStop: 3,
-        badge: "6. fejezet • Kr. u. 895",
-        title: "Kr. u. 895: Két tűz között",
-        illus: "ch6",
-        getText: (flags) => {
-          const intro = flags.ch5 === "scouts_trade"
-            ? "Felderítőink megerősítették: a Kárpát-medence gazdag, és nincs ott erős ellenállás."
-            : "A hadjáratokból már jól tudjuk: a Kárpát-medence gazdag, és jól védhető vidék.";
-          return `${intro} A bizánciak a bolgárok ellen hívnak minket harcba. Ha a sereg elvonul, a bolgárok a [[besenyőkkel|besenyok]] összefogva megtámadhatják az otthon maradt családokat.`;
-        },
-        historyTruth: "Elfogadták a bizánci szövetséget, ami után a bolgárok és a besenyők két tűz közé fogták őket.",
-        choices: [
-          {
-            id: "c6_byz",
-            flagValue: "byzantine_trap",
-            label: "Elfogadjuk a bizánci szövetséget a bolgárok ellen a nagy fizetség reményében.",
-            historical: true,
-            deltas: { nyaj: -20, harcos: -15, osszetartas: 5 },
-            outcome: "Két tűz közé kerültünk! Az Al-Dunánál vereséget szenvedtünk, a [[besenyők|besenyok]] pedig elhajtották a nyáj nagy részét – a bajban csak az összetartásunk mentett meg.",
-            fact: "Kr. u. 895-ben pontosan ez történt: a bizánci szövetség után a bolgárok és besenyők két oldalról támadtak, így megindult a [[honfoglalás|honfoglalas]]."
-          },
-          {
-            id: "c6_guard",
-            flagValue: "stay_guard",
-            label: "Nem avatkozunk a háborúba: megvédjük a szállásokat, és felkészülve indulunk nyugatra.",
-            historical: false,
-            deltas: { nyaj: -5, harcos: 0, osszetartas: 5 },
-            outcome: "Elkerültük a csapdát! A sietős indulásnál maradt csak el pár jószág, de a családok és a sereg sértetlenek maradtak.",
-            fact: "A valóságban a magyarok elvállalták a bizánci szövetséget a bolgárok ellen, ami a [[besenyő|besenyok]] támadáshoz vezetett."
-          },
-          {
-            id: "c6_peace",
-            flagValue: "bulgar_peace",
-            label: "Állatokat adunk ajándékba a bolgároknak a békéért, hogy ne hívják ránk a besenyőket.",
-            historical: false,
-            deltas: { nyaj: -10, harcos: 0, osszetartas: -5 },
-            outcome: "A békéért adott jószág fájó áldozat volt néhány törzsfőnek, de békén hagyták a szállásainkat – sőt a déli határnál is biztonságban kelhetünk át!",
-            fact: "A valóságban a magyarok és a bolgárok ellenségként csaptak össze, ezért szövetkeztek a bolgárok a besenyőkkel."
-          }
-        ]
-      },
-      {
-        id: 7,
-        type: "map",
-        flagKey: "ch7",
-        routeStop: 4,
-        badge: "7. fejezet • Mini-feladat (Térkép)",
-        title: "Átkelés a Kárpátokon",
-        illus: "ch8",
-        getText: (flags) => {
-          let intro = "A besenyő támadás után nincs visszaút: Kr. u. 895-ben [[Árpád|arpad]] és [[Kurszán|kurszan]] vezetésével megindul a [[honfoglalás|honfoglalas]]!";
-          if (flags.ch6 === "stay_guard") {
-            intro = "Sértetlen nyájjal és pihent sereggel indulunk: [[Árpád|arpad]] és [[Kurszán|kurszan]] jelére megkezdődik a [[honfoglalás|honfoglalas]]!";
-          } else if (flags.ch6 === "bulgar_peace") {
-            intro = "A bolgárokkal kötött béke időt adott: rendezett sorokban indulunk át a Kárpátokon az új hazába!";
-          }
-          return `${intro} Válaszd ki a térképen vagy az alábbi gombokkal, merre vezeted át a népet!`;
-        },
-        fact: "Kr. u. 895-ben [[Árpád|arpad]] és [[Kurszán|kurszan]] vezetésével több irányból – főként a [[Vereckei-hágón|vereckei_hago]] – keltek át a Kárpátokon, és először a Felső-Tisza vidékén és Erdélyben pihentek meg.",
-        historyTruth: "Főként a Vereckei-hágón keltek át a Felső-Tisza vidékére."
-      },
-      {
-        id: 8,
-        type: "choice",
-        flagKey: "ch8",
-        routeStop: 4,
-        badge: "8. fejezet • Kárpát-medence (900–907)",
-        title: "Megtelepedés és az új haza védelme",
-        illus: "ch8",
-        getText: (flags) => {
-          let intro = "A Felső-Tiszától kiindulva birtokba vettük a Dunától keletre fekvő síkságot, majd Kr. u. 900-ban a Dunántúlt is.";
-          if (flags.ch7 === "erdely") {
-            intro = "Erdély völgyeiből leereszkedve elfoglaltuk az Alföldet, majd Kr. u. 900-ban a Dunántúlt is.";
-          } else if (flags.ch7 === "alduna") {
-            intro = "Délről felvonulva birtokba vettük az Alföldet, majd Kr. u. 900-ban átkeltünk a Dunántúlra is.";
-          }
-          return `${intro} A [[törzsek|torzs]] sík, folyóparti helyeken telepednek le. Kr. u. 907-ben azonban erős bajor sereg támad ránk Pozsonynál, hogy kiűzzön minket.`;
-        },
-        historyTruth: "Közösen kiálltak, és a 907-es pozsonyi csatában megvédték az egész Kárpát-medencét.",
-        choices: [
-          {
-            id: "c8_pozsony",
-            flagValue: "pozsony_win",
-            label: "Minden törzs összefog, és megvívjuk a pozsonyi csatát az egész hazáért.",
-            historical: true,
-            deltas: { nyaj: 10, harcos: -15, osszetartas: 10 },
-            outcome: "Kemény harcban több bátor harcosunk elesett, de fényes győzelmet arattunk! Az [[Enns|enns]] folyóig biztosítottuk a gazdag Kárpát-medencét.",
-            fact: "A [[honfoglalás|honfoglalas]] a Kr. u. 907-es győztes [[pozsonyi csatával|pozsonyi_csata]] zárult le; a magyarok az [[Enns|enns]] folyóig terjesztették ki hatalmukat, Árpád törzse pedig a Dunántúl északi részén telepedett le."
-          },
-          {
-            id: "c8_danube",
-            flagValue: "danube_border",
-            label: "Elkerüljük a nagy csatát: feladjuk a Dunántúlt, és a Duna keleti partján védjük az Alföldet.",
-            historical: false,
-            deltas: { nyaj: -5, harcos: 0, osszetartas: -20 },
-            outcome: "A seregünk megmaradt, de elveszítettük a dunántúli legelőket, és sok törzsfő csalódottan fogadta a visszavonulást.",
-            fact: "A valóságban a magyarok nem adták fel a Dunántúlt: Kr. u. 907-ben a [[pozsonyi csatában|pozsonyi_csata]] legyőzték a támadókat, így az egész Kárpát-medence a kezükbe került."
-          }
-        ]
+        id: "roma",
+        era: "Ókori Róma",
+        title: "Róma sorsa a kezedben",
+        file: "roma-jatek.html",
+        desc: "Irányítsd Rómát a királyság végétől a pun háborúkon és Julius Caesaron át a császárságig! Tartsd egyensúlyban a hatalmat!",
+        statsInfo: "Erőforrások: ⚔️ Légiók • 🏛️ Szenátus • 👥 Köznép",
+        saveKey: "roma_jatek_v2_state",
+        sniKey: "roma_jatek_v2_sni",
+        totalChapters: 8,
+        illus: `<svg viewBox="0 0 400 135" fill="none" role="img" aria-label="Ókori Róma illusztráció"><rect width="400" height="135" fill="#F1E9DA"/><path d="M0 98 Q130 82 260 95 T400 90 V135 H0 Z" fill="#C9B794"/><rect x="85" y="46" width="230" height="54" fill="#FAF6EE" stroke="#7C1D26" stroke-width="2.5"/><polygon points="72,46 200,14 328,46" fill="#E6DAC4" stroke="#7C1D26" stroke-width="2.5"/><rect x="108" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="158" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="228" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="278" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><text x="200" y="39" text-anchor="middle" font-size="11" font-weight="700" fill="#7C1D26">SPQR</text><rect x="75" y="100" width="250" height="10" fill="#D4C4A8" stroke="#7C1D26" stroke-width="1.5"/></svg>`
       }
     ];
 
     /* ==========================================================================
-       2. WEB AUDIO API – ALAPBÓL NÉMÍTOTT JELZŐHANGOK
+       2. ÁLLAPOT, OLVASÁSBARÁT MÓD SZINKRONIZÁLÁSA ÉS TANÁRI MÓD
        ========================================================================== */
-    let soundOn = false;
-    let audioCtx = null;
+    const HUB_SNI_KEY = "tori_jatektar_sni";
+    let teacherMode = window.location.search.includes("tanar=1");
 
-    function playTone(type) {
-      if (!soundOn) return;
+    const btnSni = document.getElementById("btn-sni");
+    const gamesGrid = document.getElementById("games-grid");
+    const teacherBanner = document.getElementById("teacher-banner");
+    const previewModal = document.getElementById("preview-modal");
+    const previewModalText = document.getElementById("preview-modal-text");
+
+    /**
+     * Az Olvasásbarát módot egyszerre menti a főoldalhoz ÉS minden játék saját kulcsához,
+     * így bármelyik játékra kattint a diák, ott is rögtön Olvasásbarát módban indul!
+     */
+    function setSniMode(enabled) {
+      document.body.classList.toggle("sni-mode", enabled);
+      btnSni.classList.toggle("active", enabled);
+      btnSni.setAttribute("aria-pressed", String(enabled));
+      btnSni.textContent = enabled ? "✓ Olvasásbarát" : "Olvasásbarát";
       try {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          audioCtx = new Ctx();
-        }
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (type === "click") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(520, now);
-          gain.gain.setValueAtTime(0.05, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          osc.start(now);
-          osc.stop(now + 0.08);
-        } else if (type === "good") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(523, now);
-          osc.frequency.setValueAtTime(659, now + 0.09);
-          gain.gain.setValueAtTime(0.07, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-          osc.start(now);
-          osc.stop(now + 0.22);
-        } else if (type === "bad") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.linearRampToValueAtTime(140, now + 0.2);
-          gain.gain.setValueAtTime(0.05, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-          osc.start(now);
-          osc.stop(now + 0.22);
-        } else if (type === "win") {
-          [523, 659, 784, 1046].forEach((freq, i) => {
-            const o = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            o.type = "triangle";
-            o.frequency.setValueAtTime(freq, now + i * 0.09);
-            g.gain.setValueAtTime(0.07, now + i * 0.09);
-            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.24);
-            o.connect(g);
-            g.connect(audioCtx.destination);
-            o.start(now + i * 0.09);
-            o.stop(now + i * 0.09 + 0.24);
-          });
-        }
-      } catch (e) {}
-    }
-
-    /* ==========================================================================
-       3. FISHER–YATES KEVERÉS, ÁLLAPOTKEZELÉS ÉS VERZIÓZOTT MENTÉS (v5)
-       ========================================================================== */
-    const SAVE_KEY = "honfoglalas_v5_state";
-    const SNI_KEY = "honfoglalas_v5_sni";
-
-    function shuffleArray(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function buildShuffledOrders() {
-      const orders = {};
-      CHAPTERS.forEach(ch => {
-        if (ch.type === "choice") {
-          orders["ch_" + ch.id] = shuffleArray(ch.choices.map(c => c.id));
-        } else if (ch.type === "pack") {
-          orders["ch_" + ch.id] = shuffleArray(PACK_ITEMS.map(p => p.id));
-        } else if (ch.type === "map") {
-          orders["ch_" + ch.id] = shuffleArray(MAP_ROUTES.map(r => r.id));
-        }
-      });
-      return orders;
-    }
-
-    function createFreshState() {
-      return {
-        version: 5,
-        screen: "start", // start | chapter | feedback | deadend | victory
-        playerName: "Ifjú Törzsfő",
-        tribeId: null,
-        chapterIndex: 0,
-        stats: { nyaj: 45, harcos: 40, osszetartas: 40 },
-        flags: {},
-        log: [],
-        shuffledOrders: buildShuffledOrders(),
-        abilityUsed: false,
-        activeHint: null,
-        lastFeedback: null,
-        deadEndReason: null,
-        undoStack: []
-      };
-    }
-
-    let state = createFreshState();
-    let selectedPackIds = [];
-    let selectedMapRouteId = null;
-
-    function clampStat(val) {
-      return Math.max(0, Math.min(100, val));
-    }
-
-    function saveState() {
-      try {
-        if (state.screen === "start") {
-          localStorage.removeItem(SAVE_KEY);
-        } else {
-          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-        }
-      } catch (e) {}
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (
-          parsed &&
-          parsed.version === 5 &&
-          parsed.stats &&
-          typeof parsed.stats.nyaj === "number" &&
-          typeof parsed.chapterIndex === "number" &&
-          Array.isArray(parsed.log)
-        ) {
-          if (!parsed.shuffledOrders) parsed.shuffledOrders = buildShuffledOrders();
-          if (!parsed.flags || typeof parsed.flags !== "object") parsed.flags = {};
-          if (!Array.isArray(parsed.undoStack)) parsed.undoStack = [];
-          if (typeof parsed.abilityUsed !== "boolean") parsed.abilityUsed = false;
-          if (!parsed.activeHint) parsed.activeHint = null;
-          return parsed;
-        }
-      } catch (e) {}
-      return null;
-    }
-
-    function pushUndoSnapshot() {
-      state.undoStack.push({
-        chapterIndex: state.chapterIndex,
-        stats: { ...state.stats },
-        flags: { ...state.flags },
-        abilityUsed: state.abilityUsed,
-        log: JSON.parse(JSON.stringify(state.log))
-      });
-      if (state.undoStack.length > 10) state.undoStack.shift();
-    }
-
-    function undoLastDecision(forceMarkAbilityUsed = false) {
-      if (state.undoStack.length > 0) {
-        const prev = state.undoStack.pop();
-        state.chapterIndex = prev.chapterIndex;
-        state.stats = prev.stats;
-        state.flags = prev.flags || {};
-        state.abilityUsed = forceMarkAbilityUsed ? true : Boolean(prev.abilityUsed);
-        state.log = prev.log;
-      } else {
-        state.stats = { nyaj: 35, harcos: 35, osszetartas: 35 };
-        if (forceMarkAbilityUsed) state.abilityUsed = true;
-      }
-      state.deadEndReason = null;
-      state.lastFeedback = null;
-      state.activeHint = null;
-      state.screen = "chapter";
-      selectedPackIds = [];
-      selectedMapRouteId = null;
-      saveState();
-      render();
-    }
-
-    function getCurrentTribe() {
-      return TRIBES.find(t => t.id === state.tribeId) || TRIBES[1];
-    }
-
-    // Aktív törzsi tanács / felderítés kiszámítása egy döntéses vagy térképes fejezethez
-    function computeTribeHint(ch, abilityType) {
-      let candidates = [];
-      if (ch.type === "choice") {
-        candidates = ch.choices.map(c => ({
-          id: c.id,
-          historical: c.historical,
-          net: (c.deltas.nyaj || 0) + (c.deltas.harcos || 0) + (c.deltas.osszetartas || 0)
-        }));
-      } else if (ch.type === "map") {
-        candidates = MAP_ROUTES.map(r => {
-          const d = r.getResult(state.flags).deltas;
-          return {
-            id: r.id,
-            historical: r.historical,
-            net: (d.nyaj || 0) + (d.harcos || 0) + (d.osszetartas || 0)
-          };
+        const val = enabled ? "1" : "0";
+        localStorage.setItem(HUB_SNI_KEY, val);
+        GAMES.forEach(g => {
+          if (g.sniKey) localStorage.setItem(g.sniKey, val);
         });
-      }
-      if (candidates.length === 0) return null;
+      } catch (e) {}
+    }
 
-      if (abilityType === "active_scout") {
-        const worst = candidates.reduce((a, b) => (b.net < a.net ? b : a), candidates[0]);
-        if (worst.net <= -10) {
-          return {
-            chapterId: ch.id,
-            optionId: worst.id,
-            kind: "danger",
-            banner: "🔭 Nyék felderítők jelentése: nagy veszélyt szúrtak ki! A pirossal jelölt döntés súlyos veszteséggel jár.",
-            tag: "⚠️ Felderítők figyelmeztetése: nagy veszteség várható!"
-          };
+    /**
+     * Kiolvassa az adott játék elmentett állását (anélkül, hogy bármit módosítana benne),
+     * hogy a diák lássa, hol tart.
+     */
+    function readGameStatus(game) {
+      try {
+        const raw = localStorage.getItem(game.saveKey);
+        if (!raw) return { label: "Új kaland", cls: "status-new", btnText: "Játék indítása →" };
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.screen || parsed.screen === "start") {
+          return { label: "Új kaland", cls: "status-new", btnText: "Játék indítása →" };
         }
-        const best = candidates.reduce((a, b) => (b.net > a.net || (b.net === a.net && b.historical) ? b : a), candidates[0]);
+        if (parsed.screen === "victory") {
+          return { label: "🏆 Teljesítve", cls: "status-progress", btnText: "Megnyitás / Újrajátszás →" };
+        }
+        if (parsed.screen === "deadend" || parsed.screen === "fail") {
+          return { label: "📜 Befejeződött", cls: "status-new", btnText: "Megnyitás / Újrajátszás →" };
+        }
+        const chNum = Math.min((parsed.chapterIndex || 0) + 1, game.totalChapters);
         return {
-          chapterId: ch.id,
-          optionId: best.id,
-          kind: "good",
-          banner: "🔭 Nyék felderítők jelentése: itt egyik út sem halálos csapda, a legbiztonságosabb utat zölddel jelölték.",
-          tag: "🔭 Felderítők ajánlása: legkisebb kockázatú út"
+          label: `▶ ${chNum}. / ${game.totalChapters}. fejezet`,
+          cls: "status-progress",
+          btnText: "Játék folytatása →"
         };
+      } catch (e) {
+        return { label: "Új kaland", cls: "status-new", btnText: "Játék indítása →" };
       }
-
-      if (abilityType === "active_taltos") {
-        const best = candidates.reduce((a, b) => (b.net > a.net || (b.net === a.net && b.historical) ? b : a), candidates[0]);
-        return {
-          chapterId: ch.id,
-          optionId: best.id,
-          kind: "good",
-          banner: "🥁 A [[táltos|taltos]] dobolással megidézte az ősök szellemét, és megmutatta a legbölcsebb utat!",
-          tag: "🥁 A táltos tanácsa: ez az út segíti legjobban a népedet!"
-        };
-      }
-      return null;
     }
 
-    function renderActiveAbilityHtml(ch) {
-      const tribe = getCurrentTribe();
-      if (tribe.abilityType !== "active_scout" && tribe.abilityType !== "active_taltos") {
-        return "";
-      }
-      if (state.activeHint && state.activeHint.chapterId === ch.id) {
-        return `<div class="hint-banner">${formatRichText(state.activeHint.banner)}</div>`;
-      }
-      if (state.abilityUsed) {
-        return "";
-      }
-      const btnText = tribe.abilityType === "active_taltos"
-        ? "🥁 Táltos tanácsának kérése (1× használható a játékban)"
-        : "🔭 Nyék felderítők kiküldése (1× használható a játékban)";
-      return `
-        <div class="ability-bar">
-          <button type="button" id="btn-use-ability" class="ability-btn">${btnText}</button>
-        </div>
-      `;
-    }
-
-    function bindActiveAbilityBtn(ch) {
-      const btn = document.getElementById("btn-use-ability");
-      if (!btn) return;
-      btn.addEventListener("click", () => {
-        const tribe = getCurrentTribe();
-        if (state.abilityUsed) return;
-        playTone("good");
-        state.abilityUsed = true;
-        state.activeHint = computeTribeHint(ch, tribe.abilityType);
-        saveState();
-        render();
-      });
-    }
-
-    /* ==========================================================================
-       4. BIZTONSÁGOS SZÓSZEDET-PARSER: [[megjelenő szó|kulcs]]
-       ========================================================================== */
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -1728,984 +584,97 @@
         .replace(/"/g, "&quot;");
     }
 
-    function formatRichText(text) {
-      if (!text) return "";
-      const safe = escapeHtml(text);
-      return safe.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, display, key) => {
-        const cleanKey = key.trim();
-        const cleanDisplay = display.trim();
-        return `<button type="button" class="glossary-term" data-term="${cleanKey}">${cleanDisplay}</button>`;
-      });
+    /**
+     * Ellenőrzi, hogy elszigetelt előnézetben (about: / blob: / data:) fut-e az oldal,
+     * ahol a többi HTML-fájl még nincs mellette. GitHub Pages-en (https:) ez mindig false.
+     */
+    function isIsolatedPreview() {
+      const p = window.location.protocol;
+      return p === "about:" || p === "blob:" || p === "data:";
     }
 
-    /* ==========================================================================
-       5. HUD: 3 ERŐFORRÁS + 5 ÁLLOMÁSOS SVG ÚTVONALTÉRKÉP
-       ========================================================================== */
-    const hudGamePart = document.getElementById("hud-game-part");
-    const mainArea = document.getElementById("main-area");
+    function renderGames() {
+      teacherBanner.classList.toggle("hidden", !teacherMode);
 
-    const STAT_META = {
-      nyaj: { label: "Nyáj", emoji: "🐎" },
-      harcos: { label: "Harcosok", emoji: "🏹" },
-      osszetartas: { label: "Összetartás", emoji: "🤝" }
-    };
-
-    const ROUTE_STOPS = [
-      { short: "Őshaza", x: 38 },
-      { short: "Magna H.", x: 118 },
-      { short: "Levédia", x: 198 },
-      { short: "Etelköz", x: 278 },
-      { short: "Kárpát-m.", x: 358 }
-    ];
-
-    function renderHUD() {
-      if (state.screen === "start") {
-        hudGamePart.style.display = "none";
-        return;
-      }
-      hudGamePart.style.display = "block";
-
-      const statsHtml = Object.keys(STAT_META).map(key => {
-        const val = state.stats[key];
-        const color = val <= 20 ? "var(--danger)" : (val <= 45 ? "var(--gold)" : "var(--pine)");
+      gamesGrid.innerHTML = GAMES.map(game => {
+        const status = readGameStatus(game);
+        const href = teacherMode ? `${game.file}?tanar=1` : game.file;
         return `
-          <div class="stat-card ${val <= 20 ? "low" : ""}">
-            <div class="stat-top">
-              <span>${STAT_META[key].emoji} ${STAT_META[key].label}</span>
-              <span>${val}</span>
+          <article class="game-card">
+            <div class="card-illus decor-only">${game.illus}</div>
+            <div class="card-body">
+              <div class="card-meta-row">
+                <span class="era-pill">${escapeHtml(game.era)}</span>
+                <span class="status-pill ${status.cls}">${escapeHtml(status.label)}</span>
+              </div>
+              <h2 class="card-title">${escapeHtml(game.title)}</h2>
+              <p class="card-desc">${escapeHtml(game.desc)}</p>
+              <div class="card-stats-preview">${escapeHtml(game.statsInfo)}</div>
+              <a class="play-link" href="${escapeHtml(href)}" data-game-file="${escapeHtml(href)}" data-game-title="${escapeHtml(game.title)}">
+                ${escapeHtml(status.btnText)}
+              </a>
             </div>
-            <div class="stat-bar-bg">
-              <div class="stat-bar-fill" style="width:${val}%; background-color:${color};"></div>
-            </div>
-          </div>
+          </article>
         `;
       }).join("");
 
-      let currentStop = 0;
-      if (state.screen === "victory") {
-        currentStop = 4;
-      } else {
-        const ch = CHAPTERS[Math.min(state.chapterIndex, CHAPTERS.length - 1)];
-        currentStop = ch ? ch.routeStop : 0;
-      }
-
-      const activeLineX = ROUTE_STOPS[currentStop].x;
-      const nodesSvg = ROUTE_STOPS.map((stop, idx) => {
-        const isDone = idx < currentStop;
-        const isCurr = idx === currentStop;
-        const fill = isCurr ? "#8b1e24" : (isDone ? "#2d5a3c" : "#d5c4a3");
-        const r = isCurr ? 7.5 : 5.5;
-        const textFill = isCurr ? "#8b1e24" : "#5c493d";
-        const weight = isCurr ? "700" : "600";
-        return `
-          ${isCurr ? `<circle cx="${stop.x}" cy="15" r="11" fill="#8b1e24" opacity="0.18"/>` : ""}
-          <circle cx="${stop.x}" cy="15" r="${r}" fill="${fill}" stroke="#f8f3e8" stroke-width="1.5"/>
-          <text x="${stop.x}" y="34" text-anchor="middle" font-size="9.5" font-weight="${weight}" fill="${textFill}">${stop.short}</text>
-        `;
-      }).join("");
-
-      hudGamePart.innerHTML = `
-        <div class="stats-row">${statsHtml}</div>
-        <div class="route-svg-wrap">
-          <svg viewBox="0 0 396 40" role="img" aria-label="Vándorlás útvonala: Őshaza, Magna Hungaria, Levédia, Etelköz, Kárpát-medence">
-            <line x1="38" y1="15" x2="358" y2="15" stroke="#d5c4a3" stroke-width="3.5" stroke-linecap="round"/>
-            <line x1="38" y1="15" x2="${activeLineX}" y2="15" stroke="#2d5a3c" stroke-width="3.5" stroke-linecap="round"/>
-            ${nodesSvg}
-          </svg>
-        </div>
-      `;
-    }
-
-    /* ==========================================================================
-       6. KÉPERNYŐK RENDERELÉSE
-       ========================================================================== */
-    function render() {
-      renderHUD();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-
-      if (state.screen === "start") renderStart();
-      else if (state.screen === "chapter") renderChapter();
-      else if (state.screen === "feedback") renderFeedback();
-      else if (state.screen === "deadend") renderDeadEnd();
-      else if (state.screen === "victory") renderVictory();
-
-      bindGlossaryClicks();
-    }
-
-    // KEZDŐKÉPERNYŐ
-    function renderStart() {
-      const saved = loadState();
-      const continueHtml = saved
-        ? `<button type="button" id="btn-continue" class="btn-secondary" style="margin-bottom: 14px;">
-             ▶ Folytatás (${escapeHtml(saved.playerName)} – ${Math.min(saved.chapterIndex + 1, CHAPTERS.length)}. fejezet)
-           </button>`
-        : "";
-
-      const tribesHtml = TRIBES.map(t => `
-        <button type="button" class="tribe-btn" data-tribe="${t.id}">
-          <span class="tribe-name">${t.name} törzs</span>
-          <span class="tribe-desc">${t.desc}</span>
-        </button>
-      `).join("");
-
-      mainArea.innerHTML = `
-        <div class="scene-illus decor-only">${ILLUSTRATIONS.start}</div>
-        <span class="chapter-badge">5. osztály • Történelmi döntésjáték</span>
-        <h1 class="scene-title">Út az Új Hazába – Honfoglaló Törzsfő</h1>
-        <div class="story-card">
-          <p>${formatRichText("Vezesd el népedet [[Magna Hungaria|magna_hungaria]] vidékéről a Kárpát-medencébe! Vigyázz az erőforrásaidra, mert egy meggondolatlan döntés súlyos árat követel!")}</p>
-        </div>
-        <div class="glossary-tip">💡 Tipp: a színes, félkövér szavakra koppintva elolvashatod a jelentésüket.</div>
-
-        ${continueHtml}
-
-        <label for="player-name-input" style="font-weight:700; font-size:0.9rem; display:block; margin-bottom:5px;">
-          Neved a zárókártyához (nem kötelező):
-        </label>
-        <input id="player-name-input" class="input-box" type="text" maxlength="24" placeholder="Pl. Bence vagy Anna" value="${state.playerName === "Ifjú Törzsfő" ? "" : escapeHtml(state.playerName)}" />
-
-        <h2 style="font-size:1.05rem; margin-bottom:8px;">Válassz egyet a 7 magyar törzs közül (mindegyik egyedi erősséggel bír):</h2>
-        <div class="choices-col">${tribesHtml}</div>
-      `;
-
-      if (saved) {
-        document.getElementById("btn-continue").addEventListener("click", () => {
-          playTone("click");
-          state = saved;
-          render();
-        });
-      }
-
-      document.querySelectorAll("[data-tribe]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          playTone("good");
-          const nameInput = document.getElementById("player-name-input").value.trim();
-          const tribeId = btn.getAttribute("data-tribe");
-          const tribe = TRIBES.find(t => t.id === tribeId) || TRIBES[1];
-
-          state = createFreshState();
-          state.playerName = nameInput || "Ifjú Törzsfő";
-          state.tribeId = tribeId;
-          if (tribe.startBonus) {
-            state.stats[tribe.startBonus.stat] = clampStat(
-              state.stats[tribe.startBonus.stat] + tribe.startBonus.amount
-            );
+      document.querySelectorAll(".play-link").forEach(link => {
+        link.addEventListener("click", (e) => {
+          if (isIsolatedPreview()) {
+            e.preventDefault();
+            const targetFile = link.getAttribute("data-game-file");
+            const targetTitle = link.getAttribute("data-game-title");
+            previewModalText.innerHTML =
+              `Amikor feltöltöd a fájlokat GitHubra (vagy egy közös mappába teszed őket a gépeden), ez a gomb közvetlenül megnyitja a <strong>${escapeHtml(targetTitle)}</strong> játékot (<code>${escapeHtml(targetFile)}</code>).`;
+            previewModal.classList.remove("hidden");
           }
-          state.screen = "chapter";
-          saveState();
-          render();
         });
-      });
-    }
-
-    // FEJEZETEK RENDERELÉSE
-    function renderChapter() {
-      const ch = CHAPTERS[state.chapterIndex];
-      if (!ch) {
-        state.screen = "victory";
-        render();
-        return;
-      }
-
-      if (ch.type === "choice") {
-        const orderKey = "ch_" + ch.id;
-        if (!state.shuffledOrders[orderKey]) {
-          state.shuffledOrders[orderKey] = shuffleArray(ch.choices.map(c => c.id));
-          saveState();
-        }
-        const orderedChoices = state.shuffledOrders[orderKey]
-          .map(id => ch.choices.find(c => c.id === id))
-          .filter(Boolean);
-
-        const hint = state.activeHint && state.activeHint.chapterId === ch.id ? state.activeHint : null;
-        const letters = ["A", "B", "C", "D"];
-        const choicesHtml = orderedChoices.map((c, idx) => {
-          const isHinted = hint && hint.optionId === c.id;
-          const hintClass = isHinted ? (hint.kind === "danger" ? "hint-danger" : "hint-good") : "";
-          const hintTagHtml = isHinted
-            ? `<span class="choice-hint-tag ${hint.kind}">${escapeHtml(hint.tag)}</span>`
-            : "";
-          return `
-            <button type="button" class="choice-btn ${hintClass}" data-choice-id="${c.id}">
-              <span class="choice-letter">${letters[idx]}</span>
-              <span class="choice-text">${escapeHtml(c.label)}${hintTagHtml}</span>
-            </button>
-          `;
-        }).join("");
-
-        mainArea.innerHTML = `
-          <div class="scene-illus decor-only">${ILLUSTRATIONS[ch.illus]}</div>
-          <span class="chapter-badge">${ch.badge}</span>
-          <h2 class="scene-title">${ch.title}</h2>
-          <div class="glossary-tip">💡 Tipp: a színes, félkövér szavakra koppintva elolvashatod a jelentésüket.</div>
-          <div class="story-card"><p>${formatRichText(ch.getText(state.flags))}</p></div>
-          ${renderActiveAbilityHtml(ch)}
-          <div class="choices-col">${choicesHtml}</div>
-        `;
-
-        bindActiveAbilityBtn(ch);
-
-        document.querySelectorAll("[data-choice-id]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const cId = btn.getAttribute("data-choice-id");
-            const c = ch.choices.find(x => x.id === cId);
-            if (!c) return;
-            pushUndoSnapshot();
-            applyOutcomeAndAdvance(ch, {
-              flagValue: c.flagValue,
-              choiceLabel: c.label,
-              historical: c.historical,
-              deltas: c.deltas,
-              outcome: c.outcome,
-              fact: c.fact,
-              extraHtml: ""
-            });
-          });
-        });
-      } else if (ch.type === "pack") {
-        renderPackMiniGame(ch);
-      } else if (ch.type === "map") {
-        renderMapMiniGame(ch);
-      }
-    }
-
-    // 2. FEJEZET – MINI-FELADAT 1: PAKOLÁS (6 MEGKEVERT TÁRGY, ÖSSZEADÓDÓ HATÁSOK)
-    function renderPackMiniGame(ch) {
-      const orderKey = "ch_" + ch.id;
-      if (!state.shuffledOrders[orderKey]) {
-        state.shuffledOrders[orderKey] = shuffleArray(PACK_ITEMS.map(p => p.id));
-        saveState();
-      }
-      const orderedItems = state.shuffledOrders[orderKey]
-        .map(id => PACK_ITEMS.find(p => p.id === id))
-        .filter(Boolean);
-
-      const itemsHtml = orderedItems.map(item => {
-        const isSel = selectedPackIds.includes(item.id);
-        return `
-          <button type="button" class="pack-item ${isSel ? "selected" : ""}" data-pack="${item.id}">
-            <span class="pack-item-emoji">${item.emoji}</span>
-            <span class="pack-item-name">${escapeHtml(item.plainName)}</span>
-          </button>
-        `;
-      }).join("");
-
-      mainArea.innerHTML = `
-        <div class="scene-illus decor-only">${ILLUSTRATIONS.ch2}</div>
-        <span class="chapter-badge">${ch.badge}</span>
-        <h2 class="scene-title">${ch.title}</h2>
-        <div class="story-card"><p>${formatRichText(ch.getText(state.flags))}</p></div>
-
-        <p style="font-weight:700; font-size:0.92rem; text-align:center; margin-bottom:8px;">
-          Kiválasztva: <span style="color:var(--pine);">${selectedPackIds.length} / 3</span>
-        </p>
-
-        <div class="pack-grid">${itemsHtml}</div>
-
-        <button type="button" id="btn-pack-submit" class="btn-primary" ${selectedPackIds.length !== 3 ? "disabled" : ""}>
-          Kész, induljunk!
-        </button>
-      `;
-
-      document.querySelectorAll("[data-pack]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          playTone("click");
-          const id = btn.getAttribute("data-pack");
-          if (selectedPackIds.includes(id)) {
-            selectedPackIds = selectedPackIds.filter(x => x !== id);
-          } else if (selectedPackIds.length < 3) {
-            selectedPackIds.push(id);
-          }
-          renderPackMiniGame(ch);
-          bindGlossaryClicks();
-        });
-      });
-
-      document.getElementById("btn-pack-submit").addEventListener("click", () => {
-        pushUndoSnapshot();
-        const chosen = PACK_ITEMS.filter(i => selectedPackIds.includes(i.id));
-        const totalDeltas = { nyaj: 0, harcos: 0, osszetartas: 0 };
-        chosen.forEach(item => {
-          totalDeltas.nyaj += item.deltas.nyaj;
-          totalDeltas.harcos += item.deltas.harcos;
-          totalDeltas.osszetartas += item.deltas.osszetartas;
-        });
-
-        const isClassic = ["jurta", "fegyver", "tarsoly"].every(id => selectedPackIds.includes(id));
-        const goodCount = chosen.filter(i => i.good).length;
-        const outcome = goodCount === 3
-          ? "Remek felszerelést válogattál össze! A törzsed jól felkészülve indulhat tovább nyugat felé."
-          : "Néhány nehéz vagy törékeny holmi is a szekérre került, de a nép így is útnak indul.";
-
-        const reviewHtml = `<div class="pack-review-list">` + chosen.map(item => `
-          <div class="pack-review-item ${item.good ? "pack-review-ok" : "pack-review-bad"}">
-            <strong>${item.good ? "✅" : "⚠️"} ${formatRichText(item.name)}:</strong> ${escapeHtml(item.reason)}
-          </div>
-        `).join("") + `</div>`;
-
-        applyOutcomeAndAdvance(ch, {
-          flagValue: isClassic ? "classic_pack" : "custom_pack",
-          choiceLabel: chosen.map(c => c.plainName).join(", "),
-          historical: isClassic,
-          deltas: totalDeltas,
-          outcome,
-          fact: ch.fact,
-          extraHtml: reviewHtml
-        });
-        selectedPackIds = [];
-      });
-    }
-
-    // 7. FEJEZET – MINI-FELADAT 2: ÁTKELÉS A KÁRPÁTOKON (TÉRKÉP + 3 MEGKEVERT GOMB)
-    function renderMapMiniGame(ch) {
-      const orderKey = "ch_" + ch.id;
-      if (!state.shuffledOrders[orderKey]) {
-        state.shuffledOrders[orderKey] = shuffleArray(MAP_ROUTES.map(r => r.id));
-        saveState();
-      }
-      const orderedRoutes = state.shuffledOrders[orderKey]
-        .map(id => MAP_ROUTES.find(r => r.id === id))
-        .filter(Boolean);
-
-      const letters = ["A", "B", "C"];
-      const letterById = {};
-      orderedRoutes.forEach((r, idx) => { letterById[r.id] = letters[idx]; });
-
-      const activeRoute = MAP_ROUTES.find(r => r.id === selectedMapRouteId);
-      const hint = state.activeHint && state.activeHint.chapterId === ch.id ? state.activeHint : null;
-
-      const routeBtnsHtml = orderedRoutes.map((r, idx) => {
-        const isHinted = hint && hint.optionId === r.id;
-        const hintClass = isHinted ? (hint.kind === "danger" ? "hint-danger" : "hint-good") : "";
-        const hintTagHtml = isHinted
-          ? `<span class="choice-hint-tag ${hint.kind}">${escapeHtml(hint.tag)}</span>`
-          : "";
-        return `
-          <button type="button" class="choice-btn ${selectedMapRouteId === r.id ? "selected-route" : ""} ${hintClass}" data-route-btn="${r.id}">
-            <span class="choice-letter">${letters[idx]}</span>
-            <span class="choice-text">${escapeHtml(r.label)}${hintTagHtml}</span>
-          </button>
-        `;
-      }).join("");
-
-      mainArea.innerHTML = `
-        <span class="chapter-badge">${ch.badge}</span>
-        <h2 class="scene-title">${ch.title}</h2>
-        <div class="story-card"><p>${formatRichText(ch.getText(state.flags))}</p></div>
-        ${renderActiveAbilityHtml(ch)}
-
-        <div class="map-container">
-          <svg viewBox="0 0 360 205" style="width:100%; height:auto; display:block;" role="img" aria-label="Kárpátok átkelési térkép">
-            <rect width="360" height="205" rx="10" fill="#efe6d4"/>
-            <ellipse cx="135" cy="112" rx="92" ry="60" fill="#b7d1a3" stroke="#7a9e65" stroke-width="2"/>
-            <text x="130" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#2d5a3c">KÁRPÁT-MEDENCE</text>
-            <text x="130" y="124" text-anchor="middle" font-size="9" font-weight="600" fill="#2d5a3c">(Felső-Tisza, Erdély)</text>
-
-            <path d="M72 48 Q182 18 242 80 Q268 138 205 174" fill="none" stroke="#827060" stroke-width="14" stroke-linecap="round" stroke-dasharray="2 12"/>
-            <path d="M72 48 Q182 18 242 80 Q268 138 205 174" fill="none" stroke="#5c493d" stroke-width="4" stroke-linecap="round"/>
-            <text x="314" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#8b1e24">ETELKÖZ</text>
-
-            <!-- Vereckei-hágó (északkelet) -->
-            <g class="map-route-btn" data-route-svg="verecke">
-              <path d="M292 88 Q232 32 192 44" fill="none" stroke="${selectedMapRouteId === 'verecke' ? '#2d5a3c' : '#b8860b'}" stroke-width="3.5" stroke-dasharray="5 3"/>
-              <circle cx="192" cy="44" r="16" fill="${selectedMapRouteId === 'verecke' ? '#2d5a3c' : '#f8f3e8'}" stroke="#8b1e24" stroke-width="2.5"/>
-              <text x="192" y="49" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapRouteId === 'verecke' ? '#fff' : '#8b1e24'}">${letterById.verecke}</text>
-              <text x="192" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="#8b1e24">Vereckei-hágó</text>
-            </g>
-
-            <!-- Erdélyi szorosok (kelet) -->
-            <g class="map-route-btn" data-route-svg="erdely">
-              <path d="M292 100 Q262 104 238 112" fill="none" stroke="${selectedMapRouteId === 'erdely' ? '#2d5a3c' : '#b8860b'}" stroke-width="3.5" stroke-dasharray="5 3"/>
-              <circle cx="238" cy="112" r="16" fill="${selectedMapRouteId === 'erdely' ? '#2d5a3c' : '#f8f3e8'}" stroke="#8b1e24" stroke-width="2.5"/>
-              <text x="238" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapRouteId === 'erdely' ? '#fff' : '#8b1e24'}">${letterById.erdely}</text>
-              <text x="292" y="132" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2a1d15">Erdélyi szorosok</text>
-            </g>
-
-            <!-- Al-Duna (dél) -->
-            <g class="map-route-btn" data-route-svg="alduna">
-              <path d="M292 114 Q262 178 198 176" fill="none" stroke="${selectedMapRouteId === 'alduna' ? '#2d5a3c' : '#b8860b'}" stroke-width="3.5" stroke-dasharray="5 3"/>
-              <circle cx="198" cy="176" r="16" fill="${selectedMapRouteId === 'alduna' ? '#2d5a3c' : '#f8f3e8'}" stroke="#8b1e24" stroke-width="2.5"/>
-              <text x="198" y="181" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapRouteId === 'alduna' ? '#fff' : '#8b1e24'}">${letterById.alduna}</text>
-              <text x="198" y="200" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2a1d15">Al-Duna (bolgár határ)</text>
-            </g>
-          </svg>
-        </div>
-
-        <div class="choices-col" style="margin-bottom: 14px;">${routeBtnsHtml}</div>
-
-        <button type="button" id="btn-map-go" class="btn-primary" ${!activeRoute ? "disabled" : ""}>
-          ${activeRoute ? `Indulás: ${activeRoute.shortLabel}` : "Válassz egy útvonalat!"}
-        </button>
-      `;
-
-      bindActiveAbilityBtn(ch);
-
-      const selectRoute = (routeId) => {
-        playTone("click");
-        selectedMapRouteId = routeId;
-        renderMapMiniGame(ch);
-        bindGlossaryClicks();
-      };
-
-      document.querySelectorAll("[data-route-svg]").forEach(el => {
-        el.addEventListener("click", () => selectRoute(el.getAttribute("data-route-svg")));
-      });
-
-      document.querySelectorAll("[data-route-btn]").forEach(btn => {
-        btn.addEventListener("click", () => selectRoute(btn.getAttribute("data-route-btn")));
-      });
-
-      document.getElementById("btn-map-go").addEventListener("click", () => {
-        const chosen = MAP_ROUTES.find(r => r.id === selectedMapRouteId);
-        if (!chosen) return;
-        pushUndoSnapshot();
-        const res = chosen.getResult(state.flags);
-        applyOutcomeAndAdvance(ch, {
-          flagValue: chosen.flagValue,
-          choiceLabel: chosen.shortLabel,
-          historical: chosen.historical,
-          deltas: res.deltas,
-          outcome: res.outcome,
-          fact: ch.fact,
-          extraHtml: ""
-        });
-        selectedMapRouteId = null;
-      });
-    }
-
-    // Döntés alkalmazása, passzív törzsi képességek, flags mentése és zsákutca ellenőrzés
-    function applyOutcomeAndAdvance(ch, result) {
-      if (ch.flagKey && result.flagValue) {
-        state.flags[ch.flagKey] = result.flagValue;
-      }
-
-      const tribe = getCurrentTribe();
-      const effectiveDeltas = {
-        nyaj: result.deltas.nyaj || 0,
-        harcos: result.deltas.harcos || 0,
-        osszetartas: result.deltas.osszetartas || 0
-      };
-      const tribeNotes = [];
-
-      // Passzív törzsi képességek veszteség-csillapítása
-      if (tribe.abilityType === "passive_unity" && effectiveDeltas.osszetartas < 0) {
-        const saved = Math.min(5, -effectiveDeltas.osszetartas);
-        effectiveDeltas.osszetartas += saved;
-        tribeNotes.push(`✨ Megyer törzsi erősség: a törzs tekintélye megóvta az egységet (+${saved} 🤝 Összetartás).`);
-      } else if (tribe.abilityType === "passive_herd" && effectiveDeltas.nyaj < 0) {
-        const saved = Math.min(5, -effectiveDeltas.nyaj);
-        effectiveDeltas.nyaj += saved;
-        tribeNotes.push(`✨ Kér törzsi erősség: ügyes pásztoraid megmentettek pár állatot (+${saved} 🐎 Nyáj).`);
-      } else if (tribe.abilityType === "passive_warriors" && effectiveDeltas.harcos < 0) {
-        const saved = Math.min(5, -effectiveDeltas.harcos);
-        effectiveDeltas.harcos += saved;
-        tribeNotes.push(`✨ Tarján törzsi erősség: az erős fegyverzet megóvott néhány harcost (+${saved} 🏹 Harcosok).`);
-      }
-
-      let net = 0;
-      Object.keys(STAT_META).forEach(k => {
-        const d = effectiveDeltas[k] || 0;
-        net += d;
-        state.stats[k] = clampStat(state.stats[k] + d);
-      });
-
-      // Keszi vésztartalék: 1 alkalommal megmenti a 15 vagy az alá süllyedő erőforrást (+15)
-      if (tribe.abilityType === "passive_reserve" && !state.abilityUsed) {
-        const criticalKey = Object.keys(STAT_META)
-          .filter(k => state.stats[k] <= 15)
-          .sort((a, b) => state.stats[a] - state.stats[b])[0];
-        if (criticalKey) {
-          state.abilityUsed = true;
-          state.stats[criticalKey] = clampStat(state.stats[criticalKey] + 15);
-          tribeNotes.push(
-            `✨ Keszi vésztartalék aktiválódott! A legnehezebb órában előkerült a félretett tartalék (+15 ${STAT_META[criticalKey].emoji} ${STAT_META[criticalKey].label}).`
-          );
-        }
-      }
-
-      const existingIdx = state.log.findIndex(item => item.chapterId === ch.id);
-      const entry = {
-        chapterId: ch.id,
-        chapterTitle: ch.title,
-        choiceLabel: result.choiceLabel,
-        historical: result.historical,
-        historyTruth: ch.historyTruth
-      };
-      if (existingIdx >= 0) state.log[existingIdx] = entry;
-      else state.log.push(entry);
-
-      state.activeHint = null;
-      state.lastFeedback = {
-        choiceLabel: result.choiceLabel,
-        deltas: effectiveDeltas,
-        outcome: result.outcome,
-        extraHtml: result.extraHtml || "",
-        tribeNotes,
-        fact: result.fact || ch.fact
-      };
-
-      const zeroKey = Object.keys(STAT_META).find(k => state.stats[k] <= 0);
-      if (zeroKey) {
-        playTone("bad");
-        state.deadEndReason = zeroKey;
-        state.screen = "deadend";
-      } else {
-        playTone(net >= 0 ? "good" : "bad");
-        state.screen = "feedback";
-      }
-
-      saveState();
-      render();
-    }
-
-    // VISSZAJELZŐ KÉPERNYŐ
-    function renderFeedback() {
-      const fb = state.lastFeedback;
-      const isLast = state.chapterIndex >= CHAPTERS.length - 1;
-      const tribe = getCurrentTribe();
-      const canRethink = tribe.abilityType === "active_rethink" && !state.abilityUsed;
-
-      const deltasHtml = Object.keys(STAT_META).map(k => {
-        const d = fb.deltas[k] || 0;
-        if (d > 0) {
-          return `<span class="delta-pill delta-up">${STAT_META[k].emoji} ▲ +${d}</span>`;
-        } else if (d < 0) {
-          return `<span class="delta-pill delta-down">${STAT_META[k].emoji} ▼ ${d}</span>`;
-        }
-        return `<span class="delta-pill delta-zero">${STAT_META[k].emoji} • 0</span>`;
-      }).join("");
-
-      const tribeNotesHtml = (fb.tribeNotes && fb.tribeNotes.length > 0)
-        ? fb.tribeNotes.map(n => `<div class="tribe-trigger-box">${escapeHtml(n)}</div>`).join("")
-        : "";
-
-      const rethinkHtml = canRethink
-        ? `<button type="button" id="btn-jeno-rethink" class="ability-btn" style="margin-top:10px;">
-             🧠 Jenő bölcs tanácsa: visszalépek és mást választok (1× használható)
-           </button>`
-        : "";
-
-      mainArea.innerHTML = `
-        <span class="chapter-badge">Következmény</span>
-        <h2 class="scene-title">${escapeHtml(fb.choiceLabel)}</h2>
-
-        <div class="delta-grid">${deltasHtml}</div>
-
-        ${tribeNotesHtml}
-
-        <div class="story-card"><p>${formatRichText(fb.outcome)}</p></div>
-
-        ${fb.extraHtml}
-
-        <div id="fact-box-el" class="fact-box">
-          <div class="fact-title">📜 Történelmi háttér</div>
-          <p style="margin:0; font-size:0.94rem;">${formatRichText(fb.fact)}</p>
-        </div>
-
-        <button type="button" id="btn-next" class="btn-primary">
-          ${isLast ? "Zárókártya és értékelés →" : "Tovább a következő fejezethez →"}
-        </button>
-        ${rethinkHtml}
-      `;
-
-      // Simán látható helyre görgetjük a Történelmi háttér dobozt
-      setTimeout(() => {
-        const factEl = document.getElementById("fact-box-el");
-        if (factEl && factEl.scrollIntoView) {
-          factEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
-      }, 120);
-
-      document.getElementById("btn-next").addEventListener("click", () => {
-        playTone(isLast ? "win" : "click");
-        if (isLast) {
-          state.screen = "victory";
-        } else {
-          state.chapterIndex += 1;
-          state.screen = "chapter";
-        }
-        saveState();
-        render();
-      });
-
-      const rethinkBtn = document.getElementById("btn-jeno-rethink");
-      if (rethinkBtn) {
-        rethinkBtn.addEventListener("click", () => {
-          playTone("click");
-          undoLastDecision(true);
-        });
-      }
-    }
-
-    // ZSÁKUTCA KÉPERNYŐ (1 gombos visszalépéssel az előző döntéshez)
-    function renderDeadEnd() {
-      const reasonKey = state.deadEndReason;
-      const reasonMeta = STAT_META[reasonKey] || { label: "Erőforrás", emoji: "⚠️" };
-
-      const reasonTexts = {
-        nyaj: "Elfogyott a nyájunk és az élelmünk! Így a nép nem tud tovább vándorolni.",
-        harcos: "Túl sok harcost vesztettünk! Nem maradt elég lovas a törzs megvédésére.",
-        osszetartas: "Megbomlott az összetartás a törzsek között! A nép széthúz, így nem juthatunk el az új hazába."
-      };
-
-      const msg = reasonTexts[reasonKey] || "Egy fontos erőforrásunk elfogyott, így elakadt a vándorlás.";
-
-      mainArea.innerHTML = `
-        <span class="chapter-badge">Zsákutca</span>
-        <h2 class="scene-title">${reasonMeta.emoji} Elfogyott: ${reasonMeta.label}</h2>
-
-        <div class="deadend-box">
-          <p style="font-weight:700; margin-bottom:8px;">A vándorlás elakadt!</p>
-          <p style="margin-bottom:0;">${msg}</p>
-        </div>
-
-        <p style="text-align:center; color:var(--text-muted); font-size:0.92rem; margin-bottom:16px;">
-          Nem kell elölről kezdened! Lépj vissza az előző döntéshez, és próbálj ki egy másik utat.
-        </p>
-
-        <div class="choices-col">
-          <button type="button" id="btn-undo-deadend" class="btn-primary">↩ Visszalépés az előző döntéshez</button>
-          <button type="button" id="btn-restart-deadend" class="btn-outline">🔄 Új játék az elejéről</button>
-        </div>
-      `;
-
-      document.getElementById("btn-undo-deadend").addEventListener("click", () => {
-        playTone("click");
-        undoLastDecision();
-      });
-
-      document.getElementById("btn-restart-deadend").addEventListener("click", () => {
-        playTone("click");
-        state = createFreshState();
-        selectedPackIds = [];
-        selectedMapRouteId = null;
-        saveState();
-        render();
-      });
-    }
-
-    // DINAMIKUS ZÁRÓTÖRTÉNET ÖSSZEÁLLÍTÁSA A FLAGS ALAPJÁN
-    function buildEndingStory(flags) {
-      const parts = [];
-
-      if (flags.ch6 === "byzantine_trap") {
-        parts.push("A besenyő támadás után gyorsan, de összetartva indultatok el az új hazába.");
-      } else if (flags.ch6 === "bulgar_peace") {
-        parts.push("A bolgárokkal kötött bölcs béke miatt nyugodtan és rendezetten érkeztetek meg a Kárpát-medencébe.");
-      } else {
-        parts.push("Elkerülve a bizánci csapdát, sértetlen nyájjal és pihent sereggel foglaltátok el az új hazát.");
-      }
-
-      if (flags.ch4 === "blood_oath") {
-        parts.push("Az országot a vérszerződéssel választott fejedelem irányítja erős egységben.");
-      } else if (flags.ch4 === "council") {
-        parts.push("Az új hazában a törzsfők tanácsa közösen dönt, és a békés gazdálkodás virágzik.");
-      } else {
-        parts.push("A törzseket egy erős katonai fővezér fogja össze, akitől a szomszédok is tartanak.");
-      }
-
-      if (flags.ch8 === "danube_border") {
-        parts.push("A nagy csatát elkerülve a Duna keleti partján, az Alföld bőséges síkságán építettetek biztonságos, bár kisebb hazát.");
-      } else {
-        parts.push("A 907-es pozsonyi győzelemmel az egész Kárpát-medencét az Enns folyóig biztosítottátok a jövő nemzedékei számára.");
-      }
-
-      return parts.join(" ");
-    }
-
-    // ZÁRÓKÉPERNYŐ (Képernyőképre szabott zárókártya + Dinamikus vég + Te vs. Történelem)
-    function renderVictory() {
-      const s = state.stats;
-      const avg = Math.round((s.nyaj + s.harcos + s.osszetartas) / 3);
-      const histCount = state.log.filter(x => x.historical).length;
-      const tribe = TRIBES.find(t => t.id === state.tribeId) || TRIBES[1];
-
-      let rank = "🧭 Kitartó Vándor";
-      if (avg >= 68) rank = "🏆 Bölcs Honfoglaló Vezér";
-      else if (avg >= 55) rank = "🛡️ Bátor Törzsfő";
-      else if (s.osszetartas >= 75) rank = "🤝 A Törzsek Egyesítője";
-
-      const endingStory = buildEndingStory(state.flags);
-
-      const rowsHtml = CHAPTERS.map(ch => {
-        const entry = state.log.find(item => item.chapterId === ch.id);
-        const userChoice = entry ? escapeHtml(entry.choiceLabel) : "— (Átugorva)";
-        const badge = entry
-          ? (entry.historical
-              ? `<span class="path-badge path-hist">Történelmi út</span><br>`
-              : `<span class="path-badge path-alt">Alternatív út</span><br>`)
-          : "";
-        return `
-          <tr>
-            <td><strong>${ch.id}. ${ch.title}</strong></td>
-            <td>${badge}${userChoice}</td>
-            <td style="color:var(--text-muted);">${ch.historyTruth}</td>
-          </tr>
-        `;
-      }).join("");
-
-      mainArea.innerHTML = `
-        <div class="screenshot-card">
-          <span class="chapter-badge" style="margin-bottom:4px;">Honfoglalás teljesítve!</span>
-          <h2 style="color:var(--burgundy); font-size:1.32rem; margin-bottom:2px;">${rank}</h2>
-          <p style="font-weight:700; margin-bottom:10px;">${escapeHtml(state.playerName)} • ${tribe.name} törzs</p>
-
-          <div class="stats-row" style="margin-bottom:10px;">
-            <div class="stat-card"><strong>🐎 ${s.nyaj}</strong><div style="font-size:0.74rem;">Nyáj</div></div>
-            <div class="stat-card"><strong>🏹 ${s.harcos}</strong><div style="font-size:0.74rem;">Harcosok</div></div>
-            <div class="stat-card"><strong>🤝 ${s.osszetartas}</strong><div style="font-size:0.74rem;">Összetartás</div></div>
-          </div>
-
-          <p style="font-size:0.88rem; font-weight:700; margin:0; color:var(--pine);">
-            Történelmi utak: ${histCount} / ${CHAPTERS.length} • Alternatív utak: ${state.log.length - histCount}
-          </p>
-        </div>
-        <div class="screenshot-hint">📸 Készíts képernyőképet erről a kártyáról!</div>
-
-        <div class="ending-story-box">
-          <div class="fact-title">✨ A te történelmed vége</div>
-          <p style="margin:0; font-size:0.94rem;">${endingStory}</p>
-        </div>
-
-        <h3 style="font-size:1.08rem; color:var(--burgundy); margin-bottom:8px;">Te vs. Történelem</h3>
-        <div class="table-wrap">
-          <table class="compare-table">
-            <thead>
-              <tr>
-                <th>Fejezet</th>
-                <th>A te döntésed</th>
-                <th>Mi történt a valóságban?</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
-
-        <div class="choices-col">
-          <button type="button" id="btn-copy" class="btn-secondary">📋 Eredmény másolása</button>
-          <button type="button" id="btn-new-game" class="btn-primary">🔄 Új játék (újra megkevert opciókkal)</button>
-        </div>
-      `;
-
-      document.getElementById("btn-copy").addEventListener("click", () => {
-        const text = [
-          `Út az Új Hazába – Honfoglaló Törzsfő`,
-          `Név: ${state.playerName} (${tribe.name} törzs)`,
-          `Elért rang: ${rank}`,
-          `Végső erőforrások: 🐎 Nyáj: ${s.nyaj} | 🏹 Harcosok: ${s.harcos} | 🤝 Összetartás: ${s.osszetartas}`,
-          `Történelmi utak: ${histCount} / ${CHAPTERS.length}`,
-          `A te történelmed vége: ${endingStory}`
-        ].join("\n");
-        copyToClipboard(text);
-      });
-
-      document.getElementById("btn-new-game").addEventListener("click", () => {
-        playTone("click");
-        state = createFreshState();
-        selectedPackIds = [];
-        selectedMapRouteId = null;
-        saveState();
-        render();
       });
     }
 
     /* ==========================================================================
-       7. SZÓSZEDET MODAL, ÚJRAKEZDÉS MODAL, VÁGÓLAP ÉS TOAST
+       3. ESEMÉNYKEZELŐK ÉS INDÍTÁS
        ========================================================================== */
-    const glossaryModal = document.getElementById("glossary-modal");
-    const glossaryTitle = document.getElementById("glossary-title");
-    const glossaryDesc = document.getElementById("glossary-desc");
-
-    function closeGlossaryModal() {
-      glossaryModal.classList.add("hidden");
-    }
-
-    function bindGlossaryClicks() {
-      document.querySelectorAll(".glossary-term").forEach(btn => {
-        btn.addEventListener("click", () => {
-          playTone("click");
-          const key = btn.getAttribute("data-term");
-          const displayLabel = btn.textContent.trim();
-          glossaryTitle.textContent = displayLabel
-            ? displayLabel.charAt(0).toUpperCase() + displayLabel.slice(1)
-            : key;
-          glossaryDesc.textContent = GLOSSARY[key] || "Történelmi fogalom.";
-          glossaryModal.classList.remove("hidden");
-        });
-      });
-    }
-
-    document.getElementById("glossary-close").addEventListener("click", closeGlossaryModal);
-    glossaryModal.addEventListener("click", (e) => {
-      if (e.target === glossaryModal) closeGlossaryModal();
-    });
-
-    const confirmModal = document.getElementById("confirm-modal");
-    function openConfirmModal() {
-      if (state.screen === "start") {
-        showToast("Már a kezdőképernyőn vagy!");
-        return;
-      }
-      confirmModal.classList.remove("hidden");
-    }
-
-    document.getElementById("btn-restart-top").addEventListener("click", () => {
-      playTone("click");
-      openConfirmModal();
-    });
-
-    document.getElementById("confirm-yes").addEventListener("click", () => {
-      playTone("click");
-      confirmModal.classList.add("hidden");
-      state = createFreshState();
-      selectedPackIds = [];
-      selectedMapRouteId = null;
-      saveState();
-      render();
-    });
-
-    document.getElementById("confirm-no").addEventListener("click", () => {
-      confirmModal.classList.add("hidden");
-    });
-
-    // Escape billentyűvel zárható modálok
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        closeGlossaryModal();
-        confirmModal.classList.add("hidden");
-      }
-    });
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
-    }
-
-    function copyToClipboard(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text)
-          .then(() => showToast("Kimásolva!"))
-          .catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
-    }
-
-    function fallbackCopy(text) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.left = "-9999px";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        showToast("Kimásolva!");
-      } catch (e) {
-        showToast("A másolás nem sikerült.");
-      }
-      document.body.removeChild(ta);
-    }
-
-    /* ==========================================================================
-       8. OLVASÁSBARÁT (SNI) MÓD, HANG ÉS TANÁRI FEJEZETUGRÓ MÓD
-       ========================================================================== */
-    const btnSni = document.getElementById("btn-sni");
-    const btnSound = document.getElementById("btn-sound");
-
-    function setSniMode(enabled) {
-      document.body.classList.toggle("sni-mode", enabled);
-      btnSni.classList.toggle("active", enabled);
-      btnSni.setAttribute("aria-pressed", String(enabled));
-      btnSni.textContent = enabled ? "✓ Olvasásbarát" : "Olvasásbarát";
-      try { localStorage.setItem(SNI_KEY, enabled ? "1" : "0"); } catch (e) {}
-    }
-
     btnSni.addEventListener("click", () => {
-      playTone("click");
       setSniMode(!document.body.classList.contains("sni-mode"));
     });
 
-    btnSound.addEventListener("click", () => {
-      soundOn = !soundOn;
-      btnSound.classList.toggle("active", soundOn);
-      btnSound.setAttribute("aria-pressed", String(soundOn));
-      btnSound.textContent = soundOn ? "🔊 Hang: Be" : "🔇 Hang: Ki";
-      if (soundOn) playTone("click");
+    document.getElementById("btn-teacher-toggle").addEventListener("click", () => {
+      teacherMode = !teacherMode;
+      renderGames();
     });
 
-    // Tanári fejezetugró mód (?tanar=1 vagy lábléc gomb)
-    const teacherPanel = document.getElementById("teacher-panel");
-    const teacherBtnsWrap = document.getElementById("teacher-btns");
+    document.getElementById("btn-teacher-off").addEventListener("click", () => {
+      teacherMode = false;
+      renderGames();
+    });
 
-    function toggleTeacherPanel(forceShow) {
-      if (typeof forceShow === "boolean") {
-        teacherPanel.classList.toggle("hidden", !forceShow);
-      } else {
-        teacherPanel.classList.toggle("hidden");
-      }
-    }
+    document.getElementById("preview-modal-close").addEventListener("click", () => {
+      previewModal.classList.add("hidden");
+    });
 
-    function initTeacherPanel() {
-      const jumps = [
-        { label: "Kezdés", action: () => { state.screen = "start"; } },
-        ...CHAPTERS.map((ch, idx) => ({
-          label: `${ch.id}. fejezet`,
-          action: () => {
-            if (!state.tribeId) state.tribeId = "megyer";
-            state.chapterIndex = idx;
-            state.screen = "chapter";
-            state.activeHint = null;
-            selectedPackIds = [];
-            selectedMapRouteId = null;
-          }
-        })),
-        {
-          label: "Zárókártya",
-          action: () => {
-            if (!state.tribeId) state.tribeId = "megyer";
-            state.screen = "victory";
-          }
-        }
-      ];
+    previewModal.addEventListener("click", (e) => {
+      if (e.target === previewModal) previewModal.classList.add("hidden");
+    });
 
-      teacherBtnsWrap.innerHTML = "";
-      jumps.forEach(j => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "teacher-btn";
-        b.textContent = j.label;
-        b.addEventListener("click", () => {
-          j.action();
-          render();
-        });
-        teacherBtnsWrap.appendChild(b);
-      });
-    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") previewModal.classList.add("hidden");
+    });
 
-    document.getElementById("btn-teacher-toggle").addEventListener("click", () => toggleTeacherPanel());
-    document.getElementById("btn-teacher-close").addEventListener("click", () => toggleTeacherPanel(false));
-
-    /* ==========================================================================
-       9. INDÍTÁS
-       ========================================================================== */
     window.addEventListener("DOMContentLoaded", () => {
       try {
-        if (localStorage.getItem(SNI_KEY) === "1") setSniMode(true);
+        const sniSaved =
+          localStorage.getItem(HUB_SNI_KEY) === "1" ||
+          GAMES.some(g => g.sniKey && localStorage.getItem(g.sniKey) === "1");
+        if (sniSaved) setSniMode(true);
       } catch (e) {}
 
-      initTeacherPanel();
+      renderGames();
+    });
 
-      if (window.location.search.includes("tanar=1")) {
-        toggleTeacherPanel(true);
-      }
-
-      render();
+    // Ha a diák a böngésző Vissza gombjával tér vissza a játékból, frissüljenek az állapotjelzők
+    window.addEventListener("pageshow", () => {
+      renderGames();
     });
   </script>
 </body>
