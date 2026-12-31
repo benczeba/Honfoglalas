@@ -783,26 +783,25 @@
     }
 
     .footer-bar {
-      padding: 10px 14px;
+      padding: 11px 14px;
       text-align: center;
       border-top: 1px solid var(--border-soft);
       background-color: var(--bg-panel);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      user-select: none;
     }
 
-    .teacher-toggle-link {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 8px;
+    .secret-footer-trigger {
+      cursor: default;
+      display: inline-block;
+      padding: 2px 6px;
     }
 
     .teacher-panel {
       background-color: #232323;
       color: #ffffff;
-      padding: 10px 12px;
+      padding: 12px;
       border-top: 3px solid var(--gold);
     }
 
@@ -812,7 +811,8 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 6px;
+      margin-top: 8px;
+      margin-bottom: 10px;
     }
 
     .teacher-btn {
@@ -827,6 +827,25 @@
     }
 
     .teacher-btn:hover { background-color: var(--gold); color: #111; }
+
+    .runs-list {
+      max-height: 220px;
+      overflow-y: auto;
+      background-color: #161616;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    .run-entry {
+      padding: 6px 4px;
+      border-bottom: 1px solid #303030;
+    }
+
+    .run-entry:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
@@ -845,17 +864,27 @@
     <!-- FŐ TARTALOM -->
     <main id="main-area" class="main-area"></main>
 
-    <!-- LÁBLÉC ÉS TANÁRI MÓD -->
+    <!-- LÁBLÉC (Rejtett 5 kattintásos tanári mód belépő) -->
     <footer class="footer-bar">
-      <button type="button" id="btn-teacher-toggle" class="teacher-toggle-link">Tanári mód</button>
+      <span id="secret-teacher-trigger" class="secret-footer-trigger">🛡️ 1241: Túlélés a tatárjárásban • 5. osztály</span>
     </footer>
 
     <div id="teacher-panel" class="teacher-panel hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-weight:700;">
-        <span>Tanári ugrósáv</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.82rem; font-weight:700;">
+        <span>🔐 Tanári panel (ugrósáv és futásnapló)</span>
         <button type="button" id="btn-teacher-close" class="teacher-btn">Bezárás ✕</button>
       </div>
       <div class="teacher-btns" id="teacher-btns"></div>
+      <div style="border-top:1px solid #444; padding-top:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; font-size:0.8rem;">
+          <strong id="runs-count-label">Mentett végigjátszások: 0</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btn-export-runs" class="teacher-btn">📋 Napló másolása (Táblázat)</button>
+            <button type="button" id="btn-clear-runs" class="teacher-btn">🗑️ Napló törlése</button>
+          </div>
+        </div>
+        <div id="runs-list" class="runs-list">Még nincs befejezett végigjátszás ezen az eszközön.</div>
+      </div>
     </div>
   </div>
 
@@ -885,251 +914,218 @@
 
   <script>
     /* ==========================================================================
-       1. SZÓSZEDET (37–38. LECKE + KAPCSOLÓDÓ ÁRPÁD-KORI FOGALMAK)
+       0. KÖZPONTI GOOGLE TÁBLÁZAT NAPLÓZÁS (Beépített Webalkalmazás URL)
+       ========================================================================== */
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxZ9bZvklajyxjxOLZpxjhYXT6iy50PIYzJOybGogD9A8B1Vs8i8Qj_S5R8ZB3p0zue/exec";
+    const MAX_LOCAL_RUNS = 1000;
+
+    /* ==========================================================================
+       1. SZÓSZEDET (TATÁRJÁRÁS – 1240–1245)
        ========================================================================== */
     const GLOSSARY = {
-      "varkatona": "A királyi várispánsághoz tartozó szabad vagy félszabad ember, aki békeidőben földet művelt, háborúban katonáskodott.",
-      "szerviens": "A király közvetlen szolgálatában álló kisebb birtokú katona, a későbbi kisnemesek elődje.",
-      "iv_bela": "IV. Béla (1235–1270), a „második honalapító”, aki a tatárjárás után kővárakkal és városokkal építette újjá az országot.",
-      "julianus": "Domonkos szerzetes, aki 1235-ben a Volga vidékén megtalálta a keleti magyarokat, és elhozta a tatár támadás hírét.",
-      "tatarok": "Más néven mongolok; Ázsiából érkező nomád lovas hódítók, akik Dzsingisz kán utódai alatt támadták meg Európát.",
+      "varkatona": "A királyi várak és vármegyék szolgálatában álló fegyveres katona, akit háború idején a király hadba hívott.",
+      "tatarok": "A 13. századi Mongol Birodalom nyugatra törő lovas hadai, akiket Európában és Magyarországon tatároknak neveztek.",
+      "julianus": "Domonkos szerzetes, aki 1235–1237 között a Volga mentén megtalálta a keleti magyarokat, és elhozta a tatár támadás hírét.",
+      "iv_bela": "IV. Béla (1235–1270), a „második honalapító”, aki a tatárjárás után kővárakkal, városokkal és telepesekkel építette újjá az országot.",
+      "kunok": "Kelet felől menekülő, harcedzett nomád lovas nép, akiket IV. Béla a tatárok elleni védekezéshez fogadott be.",
+      "kotony": "A Magyarországra befogadott kunok fejedelme, akit 1241 tavaszán koholt árulási vádak miatt Pesten megöltek.",
       "batu_kan": "Dzsingisz kán unokája, az 1241-es Európa elleni mongol (tatár) hadjárat fővezére.",
-      "kunok": "Kelet felől érkező, nomád lovas nép, akiket IV. Béla a tatárok elleni harcra fogadott be.",
-      "muhi": "A Sajó folyó melletti település, ahol 1241 áprilisában a magyar sereg súlyos vereséget szenvedett Batu kántól.",
-      "siralmas_enek": "Kortárs szemtanú megrázó írása az 1241-es tatárjárás pusztításáról és a felkészületlenségről.",
-      "esztergom": "A királyság egyik legerősebb kővára és központja, amely 1241–42-ben is ellenállt a tatároknak.",
-      "dalmacia": "Az Adriai-tenger partvidéke, amelynek egyik szigetére IV. Béla menekült a befagyott Dunán átkelő tatárok elől.",
-      "kovar": "Vastag kőfallal épített vár, amelyet a tatár lovasok nem tudtak könnyen bevenni; 1242 után több mint 130 épült.",
-      "kivaltsag": "Királyi szabadságjog (pl. önálló bíróválasztás, vásártartás), amellyel IV. Béla a városok fejlődését támogatta.",
-      "fouri_sereg": "A nagybirtokosok saját költségen kiállított magánhadserege, amelyet IV. Béla 1242 után engedélyezett."
+      "muhi": "A Sajó folyó melletti település, ahol 1241. április 11-én a magyar sereg súlyos vereséget szenvedett a tatároktól.",
+      "szekervar": "Szekerekből összeláncolt védelmi gyűrű; Muhinál a túl szűk táborban a magyar harcosok nem tudtak csatarendbe állni.",
+      "kalman_herceg": "IV. Béla öccse, aki hősiesen védte a Sajó hídját, majd a csatában szerzett súlyos sebei miatt később meghalt.",
+      "kovar": "Kőből épült, vastag falú erődítmény (pl. Esztergom, Székesfehérvár, Pannonhalma), amely ellenállt a tatár lovasoknak.",
+      "esztergom": "A középkori Magyar Királyság egyik legfontosabb erődített központja: kővárát a tatárok nem tudták elfoglalni.",
+      "befagyott_duna": "1241–1242 kemény telén a Duna vize vastagon befagyott, így a tatár lovasok át tudtak kelni a Dunántúlra.",
+      "dalmacia": "Az Adriai-tenger partvidéke; IV. Béla ide, Trau szigetvárába menekült az üldöző tatárok elől.",
+      "masodik_honalapito": "IV. Béla király tiszteletbeli neve, mert az elpusztított országot kővárakkal, városokkal és telepesekkel újra felvirágoztatta.",
+      "telepesek": "A tatárjárás után elnéptelenedett területekre hívott külföldi (főként német) és visszahívott kun lakosok."
     };
 
     /* ==========================================================================
-       2. TÁRGYAK ÉS ÚTITÁRSAK (11 HOSSZÚ TÁVÚ TÁRGY – SPOILEREK NÉLKÜL)
+       2. TÁRGYAK ÉS ÚTITÁRSAK
        ========================================================================== */
     const ITEMS = {
-      pajzs:        { emoji: "🛡️", name: "Vaspántos pajzs", desc: "A királyi várkatonák nehéz pajzsa és lándzsája." },
-      bunda:        { emoji: "🧥", name: "Báránybőr ködmön", desc: "Vastag, meleg téli ruhadarab." },
-      tuzszerszam:  { emoji: "🔥", name: "Tűzszerszám", desc: "Kovakő, acél és száraz tapló bőrzacskóban." },
-      sozsak:       { emoji: "🧂", name: "Királyi sózsák", desc: "Kősóval teli kis zsák – a középkorban aranyat ért." },
-      lo:           { emoji: "🐎", name: "Várkatona hátas", desc: "Szívós, gyors ló." },
-      tatar_ij:     { emoji: "🏹", name: "Tatár visszacsapó íj", desc: "Erős, messzire hordó mongol íj néhány nyílvesszővel." },
-      szerszam:     { emoji: "🔨", name: "Ács- és kovácsszerszám", desc: "Erős fejsze, fogó és véső egy vászonbatyuban." },
-      gyogyfu:      { emoji: "🌿", name: "Gyógyfűköteg", desc: "Szárított gyógynövények és tiszta kötés. Használható (+2 ❤️) vagy eltehető.", usable: true, heal: 2 },
-      cimeres_irat: { emoji: "📜", name: "Kálmán herceg igazolása", desc: "Pecsétes levél a harcban tanúsított kitartásodról." },
-      latin_level:  { emoji: "✒️", name: "Királyi futárlevél", desc: "Lepecsételt latin üzenet a nyugati várnagyoknak." },
-      otvos_pecset: { emoji: "💍", name: "Esztergomi ezüstpecsét", desc: "Egy királyi ötvösmester ezüst pecsétgyűrűje." }
+      kopeny: {
+        emoji: "🧥",
+        name: "Béléses téli köpeny",
+        desc: "Vastag birkabőr köpeny, amely megvéd a kemény 1241–1242-es téli fagyban.",
+        usable: false
+      },
+      kard_pajzs: {
+        emoji: "🛡️",
+        name: "Kard és vaspajzs",
+        desc: "Jól kiegyensúlyozott várkatona-fegyverzet közelharchoz és védekezéshez.",
+        usable: false
+      },
+      hadi_lo: {
+        emoji: "🐎",
+        name: "Gyors hátasló",
+        desc: "Edzett királyi hátasló, amellyel meneküléskor és hírvivéskor is előnyben vagy.",
+        usable: false
+      },
+      gyogyfu: {
+        emoji: "🌿",
+        name: "Kolostori gyógyfű",
+        desc: "Sebekre és lázra való főzet. Bármelyik jelenetben használható (+2 ❤️ Erő).",
+        usable: true,
+        heal: 2
+      },
+      kiralyi_pecset: {
+        emoji: "📜",
+        name: "Királyi igazolólevél",
+        desc: "Helytállásodról szóló pecsétes irat a királyi kísérettől – 1242 után nagy értéke lesz.",
+        usable: false
+      },
+      mester_szerszam: {
+        emoji: "🔨",
+        name: "Kőműves- és ácsszerszám",
+        desc: "Erős szerszámkészlet várépítéshez és házak újjáépítéséhez.",
+        usable: false
+      }
     };
 
     const ALLIES = {
-      kun: { emoji: "🏹", name: "Kun lovas (Bors)", desc: "A táborból elűzött kunok egyik sebesült harcosa." },
-      szerzetes: { emoji: "⛪", name: "Pál testvér", desc: "Gyógynövényekhez értő, írástudó szerzetes." },
-      otvos: { emoji: "⚒️", name: "Esztergomi ötvös", desc: "Műhelyéből menekülő városi mesterember." },
-      csalad: { emoji: "👨‍👩‍👦", name: "Falusi család", desc: "Sajó menti falu túlélői egy kisfiúval." }
+      kun_felderito: {
+        emoji: "🏹",
+        name: "Kun felderítő",
+        desc: "Hálás kun lovas, aki ismeri a tatár harcmodort és a keleti gázlókat."
+      },
+      szerzetes: {
+        emoji: "✝️",
+        name: "Bencés szerzetes",
+        desc: "Írástudó és gyógyító barát, akinek szava sokat számít a kővárakban és a királyi udvarban."
+      },
+      kovacs_fiu: {
+        emoji: "⚒️",
+        name: "Fiatal kovácslegény",
+        desc: "Ügyes kezű menekült fiú, aki fegyverjavításban és kővár-építésben is segít."
+      }
     };
 
     /* ==========================================================================
-       3. HANGULATILLUSZTRÁCIÓK (SVG + OPCIONÁLIS SAJÁT KÉPFÁJLOK)
+       3. ILLUSZTRÁCIÓK (480x168 SVG + OPCIONÁLIS SAJÁT KÉPEK)
        ========================================================================== */
-    const SCENE_IMAGES = {
-      start: "",
-      falu_tel: "",
-      tabor_ut: "",
-      muhi: "",
-      erdo_nyar: "",
-      esztergom_nyar: "",
-      dunantul_nyar: "",
-      erdo_tel: "",
-      esztergom_tel: "",
-      duna_tel: "",
-      hazateres: "",
-      ujjaepites: ""
-    };
+    const SCENE_IMAGES = {};
 
     const ILLUS = {
-      start: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
+      start: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="g-st" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3E4C59"/><stop offset="55%" stop-color="#B06844"/><stop offset="100%" stop-color="#E4BA7A"/></linearGradient>
+          <linearGradient id="tt-sky0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#273645"/><stop offset="60%" stop-color="#6B443B"/><stop offset="100%" stop-color="#D98A4E"/></linearGradient>
+          <linearGradient id="tt-hill0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#685746"/><stop offset="100%" stop-color="#3E3228"/></linearGradient>
         </defs>
-        <rect width="480" height="168" fill="url(#g-st)"/>
-        <path d="M0 112 Q140 94 280 114 T480 104 V168 H0 Z" fill="#5A4B3C"/>
-        <path d="M0 128 Q180 116 480 132 V168 H0 Z" fill="#3B3128"/>
-        <rect x="330" y="54" width="46" height="62" fill="#9E9484" stroke="#241C16" stroke-width="2"/>
-        <rect x="376" y="72" width="66" height="44" fill="#B5AA98" stroke="#241C16" stroke-width="2"/>
-        <polygon points="326,54 353,28 380,54" fill="#6F2320" stroke="#241C16" stroke-width="2"/>
-        <path d="M52 120 L78 96 L104 120 Z" fill="#6E4E34" stroke="#241C16" stroke-width="1.8"/>
-        <path d="M74 96 Q82 72 96 80 Q106 60 116 76" stroke="#E06336" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
-        <circle cx="194" cy="96" r="10" fill="#241C16"/>
-        <rect x="186" y="106" width="16" height="28" rx="4" fill="#241C16"/>
-        <line x1="212" y1="74" x2="212" y2="136" stroke="#241C16" stroke-width="3"/>
-        <polygon points="212,74 228,80 212,86" fill="#8C2622"/>
+        <rect width="480" height="172" fill="url(#tt-sky0)"/>
+        <path d="M0 116 Q130 88 260 114 T480 96 V172 H0 Z" fill="#52463B"/>
+        <path d="M0 130 Q180 112 480 128 V172 H0 Z" fill="url(#tt-hill0)"/>
+        <path d="M168 172 Q226 144 268 128 L294 132 Q256 150 226 172 Z" fill="#3B6882"/>
+        <rect x="306" y="48" width="44" height="72" fill="#B6AC9D" stroke="#241C16" stroke-width="2.2"/>
+        <rect x="350" y="68" width="66" height="52" fill="#C9C0B0" stroke="#241C16" stroke-width="2.2"/>
+        <rect x="412" y="54" width="32" height="66" fill="#A89E8E" stroke="#241C16" stroke-width="2"/>
+        <polygon points="300,48 328,20 356,48" fill="#7F2020" stroke="#241C16" stroke-width="2"/>
+        <polygon points="408,54 428,32 448,54" fill="#7F2020" stroke="#241C16" stroke-width="2"/>
+        <path d="M46 130 L84 94 L122 130 Z" fill="#8A6748" stroke="#241C16" stroke-width="2"/>
+        <path d="M74 96 Q84 62 98 72 Q110 46 122 68 Q134 54 140 74" stroke="#F27A35" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M84 94 Q92 72 104 80 Q112 62 120 78" stroke="#F9C75E" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="102" cy="40" r="3" fill="#F9C75E" opacity="0.85"/>
+        <circle cx="132" cy="34" r="2.5" fill="#F27A35" opacity="0.85"/>
+        <circle cx="72" cy="48" r="2.5" fill="#F9C75E" opacity="0.75"/>
       </svg>`,
 
-      falu_tel: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g-ft" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6B8399"/><stop offset="100%" stop-color="#DFE8EE"/></linearGradient>
-        </defs>
-        <rect width="480" height="168" fill="url(#g-ft)"/>
-        <path d="M0 114 Q140 96 300 116 T480 108 V168 H0 Z" fill="#DCE5EC"/>
-        <path d="M0 130 Q200 118 480 134 V168 H0 Z" fill="#EEF3F7"/>
-        <rect x="52" y="84" width="74" height="40" fill="#B59B79" stroke="#453425" stroke-width="2"/>
-        <polygon points="42,84 89,52 136,84" fill="#EFF4F7" stroke="#453425" stroke-width="2"/>
-        <rect x="81" y="100" width="16" height="24" fill="#4F3926"/>
-        <rect x="64" y="94" width="10" height="10" fill="#F2C45A"/>
-        <rect x="304" y="64" width="44" height="58" fill="#CFC6B8" stroke="#453425" stroke-width="2"/>
-        <polygon points="300,64 326,32 352,64" fill="#7D3B2E" stroke="#453425" stroke-width="2"/>
-        <line x1="326" y1="22" x2="326" y2="32" stroke="#453425" stroke-width="2"/>
-        <line x1="321" y1="26" x2="331" y2="26" stroke="#453425" stroke-width="2"/>
-        <circle cx="204" cy="40" r="3" fill="#FFF"/><circle cx="256" cy="54" r="2.5" fill="#FFF"/><circle cx="142" cy="34" r="2.5" fill="#FFF"/><circle cx="404" cy="44" r="3" fill="#FFF"/>
+      falu: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="tt-f1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4A6278"/><stop offset="100%" stop-color="#DCE4EA"/></linearGradient></defs>
+        <rect width="480" height="168" fill="url(#tt-f1)"/>
+        <path d="M0 116 Q160 96 480 114 V168 H0 Z" fill="#EEF3F6"/>
+        <rect x="64" y="76" width="84" height="46" fill="#D9CCB4" stroke="#3B2E22" stroke-width="2"/>
+        <polygon points="54,76 106,44 158,76" fill="#F8FAFC" stroke="#3B2E22" stroke-width="2"/>
+        <rect x="98" y="96" width="16" height="26" fill="#5A3D26"/>
+        <!-- Falusi kőtemplom -->
+        <rect x="272" y="64" width="108" height="58" fill="#E3DAC8" stroke="#3B2E22" stroke-width="2"/>
+        <rect x="352" y="34" width="28" height="88" fill="#D2C7B2" stroke="#3B2E22" stroke-width="2"/>
+        <polygon points="348,34 366,12 384,34" fill="#7F2020" stroke="#3B2E22" stroke-width="1.8"/>
+        <circle cx="196" cy="44" r="3" fill="#FFF"/><circle cx="242" cy="28" r="2.5" fill="#FFF"/><circle cx="422" cy="52" r="3" fill="#FFF"/>
       </svg>`,
 
-      tabor_ut: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g-tu" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9EB5C4"/><stop offset="100%" stop-color="#E6DFCE"/></linearGradient>
-        </defs>
-        <rect width="480" height="168" fill="url(#g-tu)"/>
-        <path d="M0 112 Q160 94 480 112 V168 H0 Z" fill="#8C9968"/>
-        <path d="M168 168 Q228 134 252 110 Q276 136 336 168 Z" fill="#B59F7B"/>
-        <path d="M44 114 L78 78 L112 114 Z" fill="#F2EAD8" stroke="#7F2020" stroke-width="2"/>
-        <path d="M352 114 L388 76 L424 114 Z" fill="#F2EAD8" stroke="#2B4459" stroke-width="2"/>
-        <line x1="78" y1="62" x2="78" y2="78" stroke="#7F2020" stroke-width="2"/>
-        <polygon points="78,62 96,67 78,72" fill="#7F2020"/>
-        <ellipse cx="222" cy="116" rx="22" ry="10" fill="#6D4629"/>
-        <circle cx="242" cy="108" r="5" fill="#6D4629"/>
-        <line x1="208" y1="124" x2="204" y2="140" stroke="#472B17" stroke-width="3"/>
-        <line x1="234" y1="124" x2="240" y2="140" stroke="#472B17" stroke-width="3"/>
+      tabor: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="tt-tb1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#697D8F"/><stop offset="100%" stop-color="#E8DFCD"/></linearGradient></defs>
+        <rect width="480" height="168" fill="url(#tt-tb1)"/>
+        <path d="M0 116 Q180 100 480 118 V168 H0 Z" fill="#8B9669"/>
+        <!-- Kun jurták és királyi sátor -->
+        <path d="M48 126 V100 Q88 72 128 100 V126 Z" fill="#EFE6D5" stroke="#2B4459" stroke-width="2"/>
+        <path d="M144 128 V104 Q180 80 216 104 V128 Z" fill="#E8DCC6" stroke="#2B4459" stroke-width="2"/>
+        <polygon points="296,126 352,48 408,126" fill="#FAF4E6" stroke="#7F2020" stroke-width="2.4"/>
+        <line x1="352" y1="48" x2="352" y2="22" stroke="#7F2020" stroke-width="3"/>
+        <polygon points="352,22 390,30 352,38" fill="#7F2020"/>
       </svg>`,
 
       muhi: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g-mh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3E2525"/><stop offset="55%" stop-color="#9A422B"/><stop offset="100%" stop-color="#DF9C52"/></linearGradient>
-        </defs>
-        <rect width="480" height="168" fill="url(#g-mh)"/>
-        <path d="M0 106 Q160 94 320 108 T480 102 V168 H0 Z" fill="#61523E"/>
-        <path d="M274 96 Q304 128 286 168 H344 Q358 128 318 96 Z" fill="#3D6780"/>
-        <path d="M44 116 L76 84 L108 116 Z" fill="#E3D4B8" stroke="#362419" stroke-width="2"/>
-        <path d="M104 118 L138 82 L172 118 Z" fill="#D4C2A1" stroke="#362419" stroke-width="2"/>
-        <path d="M168 116 L198 86 L228 116 Z" fill="#E3D4B8" stroke="#362419" stroke-width="2"/>
-        <path d="M96 86 Q106 60 120 70 Q132 48 144 68" stroke="#F07C3A" stroke-width="5" stroke-linecap="round"/>
-        <line x1="364" y1="54" x2="294" y2="82" stroke="#241914" stroke-width="2.5"/>
-        <line x1="396" y1="44" x2="322" y2="74" stroke="#241914" stroke-width="2.5"/>
-        <line x1="422" y1="62" x2="352" y2="90" stroke="#241914" stroke-width="2.5"/>
+        <defs><linearGradient id="tt-mh1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2D2322"/><stop offset="60%" stop-color="#8C3626"/><stop offset="100%" stop-color="#E39E4D"/></linearGradient></defs>
+        <rect width="480" height="168" fill="url(#tt-mh1)"/>
+        <rect y="114" width="480" height="54" fill="#594A39"/>
+        <!-- Sajó folyó -->
+        <path d="M294 114 Q326 140 310 168 H366 Q380 140 348 114 Z" fill="#3B6C8A"/>
+        <rect x="292" y="112" width="60" height="10" fill="#7A522D" stroke="#24160E" stroke-width="1.5"/>
+        <!-- Szekérvár és lángok -->
+        <rect x="58" y="88" width="68" height="32" rx="4" fill="#8C6239" stroke="#24160E" stroke-width="2"/>
+        <circle cx="76" cy="122" r="10" fill="#C9B28B" stroke="#24160E" stroke-width="2.5"/>
+        <circle cx="110" cy="122" r="10" fill="#C9B28B" stroke="#24160E" stroke-width="2.5"/>
+        <rect x="136" y="92" width="64" height="28" rx="4" fill="#7A522D" stroke="#24160E" stroke-width="2"/>
+        <path d="M168 88 Q178 52 192 64 Q206 38 218 62" stroke="#F27A35" stroke-width="6" stroke-linecap="round"/>
+        <!-- Nyilak -->
+        <line x1="440" y1="36" x2="366" y2="68" stroke="#1F1612" stroke-width="2.5"/>
+        <line x1="454" y1="54" x2="380" y2="86" stroke="#1F1612" stroke-width="2.5"/>
       </svg>`,
 
-      erdo_nyar: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g-en" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87A69C"/><stop offset="100%" stop-color="#DCE4D9"/></linearGradient>
-        </defs>
-        <rect width="480" height="168" fill="url(#g-en)"/>
-        <path d="M0 118 Q180 100 480 116 V168 H0 Z" fill="#4D6B42"/>
-        <polygon points="20,128 62,34 104,128" fill="#26472E"/>
-        <polygon points="82,134 128,20 174,134" fill="#1D3824"/>
-        <polygon points="302,132 344,28 386,132" fill="#26472E"/>
-        <polygon points="366,136 414,22 462,136" fill="#1D3824"/>
-        <ellipse cx="238" cy="144" rx="74" ry="14" fill="#3F6E78" opacity="0.8"/>
-        <rect x="210" y="96" width="52" height="30" fill="#B59E7D" stroke="#3D2E20" stroke-width="1.8"/>
-        <polygon points="204,96 236,74 268,96" fill="#7D5E3A" stroke="#3D2E20" stroke-width="1.8"/>
+      erdo: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="tt-er1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8FA8A2"/><stop offset="100%" stop-color="#E1E8DF"/></linearGradient></defs>
+        <rect width="480" height="168" fill="url(#tt-er1)"/>
+        <path d="M0 118 Q180 96 480 116 V168 H0 Z" fill="#4E6B44"/>
+        <polygon points="24,130 62,36 100,130" fill="#2A4D33"/>
+        <polygon points="82,136 124,20 166,136" fill="#1F3B26"/>
+        <polygon points="154,128 190,44 226,128" fill="#355C3E"/>
+        <polygon points="282,128 320,32 358,128" fill="#1F3B26"/>
+        <polygon points="342,136 386,22 430,136" fill="#2A4D33"/>
+        <polygon points="402,128 438,48 474,128" fill="#355C3E"/>
+        <!-- Erdei búvóhely -->
+        <polygon points="212,134 248,96 284,134" fill="#7D5A38" stroke="#2E2012" stroke-width="2"/>
       </svg>`,
 
-      esztergom_nyar: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g-esz" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#768594"/><stop offset="65%" stop-color="#CFA07C"/><stop offset="100%" stop-color="#E6C69C"/></linearGradient>
-        </defs>
-        <rect width="480" height="168" fill="url(#g-esz)"/>
-        <path d="M0 120 L150 96 L280 78 L480 116 V168 H0 Z" fill="#6F7A54"/>
-        <rect x="192" y="28" width="96" height="62" fill="#DDD4C3" stroke="#2B4459" stroke-width="2.2"/>
-        <rect x="172" y="18" width="30" height="76" fill="#C9C0AE" stroke="#2B4459" stroke-width="2"/>
-        <rect x="278" y="24" width="30" height="70" fill="#C9C0AE" stroke="#2B4459" stroke-width="2"/>
-        <polygon points="168,18 187,4 206,18" fill="#7F2020"/>
-        <rect x="52" y="106" width="42" height="28" fill="#9E876B" stroke="#382B1E" stroke-width="1.6"/>
-        <path d="M62 106 Q72 82 86 92" stroke="#E05C30" stroke-width="5" stroke-linecap="round"/>
-        <rect y="138" width="480" height="30" fill="#3B6E8C"/>
+      esztergom: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="tt-es1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8EB0CC"/><stop offset="100%" stop-color="#EAE3D2"/></linearGradient></defs>
+        <rect width="480" height="168" fill="url(#tt-es1)"/>
+        <path d="M0 128 Q240 68 480 126 V168 H0 Z" fill="#7D8F62"/>
+        <rect y="142" width="480" height="26" fill="#3E7496"/>
+        <!-- Esztergom kővára a hegyen -->
+        <rect x="136" y="54" width="208" height="60" fill="#CFC6B6" stroke="#2B3D4F" stroke-width="2.2"/>
+        <rect x="114" y="32" width="40" height="82" fill="#BEB4A2" stroke="#2B3D4F" stroke-width="2.2"/>
+        <rect x="326" y="32" width="40" height="82" fill="#BEB4A2" stroke="#2B3D4F" stroke-width="2.2"/>
+        <polygon points="110,32 134,12 158,32" fill="#7F2020" stroke="#2B3D4F" stroke-width="2"/>
+        <polygon points="322,32 346,12 370,32" fill="#7F2020" stroke="#2B3D4F" stroke-width="2"/>
+        <path d="M222 114 V86 A18 18 0 0 1 258 86 V114 Z" fill="#3B2D22"/>
       </svg>`,
 
-      dunantul_nyar: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g-dn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#A8C4D4"/><stop offset="100%" stop-color="#F0E4C8"/></linearGradient>
-        </defs>
-        <rect width="480" height="168" fill="url(#g-dn)"/>
-        <path d="M0 106 Q120 74 260 104 T480 94 V168 H0 Z" fill="#99AB6E"/>
-        <path d="M0 124 Q180 104 480 126 V168 H0 Z" fill="#758C4E"/>
-        <path d="M126 168 Q210 134 256 108 L272 110 Q242 138 198 168 Z" fill="#C9B387"/>
-        <rect x="316" y="76" width="54" height="34" fill="#E6DAC2" stroke="#453628" stroke-width="1.8"/>
-        <polygon points="310,76 343,50 376,76" fill="#8C3629" stroke="#453628" stroke-width="1.8"/>
-        <circle cx="404" cy="34" r="18" fill="#F2CA62"/>
-      </svg>`,
-
-      erdo_tel: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g-et" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#273D52"/><stop offset="100%" stop-color="#8AA4B8"/></linearGradient>
-        </defs>
-        <rect width="480" height="168" fill="url(#g-et)"/>
-        <path d="M0 116 Q180 98 480 118 V168 H0 Z" fill="#CFDCE6"/>
-        <polygon points="22,126 62,34 102,126" fill="#2A444F"/>
-        <polygon points="44,74 62,34 80,74" fill="#EDF4F8"/>
-        <polygon points="354,128 398,28 442,128" fill="#2A444F"/>
-        <polygon points="378,72 398,28 418,72" fill="#EDF4F8"/>
-        <circle cx="240" cy="128" r="16" fill="#E87D35" opacity="0.85"/>
-        <circle cx="240" cy="130" r="8" fill="#F8D264"/>
-        <circle cx="152" cy="40" r="2.5" fill="#FFF"/><circle cx="294" cy="30" r="3" fill="#FFF"/><circle cx="212" cy="64" r="2" fill="#FFF"/>
-      </svg>`,
-
-      esztergom_tel: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g-eszt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#354A5E"/><stop offset="100%" stop-color="#A8BCCA"/></linearGradient>
-        </defs>
-        <rect width="480" height="168" fill="url(#g-eszt)"/>
-        <path d="M0 120 H480 V168 H0 Z" fill="#DAE4EC"/>
-        <rect x="92" y="38" width="296" height="84" fill="#B8B2A6" stroke="#243545" stroke-width="2.2"/>
-        <rect x="76" y="24" width="44" height="98" fill="#A8A195" stroke="#243545" stroke-width="2.2"/>
-        <rect x="360" y="24" width="44" height="98" fill="#A8A195" stroke="#243545" stroke-width="2.2"/>
-        <path d="M214 122 V78 A26 26 0 0 1 266 78 V122 Z" fill="#3B2D22"/>
-        <rect x="92" y="34" width="296" height="7" fill="#EFF5F9"/>
-        <circle cx="164" cy="18" r="2.5" fill="#FFF"/><circle cx="264" cy="14" r="3" fill="#FFF"/><circle cx="322" cy="22" r="2" fill="#FFF"/>
-      </svg>`,
-
-      duna_tel: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g-dt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3A546B"/><stop offset="100%" stop-color="#BDD0DE"/></linearGradient>
-        </defs>
-        <rect width="480" height="168" fill="url(#g-dt)"/>
-        <path d="M0 94 Q120 82 240 94 T480 88 V168 H0 Z" fill="#D5E3EC"/>
-        <path d="M0 108 H480 V148 H0 Z" fill="#9EC1D6"/>
-        <path d="M40 124 L110 116 L160 132 L240 120 L340 134 L430 118" stroke="#EEF6FA" stroke-width="2.5" fill="none"/>
-        <path d="M0 146 H480 V168 H0 Z" fill="#E6EFF5"/>
-        <circle cx="104" cy="116" r="5" fill="#241C16"/><rect x="98" y="121" width="12" height="14" fill="#241C16"/>
-        <circle cx="364" cy="118" r="5" fill="#7F2020"/><rect x="358" y="123" width="12" height="14" fill="#7F2020"/>
-        <circle cx="394" cy="114" r="5" fill="#7F2020"/><rect x="388" y="119" width="12" height="14" fill="#7F2020"/>
-      </svg>`,
-
-      hazateres: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g-hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#A6CBE0"/><stop offset="100%" stop-color="#F2E8D0"/></linearGradient>
-        </defs>
-        <rect width="480" height="168" fill="url(#g-hz)"/>
-        <circle cx="398" cy="36" r="20" fill="#F5CE62"/>
-        <path d="M0 114 Q150 96 310 114 T480 106 V168 H0 Z" fill="#89A165"/>
-        <path d="M0 132 Q200 118 480 136 V168 H0 Z" fill="#6F8A4D"/>
-        <rect x="66" y="88" width="66" height="36" fill="#C9B89E" stroke="#473626" stroke-width="2"/>
-        <polygon points="60,88 99,66 138,88" fill="#8C6B46" stroke="#473626" stroke-width="2"/>
-        <circle cx="242" cy="126" r="16" fill="#7A5A38" stroke="#3D2B1A" stroke-width="2"/>
-        <rect x="234" y="118" width="16" height="12" rx="2" fill="#D9A72A" stroke="#5A3A0E" stroke-width="1.5"/>
+      tel_duna: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="tt-td1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E354A"/><stop offset="100%" stop-color="#9BB7CC"/></linearGradient></defs>
+        <rect width="480" height="168" fill="url(#tt-td1)"/>
+        <path d="M0 106 Q160 88 480 108 V168 H0 Z" fill="#E6EEF2"/>
+        <!-- Befagyott Duna jégpáncélja -->
+        <path d="M0 124 Q180 116 480 126 V168 H0 Z" fill="#BBD6E6" stroke="#6892AD" stroke-width="2"/>
+        <line x1="80" y1="138" x2="146" y2="144" stroke="#FFFFFF" stroke-width="2" opacity="0.8"/>
+        <line x1="250" y1="146" x2="334" y2="138" stroke="#FFFFFF" stroke-width="2" opacity="0.8"/>
+        <circle cx="96" cy="36" r="2.5" fill="#FFF"/><circle cx="192" cy="24" r="3" fill="#FFF"/><circle cx="310" cy="42" r="2.5" fill="#FFF"/><circle cx="404" cy="30" r="3" fill="#FFF"/>
       </svg>`,
 
       ujjaepites: `<svg viewBox="0 0 480 168" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="g-uj" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9AC1D9"/><stop offset="100%" stop-color="#F0E7D2"/></linearGradient>
-        </defs>
-        <rect width="480" height="168" fill="url(#g-uj)"/>
-        <path d="M0 118 Q160 94 320 116 T480 108 V168 H0 Z" fill="#7B9456"/>
-        <rect x="148" y="42" width="112" height="78" fill="#D6CEC0" stroke="#2B4459" stroke-width="2.2"/>
-        <rect x="132" y="24" width="34" height="96" fill="#C2B9A9" stroke="#2B4459" stroke-width="2.2"/>
-        <rect x="244" y="34" width="34" height="86" fill="#C2B9A9" stroke="#2B4459" stroke-width="2.2"/>
-        <polygon points="128,24 149,6 170,24" fill="#7F2020"/>
-        <rect x="326" y="76" width="54" height="44" fill="#EFE4CC" stroke="#473626" stroke-width="2"/>
-        <polygon points="318,76 353,50 388,76" fill="#9A6C12" stroke="#473626" stroke-width="2"/>
-        <rect x="386" y="84" width="50" height="36" fill="#E6D7B8" stroke="#473626" stroke-width="2"/>
-        <polygon points="380,84 411,60 442,84" fill="#7F2020" stroke="#473626" stroke-width="2"/>
+        <defs><linearGradient id="tt-uj1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9AC3DC"/><stop offset="100%" stop-color="#F6ECD2"/></linearGradient></defs>
+        <rect width="480" height="168" fill="url(#tt-uj1)"/>
+        <circle cx="402" cy="36" r="20" fill="#F6D063"/>
+        <path d="M0 118 Q180 94 480 116 V168 H0 Z" fill="#7D9958"/>
+        <!-- Új kővár és város -->
+        <rect x="64" y="48" width="96" height="72" fill="#DBD2C1" stroke="#2B4459" stroke-width="2.2"/>
+        <rect x="48" y="34" width="28" height="86" fill="#C9C0AE" stroke="#2B4459" stroke-width="2"/>
+        <polygon points="44,34 62,14 80,34" fill="#7F2020"/>
+        <rect x="242" y="76" width="58" height="44" fill="#EFE0C2" stroke="#473626" stroke-width="2"/>
+        <polygon points="234,76 271,48 308,76" fill="#9A6C12" stroke="#473626" stroke-width="2"/>
+        <rect x="312" y="68" width="66" height="52" fill="#E6D2B0" stroke="#473626" stroke-width="2"/>
+        <polygon points="304,68 345,38 386,68" fill="#7F2020" stroke="#473626" stroke-width="2"/>
       </svg>`
     };
 
@@ -1143,849 +1139,440 @@
     }
 
     /* ==========================================================================
-       4. MENEKÜLÉSI TÉRKÉP ÚTVONALAI (MUHI UTÁN)
+       4. MENEKÜLÉSI TÉRKÉP ÚTVONALAI (3 VALÓDI TÚLÉLŐ ÁG)
        ========================================================================== */
     const ESCAPE_ROUTES = [
       {
         id: "erdo",
-        label: "Északi erdők és mocsarak felé",
-        desc: "A sűrű erdőben ritkábbak a tatár portyák, de kevés az élelem és fagyosak az éjszakák.",
+        label: "Északi hegyvidéki erdők",
+        desc: "Sűrű erdők és barlangok: a tatár lovasok nehezebben követnek, de élelmet szerezni és áttelelni nehéz lesz.",
         next: "erdo_nyar"
       },
       {
         id: "esztergom",
-        label: "Esztergom kővára felé",
-        desc: "A kőfalak mögött biztonság van, de a környéken sok a tatár és nehéz bejutni a kapun.",
+        label: "Esztergom kővára",
+        desc: "Erős kőfalak a Duna mellett: nagyobb biztonság, de ostrom és zsúfoltság vár a városban.",
         next: "esztergom_nyar"
       },
       {
         id: "dunantul",
-        label: "Dunántúl felé, a király nyomában",
-        desc: "Nyugaton egyelőre nyugodtabbak a falvak, de hosszú az út és a Duna télen befagyhat.",
+        label: "Dunántúl → Dalmácia felé",
+        desc: "Követed a menekülő királyi kíséretet a Dunán túlra – ám télen a Duna bármikor befagyhat!",
         next: "dunantul_nyar"
       }
     ];
 
     /* ==========================================================================
-       5. 14 RÖVID, FESZES JELENET (1240 KARÁCSONYÁTÓL 1245-IG)
+       5. 13 JELENET (1240 KARÁCSONYÁTÓL 1245-IG)
        ========================================================================== */
     const SCENES = {
-      /* ---------------- 1. 1240 TELE – ELŐZMÉNY + ELÁSOTT KINCS ---------------- */
       falu_1240: {
         id: "falu_1240",
-        season: "❄️ 1240 karácsonya",
-        seasonCls: "season-winter",
         placeId: "otthon",
-        badge: "1. állomás • Királyi várispánság",
-        title: "Hadba hívás és a családi ezüst",
-        illus: "falu_tel",
+        season: "❄️ 1240. december • Karácsony",
+        seasonCls: "season-winter",
+        badge: "1. állomás • Szülőfalud, 1240 karácsonya",
+        title: "A király hadba hív!",
+        illus: "falu",
         getStory: () =>
-          "Egyszerű [[várkatona|varkatona]] vagy. [[Julianus barát|julianus]] híre után a király hadba hív minden fegyverest: a [[tatárok|tatarok]] már a határnál járnak. Indulás előtt 3 ezüstöd van, a faluban pedig sót, meleg ruhát és szerszámot is cserélnek.",
-        speaker: "Az öreg várnagy",
-        dialogue: "„A málha legyen okosan összeválogatva – ami nálad van, elveszhet, ami a földben marad, azért vissza kell tudnod térni.”",
+          "[[Julianus barát|julianus]] megrendítő hírt hozott keletről: a [[tatárok|tatarok]] a Kárpátok felé közelednek! [[IV. Béla|iv_bela]] király véres kardot hordoztat körbe, és téged is hadba hív királyi [[várkatonaként|varkatona]]. A faluban sokan elássák az ezüstjüket a templom tövébe. Mit teszel indulás előtt?",
+        speaker: "Idős édesapád",
+        dialogue: "„Ha baj lesz, ez a falu nem bírja ki a támadást. Hogyan készülsz fel a háborúra és a télre?”",
         getOptions: () => [
           {
             id: "f_bury",
-            label: "Elásom a 3 ezüstöt a templom fala mellé, és tűzszerszámmal meg pajzzsal indulok el.",
+            cost: "2 ezüst elásása",
+            label: "Elásom a 2 ezüstömet a kőtemplom falánál 1242-ig, és vastag téli köpenyt meg élelmet viszek.",
             apply: () => ({
-              hp: 0, food: 0, silver: -3,
-              addItems: ["pajzs", "tuzszerszam"],
-              stash: 3,
-              flag: { stash: "buried" },
-              outcome: "Éjjel elrejtetted mind a 3 ezüstöt a templom fala mellé a fagyott földbe. Üres zsebbel, de pajzzsal és tűzszerszámmal indulsz a seregbe.",
-              fact: "A tatárjárás előtt sokan (köztük egy esztergomi ötvös is) a földbe ásták értékeiket – számos kincset csak évszázadokkal később találtak meg.",
+              hp: 0, food: 1, silver: -2, stash: 2,
+              addItems: ["kopeny"],
+              flag: { startPrep: "elasta" },
+              outcome: "A 2 ezüstöd biztos helyre került a kőtemplom tövében! Ha élve hazatérsz a vész után, kiáshatod.",
+              fact: "A régészek ma is rengeteg 1241-ben elásott érmekincset találnak: sokan a [[tatárok|tatarok]] elől rejtették el vagyonukat.",
               next: "tabor_elott"
             })
           },
           {
-            id: "f_buy_winter",
+            id: "f_gear",
             cost: "2 ezüst",
-            label: "Veszek 2 ezüstért báránybőr ködmönt és 1 adag élelmet, 1 ezüstöt megtartok.",
-            apply: () => ({
-              hp: 0, food: 1, silver: -2,
-              addItems: ["bunda", "pajzs"],
-              flag: { stash: "spent" },
-              outcome: "Meleg ködmönnel, két adag élelemmel és vaspántos pajzzsal vágsz neki a hadjáratnak.",
-              fact: "A [[Siralmas ének|siralmas_enek]] szerint 1240 karácsonyán hirdette ki [[IV. Béla|iv_bela]], hogy a nemesek, szerviensek és várkatonák készüljenek a hadra.",
-              next: "tabor_elott"
-            })
-          },
-          {
-            id: "f_buy_salt",
-            cost: "2 ezüst",
-            label: "Veszek a királyi sószállítótól egy sózsákot és egy ácsszerszám-batyut.",
+            label: "Kardot, vaspajzsot és téli köpenyt veszek a falu kovácsától a pénzemen.",
             apply: () => ({
               hp: 0, food: 0, silver: -2,
-              addItems: ["sozsak", "szerszam", "pajzs"],
-              flag: { stash: "salt" },
-              outcome: "Egy ezüstöd maradt, de a sózsák és a szerszámkészlet sok zárt kaput megnyithat előtted.",
-              fact: "A sómonopólium a király egyik legfontosabb bevétele volt; a só a hús tartósításához és cserekereskedelemhez is nélkülözhetetlen volt.",
+              addItems: ["kard_pajzs", "kopeny"],
+              flag: { startPrep: "fegyveres" },
+              outcome: "Nincs már nálad tartalék ezüst, de jó fegyverrel és meleg köpennyel indulsz a királyi táborba.",
+              fact: "A királyi [[várkatonák|varkatona]] maguk gondoskodtak felszerelésük egy részéről a hadba vonuláskor.",
               next: "tabor_elott"
             })
           },
           {
-            id: "f_keep",
-            label: "Nálam marad mind a 3 ezüst, a tarisznyába csak tűzszerszámot és pajzsot teszek.",
+            id: "f_horse",
+            cost: "1 ezüst",
+            label: "Egy gyors hátaslovat szerzek a szomszéd gazdától, és megtartok 1 ezüstöt útipénznek.",
             apply: () => ({
-              hp: 0, food: 0, silver: 0,
-              addItems: ["pajzs", "tuzszerszam"],
-              flag: { stash: "carried" },
-              outcome: "Az övedbe varrtad mind a 3 ezüstöt, és elindultál a királyi sereg gyülekezőjére.",
-              fact: "A királyi várispánságok [[várkatonái|varkatona]] békeidőben a földeket művelték, háború idején pedig a királyi seregben harcoltak.",
+              hp: 0, food: 0, silver: -1,
+              addItems: ["hadi_lo"],
+              flag: { startPrep: "lovas" },
+              outcome: "Fürge hátaslovon vágsz neki az útnak, és 1 ezüst is maradt a tarsolyodban.",
+              fact: "A tatár lovassággal szemben a gyors mozgás sokszor életet mentett a csatában és a menekülésben is.",
+              next: "tabor_elott"
+            })
+          },
+          {
+            id: "f_food",
+            label: "Megtartom mind a 2 ezüstömet, és plusz tarisznya élelmet csomagolok magammal.",
+            apply: () => ({
+              hp: 0, food: 2, silver: 0,
+              flag: { startPrep: "tartalek" },
+              outcome: "Jól megrakott tarisznyával és 2 ezüsttel indulsz útnak, bár meleg köpenyed és erős pajzsod nincs.",
+              fact: "A tatárjárás idején az éhezés majdnem annyi áldozatot szedett, mint maguk a harcok.",
               next: "tabor_elott"
             })
           }
         ]
       },
 
-      /* ---------------- 2. 1241 MÁRCIUS – KUNOK ELŰZÉSE (MUHI ELŐTT) ---------------- */
       tabor_elott: {
         id: "tabor_elott",
-        season: "🌱 1241 márciusa",
-        seasonCls: "season-spring",
-        placeId: "tabor",
-        badge: "2. állomás • Útban a királyi sereghez",
-        title: "A kunok elvonulása",
-        illus: "tabor_ut",
+        placeId: "kunok",
+        season: "🌨️ 1241. március • Pest környéke",
+        seasonCls: "season-winter",
+        badge: "2. állomás • Gyülekezés Pestnél",
+        title: "Viszály a kunokkal",
+        illus: "tabor",
         getStory: () =>
-          "A főurak kémkedéssel vádolták a befogadott [[kunokat|kunok]] és megölték vezérüket. A kunok feldühödve elhagyják az országot – egy sebesült kun harcos hátramaradt, mellette egy gazdátlan hátasló és egy elhagyott hadtápszekér áll.",
-        speaker: "Bors, a sebesült kun harcos",
-        dialogue: "„A tieid elűztek minket, pedig mi ismerjük a mongolok cseltaktikáját.”",
+          "[[IV. Béla|iv_bela]] befogadta a harcedzett [[kunokat|kunok]] a tatárok ellen, de a főurak és a tömeg kémkedéssel vádolják őket. Pesten megölték [[Kötöny|kotony]] kun fejedelmet, mire a feldühödött kunok pusztítva elvonulnak! A tábor szélén egy sebesült kun felderítőt körbevesznek a dühös katonák.",
+        speaker: "A sebesült kun felderítő",
+        dialogue: "„Nem vagyunk árulók! A tatárok már a Vereckei-hágót is áttörték – ha megmentesz, melletted maradok!”",
         getOptions: (st) => {
-          const opts = [];
-          if (st.food >= 1) {
-            opts.push({
-              id: "t_help_kun",
-              cost: "1 élelem",
-              label: "Megosztok vele 1 adag élelmet, és befogadom útitársnak a sereg felé.",
-              apply: () => ({
-                hp: 0, food: -1, silver: 0,
-                addAllies: ["kun"],
-                flag: { kun_ally: true },
-                outcome: "Bors melléd szegődik. Élelmed elfogyott, és később kettőtöknek kell enni, de egy tapasztalt lovas harcos áll melletted.",
-                fact: "[[IV. Béla|iv_bela]] a [[kunok|kunok]] lovasságára számított, de vezérük megölése után a kunok kivonultak, így a király külső segítség nélkül maradt.",
-                next: "muhi_csata"
-              })
-            });
-          }
-          if (st.inventory.includes("sozsak")) {
-            opts.push({
-              id: "t_salt_horse",
-              tag: "🧂 Sózsákoddal",
-              label: "Elcserélem a sózsákot egy kun kísérővel gyors hátaslóra és 1 adag szárított húsra.",
-              apply: () => ({
-                hp: 0, food: 1, silver: 0,
-                addItems: ["lo"],
-                removeItems: ["sozsak"],
-                outcome: "A kivonuló lovasoknak nagy szükségük volt sóra: harc és sérülés nélkül szereztél egy hátaslovat és élelmet.",
-                fact: "A hosszú lovas vonulások során a sózott, szárított hús és a jó hátasló életben maradást jelentett.",
-                next: "muhi_csata"
-              })
-            });
-          }
-          opts.push({
-            id: "t_take_horse",
-            label: "Elfogok egy gazdátlan hátaslovat a tábor széléről a zűrzavarban.",
-            apply: () => ({
-              hp: -1, food: 0, silver: 0,
-              addItems: ["lo"],
-              outcome: "Egy eltévedt nyílvessző súrolta a válladat, de sikerült megfognod egy szívós lovat.",
-              fact: "A kunok kivonulása közben sok összecsapás tört ki a helyiekkel, tovább gyengítve a védelmet.",
-              next: "muhi_csata"
-            })
-          });
-          opts.push({
-            id: "t_wagon_food",
-            label: "Átkutatom a felfordult hadtápszekeret élelem és gyógyfű után, majd bevonulok a seregbe.",
-            apply: () => ({
-              hp: 0, food: 1, silver: 0,
-              addItems: ["gyogyfu"],
-              outcome: "Találtál 1 adag kétszersültet és egy köteg sebtapaszhoz való gyógyfüvet.",
-              fact: "1241 márciusában a mongol főerő már áttört a Vereckei-hágón, és a Sajó felé nyomult.",
-              next: "muhi_csata"
-            })
-          });
-          return opts;
-        }
-      },
-
-      /* ---------------- 3. 1241 ÁPRILIS – A MUHI CSATA ---------------- */
-      muhi_csata: {
-        id: "muhi_csata",
-        season: "🔥 1241. április 11.",
-        seasonCls: "season-fire",
-        placeId: "muhi",
-        badge: "3. állomás • A muhi csata",
-        title: "Hajnal a Sajó partján",
-        illus: "muhi",
-        getStory: () =>
-          "[[Muhi|muhi]] mellett táboroztok. [[Batu kán|batu_kan]] hatvanezres serege hajnalban átkelt a Sajó gázlóin, és nyílzáporral zárja körbe a szűk magyar tábort. Kálmán herceg még tartja a hidat, nyugat felé pedig keskeny rés nyílt a gyűrűn.",
-        speaker: "A csapatod tizedese",
-        dialogue: "„A sátrak közt nem tudunk csatarendbe állni! A nyugati résen futnak kifelé – utánuk menjünk, vagy más utat keressünk?”",
-        getOptions: (st) => {
-          const opts = [];
-          if (st.allies.includes("kun")) {
-            opts.push({
-              id: "m_kun_gap",
-              tag: "🏹 Kun társaddal",
-              label: "Bors felismeri a nyugati rés csapdáját: az északi nádas felé törünk ki, és elveszünk egy tatár íjat is.",
+          const opts = [
+            {
+              id: "k_save_cuman",
+              label: "Közbelépek és kimentem a sebesült kun felderítőt a dühös tömeg elől.",
               apply: () => ({
                 hp: -1, food: 0, silver: 0,
-                addItems: ["tatar_ij"],
-                flag: { muhi: "kun_kitores" },
-                outcome: "Bors figyelmeztetése megmentett a lemészárlástól! Kisebb sérüléssel kijutottatok, és zsákmányoltál egy erős tatár visszacsapó íjat.",
-                fact: "A mongolok gyakran hagytak egy keskeny menekülési rést, hogy a fegyvertelenül futókat könnyebben levághassák.",
-                next: "sajo_romok"
+                addAllies: ["kun_felderito"],
+                flag: { savedCuman: true },
+                outcome: "Kaptál pár ütést a dulakodásban, de megmentetted a kun lovast! Hálából hűséges útitársad lesz.",
+                fact: "[[Kötöny|kotony]] megölése súlyos csapás volt: a 40 ezer harcedzett [[kun|kunok]] kivonult az országból közvetlenül a nagy csata előtt.",
+                next: "muhi_csata"
               })
-            });
-          }
-          if (st.inventory.includes("pajzs")) {
-            opts.push({
-              id: "m_kalman",
-              tag: "🛡️ Pajzsoddal",
-              label: "Kálmán herceg csapata mellett tartom a visszavonulást, amíg a király kísérete kijut.",
-              apply: (s) => {
-                const lostSilver = s.silver >= 2 ? -1 : 0;
-                return {
-                  hp: -2, food: 0, silver: lostSilver,
-                  addItems: ["cimeres_irat"],
-                  removeItems: ["pajzs"],
-                  flag: { muhi: "hosies" },
-                  outcome: "A pajzsod darabokra tört és megsebesültél, de egy tiszt a kezedbe nyomta Kálmán herceg pecsétes igazolását a helytállásodról." + (lostSilver < 0 ? " A kavarodásban elszakadt az erszényed, 1 ezüstöd odaveszett." : ""),
-                  fact: "A csatában a király öccse, Kálmán herceg bátran harcolt a hídnál; IV. Bélát csak nagy nehezen tudták kimenteni.",
-                  next: "sajo_romok"
-                };
-              }
-            });
-          }
-          if (st.inventory.includes("lo")) {
-            opts.push({
-              id: "m_ride_out",
-              tag: "🐎 Hátaslovaddal",
-              label: "Lóra pattanok, és a nyitva hagyott nyugati résen próbálok kiszáguldani a többiekkel.",
-              apply: (s) => {
-                const lostSilver = s.silver >= 2 ? -1 : 0;
-                return {
-                  hp: -2, food: 0, silver: lostSilver,
-                  flag: { muhi: "lovas_csapda" },
-                  outcome: "A nyugati rés tatár kelepce volt! Oldalról nyílzápor zúdult a futókra – csak a lovad gyorsasága mentett meg, de súlyosan megsebesültél." + (lostSilver < 0 ? " Menekülés közben 1 ezüstöd is kiszóródott." : ""),
-                  fact: "A muhi vereség után a menekülők nagy részét a gyűrűből kivezető nyílt mezőn érték utol a mongol lovasok.",
-                  next: "sajo_romok"
-                };
-              }
-            });
-          }
-          opts.push({
-            id: "m_wagons",
-            label: "A szekérvár falánál maradok fegyverrel, és a déli füstfelhőben próbálok kitörni.",
-            apply: (s) => {
-              if (s.inventory.includes("pajzs")) {
-                const lostSilver = s.silver >= 2 ? -1 : 0;
-                return {
-                  hp: -2, food: 0, silver: lostSilver,
-                  removeItems: ["pajzs"],
-                  flag: { muhi: "szeker_kitores" },
-                  outcome: "A pajzsod felfogta a legtöbb nyilat, de darabokra hasadt, és megsebesülve vergődtél ki a füstben." + (lostSilver < 0 ? " A menekülésben 1 ezüstöd is elveszett." : ""),
-                  fact: "A szűk szekértáborban pánik tört ki, de kis, eltökélt csoportoknak sikerült áttörniük a gyűrűn.",
-                  next: "sajo_romok"
-                };
-              }
-              return {
-                hp: 0, food: 0, silver: 0,
-                failId: "fogsag_muhi",
-                outcome: "Pajzs nélkül a nyílzápor a szekerekhez szögezett: a tatárok körbezárták a tábort, a túlélőket pedig fogságba hajtották.",
-                fact: "A szűk táborban a magyar harcosok nem tudtak kibontakozni; a csatában sokan elestek vagy fogságba kerültek.",
-                next: "FAIL"
-              };
-            }
-          });
-          opts.push({
-            id: "m_west_gap_foot",
-            label: "Eldobom a nehéz felszerelést, és gyalog a tömeggel együtt a nyugati résen futok ki.",
-            apply: () => ({
-              hp: 0, food: 0, silver: 0,
-              failId: "fogsag_muhi",
-              outcome: "A nyugati rés szándékos tatár csapda volt! Gyalog nem volt esélyed a lovasok ellen: utolértek és fogolyként elhurcoltak.",
-              fact: "A mongol harcmodor egyik rettegett csele volt a menekülők elé hagyott nyitott sáv, ahol könnyen bekerítették a fegyvertelen futókat.",
-              next: "FAIL"
-            })
-          });
-          return opts;
-        }
-      },
-
-      /* ---------------- 4. ÚJ JELENET: SAJÓ MENTI ROMOK (RPG TÁRGYAK ÉS KOCKÁZAT) ---------------- */
-      sajo_romok: {
-        id: "sajo_romok",
-        season: "🌱 1241. április vége",
-        seasonCls: "season-fire",
-        placeId: "muhi",
-        badge: "4. állomás • Elhagyott falu a Sajó túlpartján",
-        title: "Sebesült futár és a füstölgő udvarház",
-        illus: "tabor_ut",
-        getStory: () =>
-          "Egy elhagyott, félig leégett falu mellett húzódsz meg. A kút mellett egy sebesült királyi futár kér segítséget pecsétes tarisznyával, a szomszédos kovácsműhely és éléskamra ajtaja pedig még zárva van – de a dombtetőn tatár felderítők tűnhetnek fel bármelyik percben.",
-        speaker: "A sebesült királyi futár",
-        dialogue: "„Ezt a latin levelet el kell juttatni a nyugati várnagyoknak! Nem bírok tovább menni...”",
-        getOptions: (st) => {
-          const opts = [];
-          if (st.inventory.includes("gyogyfu")) {
-            opts.push({
-              id: "sr_heal_courier",
-              tag: "🌿 Gyógyfűkötegeddel",
-              label: "Bekötözöm a futár sebét, átveszem a pecsétes latin levelet és elrejtjük őt a kőtemplomban.",
+            },
+            {
+              id: "k_supply",
+              label: "Nem avatkozom a viszályba: inkább a királyi szekereket őrzöm élelemért és gyógyfűért.",
               apply: () => ({
                 hp: 0, food: 1, silver: 1,
-                addItems: ["latin_level"],
-                removeItems: ["gyogyfu"],
-                outcome: "A futár átadta a királyi levelet, 1 ezüstöt és maradék útravalóját is. Még időben eltűntél a falu széléről.",
-                fact: "A tatárjárás idején a királyi futárok latin nyelvű, pecsétes oklevelekben küldték a segélykéréseket és parancsokat.",
-                next: "menekules_terkep"
-              })
-            });
-          }
-          if (st.inventory.includes("szerszam")) {
-            opts.push({
-              id: "sr_break_cellar",
-              tag: "🔨 Szerszámaiddal",
-              label: "Gyorsan felfeszítem a zárt éléskamra ajtaját, és kiveszek mindent, amit elbírok.",
-              apply: (s) => {
-                const hasCoat = s.inventory.includes("bunda");
-                return {
-                  hp: 0, food: 1, silver: hasCoat ? 1 : 0,
-                  addItems: hasCoat ? [] : ["bunda"],
-                  outcome: hasCoat
-                    ? "Pár perc alatt kinyitottad a vasalt ajtót: 1 adag tartós élelmet és egy elrejtett ezüstöt szereztél, mielőtt jöttek volna a portyázók!"
-                    : "Pár perc alatt kinyitottad a vasalt ajtót: 1 adag tartós élelmet és egy vastag báránybőr ködmönt szereztél, mielőtt jöttek volna a portyázók!",
-                  fact: "A falvak lakói meneküléskor gyakran bezárták vagy földbe ásták tartalékaikat abban a reményben, hogy hamar visszatérhetnek.",
-                  next: "menekules_terkep"
-                };
-              }
-            });
-          }
-          opts.push({
-            id: "sr_take_letter",
-            label: "Elveszem a futártól a latin levelet, és cserébe elvonszolom egy biztonságosabb bozótosba.",
-            apply: () => ({
-              hp: -1, food: 0, silver: 0,
-              addItems: ["latin_level"],
-              outcome: "A cipelés megviselte a sebeidet, de nálad van a királyi futárlevél, és nem hagytál cserben egy bajtársat.",
-              fact: "A korabeli krónikák szerint a muhi vereség után a hírvivők kulcsszerepet játszottak abban, hogy a nyugati várak fel tudjanak készülni.",
-              next: "menekules_terkep"
-            })
-          });
-          opts.push({
-            id: "sr_search_smith",
-            label: "Átkutatom a füstölgő kovácsműhelyt és a kamrát – szerszámra és élelemre van szükségem.",
-            apply: () => ({
-              hp: -1, food: 1, silver: 0,
-              addItems: ["szerszam"],
-              outcome: "A keresgélés túl sokáig tartott: egy tatár felderítő nyila súrolta az oldaladat, de elhoztál 1 adag élelmet és egy jó szerszámkészletet.",
-              fact: "A mongol előőrsök szinte azonnal átfésülték a csata környéki falvakat zsákmány és foglyok után.",
-              next: "menekules_terkep"
-            })
-          });
-          opts.push({
-            id: "sr_move_on",
-            label: "Nem kockáztatok: egyetlen percet sem töltök a faluban, továbbindulok nyugat felé.",
-            apply: () => ({
-              hp: 0, food: 0, silver: 0,
-              outcome: "Üres kézzel, de épségben és feltűnés nélkül jutottál ki a veszélyes zónából.",
-              fact: "Muhi után a túlélés legfőbb feltétele a gyors eltávolodás volt a fő mongol hadúttól.",
-              next: "menekules_terkep"
-            })
-          });
-          return opts;
-        }
-      },
-
-      /* ---------------- 5. TÉRKÉPES MENEKÜLÉS (3 ÁG) ---------------- */
-      menekules_terkep: {
-        id: "menekules_terkep",
-        type: "map",
-        season: "☀️ 1241 nyara",
-        seasonCls: "season-fire",
-        placeId: "ut",
-        badge: "5. állomás • Menekülési térkép",
-        title: "Merre menekülsz a tatárok elől?",
-        getStory: () =>
-          "A tatár portyák felégetik a nyitott falvakat, az utakon menekülők tömegei haladnak. Válaszd ki a térképen, merre próbálsz életben maradni!"
-      },
-
-      /* ---------------- 6A. ÉSZAKI ERDŐK (NYÁR/ŐSZ) ---------------- */
-      erdo_nyar: {
-        id: "erdo_nyar",
-        season: "🍂 1241 ősze",
-        seasonCls: "season-fire",
-        placeId: "erdo",
-        badge: "6. állomás • Északi erdők és mocsarak",
-        title: "Kiégett kolostor az erdő szélén",
-        illus: "erdo_nyar",
-        getStory: () =>
-          "A sűrű erdőben elkerülted a fő tatár sereget, de közeleg a fagy. Egy kiégett kolostor romjainál Pál testvér betegeket és egy kis gabonát rejteget, miközben a völgyben tatár őrjáratok lovagolnak.",
-        speaker: "Pál testvér, szerzetes",
-        dialogue: "„A völgyben lovasok járnak. Ha segítesz elrejteni a készletet, veled tartok – és ha van bármi csereárud, gyógyfüvet is adhatok.”",
-        getOptions: (st) => {
-          const opts = [];
-          if (st.inventory.includes("tatar_ij")) {
-            opts.push({
-              id: "en_hunt_bow",
-              tag: "🏹 Tatár íjaddal",
-              label: "Csendben vadászom a sűrű erdőben, és megosztom a zsákmányt Pál testvérrel.",
-              apply: () => ({
-                hp: 0, food: 1, silver: 0,
-                addAllies: ["szerzetes"],
                 addItems: ["gyogyfu"],
-                outcome: "A csendes vadászat sikeres volt: 1 adag élelmet szereztél, Pál testvér pedig csatlakozott hozzád egy köteg gyógyfűvel!",
-                fact: "A tatárjárás alatt sokan az erdőkbe, barlangokba és mocsarakba húzódtak a lovas portyák elől.",
-                next: "erdo_tel"
+                outcome: "A tábori orvos gyógyfüvet, a hadbiztos pedig 1 adag élelmet és 1 ezüst zsoldot adott.",
+                fact: "A főurak és a király közti bizalmatlanság miatt a magyar sereg lassan és hiányosan gyűlt össze.",
+                next: "muhi_csata"
               })
-            });
-          }
-          if (st.inventory.includes("tuzszerszam")) {
+            }
+          ];
+          if (!st.inventory.includes("kard_pajzs")) {
             opts.push({
-              id: "en_fire_trap",
-              tag: "🔥 Tűzszerszámoddal",
-              label: "Tüzet rakok a kolostor udvarán, hogy meleg ételt főzzünk és kifüstöljük a nedves ruhákat.",
-              apply: (s) => ({
-                hp: -2, food: s.food > 0 ? -1 : 0, silver: 0,
-                outcome: "Rossz döntés volt! A felszálló füstöt messziről meglátta a völgyben járó tatár őrjárat. Csak súlyos sérüléssel és készletvesztéssel tudtál elmenekülni!",
-                fact: "A bujdosók nyáron és ősszel nem mertek nappal tüzet rakni, mert a füst elárulta rejtekhelyüket a portyázóknak.",
-                next: "erdo_tel"
-              })
-            });
-          }
-          if (st.inventory.includes("lo")) {
-            opts.push({
-              id: "en_horse_trap",
-              tag: "🐎 Hátaslovaddal",
-              label: "A tisztáson át lovon próbálok gyorsan élelmet hozni a közeli elhagyott faluból.",
-              apply: (s) => ({
-                hp: -2, food: 0, silver: s.silver > 0 ? -1 : 0,
-                removeItems: ["lo"],
-                outcome: "A nyílt mezőn kiszúrt egy tatár őrjárat! A lovadat kilőtték alólad, és csak sebesülten jutottál vissza a fák közé.",
-                fact: "Nyílt terepen a mongol könnyűlovasok gyorsabbak voltak és messzebbre lőttek íjaikkal.",
-                next: "erdo_tel"
-              })
-            });
-          }
-          opts.push({
-            id: "en_monk",
-            label: "Segítek Pál testvérnek elrejteni a betegeket, és magammal viszem útitársnak a hegyekbe.",
-            apply: () => ({
-              hp: 1, food: 0, silver: 0,
-              addAllies: ["szerzetes"],
-              addItems: ["gyogyfu"],
-              outcome: "Pál testvér bekötözte a sebeidet és adott egy gyógyfűköteget, bár élelmet nem találtatok. Ketten mentek tovább.",
-              fact: "Az 1241-es aratás elmaradt a pusztítás miatt, ezért őszre és télre hatalmas éhínség tört ki.",
-              next: "erdo_tel"
-            })
-          });
-          opts.push({
-            id: "en_loot_fast",
-            label: "Nem maradok a romoknál: összegyűjtök egy adag gabonát és egy meleg csuhát, majd egyedül továbbállok.",
-            apply: () => ({
-              hp: 0, food: 1, silver: 0,
-              addItems: ["bunda"],
-              outcome: "Nem kell senkivel megosztanod a szűkös élelmet, és meleg ruhád is lett – de egyedül vágsz neki a télnek.",
-              fact: "Az erdőkben bujkáló túlélők számára a tél közeledtével a meleg ruha és a gabona többet ért az aranynál.",
-              next: "erdo_tel"
-            })
-          });
-          return opts;
-        }
-      },
-
-      /* ---------------- 6B. ESZTERGOM (NYÁR/ŐSZ) ---------------- */
-      esztergom_nyar: {
-        id: "esztergom_nyar",
-        season: "🍂 1241 ősze",
-        seasonCls: "season-fire",
-        placeId: "esztergom",
-        badge: "6. állomás • Esztergom külvárosa",
-        title: "A kővár kapuja előtt",
-        illus: "esztergom_nyar",
-        getStory: () =>
-          "[[Esztergom|esztergom]] fellegvára erős kőfallal áll, de a kapu zárva van, mert tatár kémektől tartanak. A fal alatt egy sebesült ötvösmester menekül a lángoló külvárosból, a várőrök pedig csak igazolással, cserével vagy munkával engednek be.",
-        speaker: "Az esztergomi ötvösmester",
-        dialogue: "„Ha bejuttatsz a kőfalak mögé, a háború után minden ajtót megnyitok előtted a városban!”",
-        getOptions: (st) => {
-          const opts = [];
-          if (st.inventory.includes("cimeres_irat") || st.inventory.includes("latin_level")) {
-            opts.push({
-              id: "eszn_seal",
-              tag: st.inventory.includes("cimeres_irat") ? "📜 Kálmán herceg igazolásával" : "✒️ Királyi futárlevéllel",
-              label: "Felmutatom a pecsétes királyi iratot a kapuőrnek, és magammal viszem az ötvöst is.",
-              apply: (s) => {
-                const usedLetter = !s.inventory.includes("cimeres_irat") && s.inventory.includes("latin_level");
-                return {
-                  hp: 0, food: 0, silver: 0,
-                  addAllies: ["otvos"],
-                  addItems: ["otvos_pecset"],
-                  removeItems: usedLetter ? ["latin_level"] : [],
-                  outcome: usedLetter
-                    ? "A várnagy átvette a királyi futárlevelet és azonnal kinyittatta a kaput! Az ötvösmester hálából neked adta ezüst műhelyjelét."
-                    : "A várnagy azonnal kinyittatta a kaput! Az ötvösmester hálából neked adta ezüst műhelyjelét.",
-                  fact: "[[Esztergom|esztergom]] kővára azok közé a kevés erődök közé tartozott, amelyek megállították a tatárokat.",
-                  next: "esztergom_tel"
-                };
-              }
-            });
-          }
-          if (st.inventory.includes("sozsak")) {
-            opts.push({
-              id: "eszn_salt",
-              tag: "🧂 Sózsákoddal",
-              label: "A várnak szüksége van tartósításra: felajánlom a sózsákot bejutásért és 1 adag élelemért.",
+              id: "k_armory",
+              label: "A fegyverkovácsoknál segítek a seregnek, és szerzek egy erős kardot meg vaspajzsot.",
               apply: () => ({
-                hp: 0, food: 1, silver: 0,
-                addAllies: ["otvos"],
-                removeItems: ["sozsak"],
-                outcome: "A várnagy örömmel átvette a kősót, és még 1 adag kenyeret is adott érte! Mindketten bent vagytok.",
-                fact: "Ostrom idején a só nélkülözhetetlen volt a hús és élelmiszer tartósításához a bezárt várakban.",
-                next: "esztergom_tel"
-              })
-            });
-          }
-          if (st.inventory.includes("tatar_ij")) {
-            opts.push({
-              id: "eszn_bow_trap",
-              tag: "🏹 Tatár íjaddal",
-              label: "Felmutatom a zsákmányolt tatár íjamat, hogy bizonyítsam, harcoltam a mongolok ellen.",
-              apply: (s) => ({
-                hp: -2, food: 0, silver: s.silver > 0 ? -1 : 0,
-                removeItems: ["tatar_ij"],
-                outcome: "Visszafelé sült el! A feszült kapuőrök tatár kémnek néztek a mongol fegyver miatt: letepertek, elkobozták az íjat és csak drága áron engedtek be a falak mögé.",
-                fact: "A tatárjárás idején akkora volt a félelem a kémektől, hogy gyanús idegeneket vagy keleti fegyvereket látva azonnal támadtak.",
-                next: "esztergom_tel"
-              })
-            });
-          }
-          if (st.silver >= 2) {
-            opts.push({
-              id: "eszn_pay",
-              cost: "2 ezüst",
-              label: "Kifizetek 2 ezüstöt a kapuőrnek szállásért a várpincében (egyedül jutok be).",
-              apply: () => ({
-                hp: 1, food: 0, silver: -2,
-                outcome: "Bekerültél a kőfalak mögé, de az ezüstöd megfogyatkozott, és az ötvös kint maradt.",
-                fact: "A tatárjárás idején a kőfalak mögötti menedék életet jelentett, de az élelem gyorsan fogyott.",
-                next: "esztergom_tel"
-              })
-            });
-          }
-          opts.push({
-            id: "eszn_wallwork",
-            label: "Jelentkezem nehéz kőhordásra a falak erősítéséhez, cserébe befogadnak az ötvössel együtt.",
-            apply: (s) => ({
-              hp: s.inventory.includes("szerszam") ? 0 : -1,
-              food: 0,
-              silver: 0,
-              addAllies: ["otvos"],
-              outcome: s.inventory.includes("szerszam")
-                ? "Saját szerszámaiddal gyorsan dolgoztál a palánkon: fáradtság nélkül beengedtek titeket!"
-                : "A kőhordás kifárasztott, de mindketten bejutottatok a biztonságos kőfalak mögé.",
-              fact: "Esztergom polgárai és katonái hősiesen védték a fellegvárat a mongol ostrommal szemben.",
-              next: "esztergom_tel"
-            })
-          });
-          opts.push({
-            id: "eszn_suburb_fort",
-            label: "A külváros erős fa palánkja mögött csatlakozom a polgárok védelméhez, hogy kényelmesebb szállásom legyen.",
-            apply: () => ({
-              hp: 0, food: 0, silver: 0,
-              failId: "fogsag_esztergom",
-              outcome: "A külváros fa palánkját a tatár ostromgépek és tűznyilak hamar áttörték. A kővár kitartott, de a külváros védőit fogságba hurcolták.",
-              fact: "Esztergomnál a külvárost valóban elfoglalták és felégették a tatárok, csak a kőből épült fellegvár maradt bevehetetlen.",
-              next: "FAIL"
-            })
-          });
-          return opts;
-        }
-      },
-
-      /* ---------------- 6C. DUNÁNTÚL (NYÁR/ŐSZ) ---------------- */
-      dunantul_nyar: {
-        id: "dunantul_nyar",
-        season: "🍂 1241 ősze",
-        seasonCls: "season-fire",
-        placeId: "dunantul",
-        badge: "6. állomás • A Dunántúl útjai",
-        title: "Menekülők a Duna nyugati partján",
-        illus: "dunantul_nyar",
-        getStory: () =>
-          "Átkeltél a Dunán. A Dunántúl még békésnek tűnik, de a fagyok közelednek. Egy menekülő család szekerének kitört a kereke, a faluban pedig egy kereskedő meleg ködmönt és élelmet árul – a várnagy viszont királyi hírekre vár.",
-        speaker: "A menekülő családapa",
-        dialogue: "„Ha megállsz segíteni a keréknél, megosztjuk veled a maradék szalonnánkat!”",
-        getOptions: (st) => {
-          const opts = [];
-          if (st.inventory.includes("szerszam")) {
-            opts.push({
-              id: "dn_fix_wheel",
-              tag: "🔨 Szerszámaiddal",
-              label: "Gyorsan megjavítom a család szekerének kerekét, és együtt indulunk tovább.",
-              apply: () => ({
-                hp: 0, food: 2, silver: 0,
-                addAllies: ["csalad"],
-                outcome: "Saját szerszámaiddal hamar rendbe hoztad a kereket! A hálás család 2 adag élelmet adott és veled tart – télen viszont több élelem kell majd.",
-                fact: "A tatárjárás elől sok keleti falusi a Dunántúlra menekült, amíg a Duna folyása védelmet nyújtott.",
-                next: "befagyott_duna_tel"
+                hp: 0, food: 0, silver: 0,
+                addItems: ["kard_pajzs"],
+                outcome: "Most már erős fegyverzet védi a tested a közelgő csatában.",
+                fact: "A nyugati típusú magyar nehézfegyverzet közelharcban erős volt, de a gyors tatár nyílzápor ellen nehézkesen mozgott.",
+                next: "muhi_csata"
               })
             });
           } else {
             opts.push({
-              id: "dn_family",
-              label: "Vállal nekifeszülve segítek kihúzni a szekeret a sárból, és együtt megyünk tovább.",
+              id: "k_rest",
+              label: "Kipihenem az utat a királyi őrségnél, és előkészítem a felszerelésemet a menetelésre.",
               apply: () => ({
-                hp: -1, food: 1, silver: 0,
-                addAllies: ["csalad"],
-                outcome: "Kimerítő volt a nehéz szekeret emelni, de kaptál 1 adag élelmet és együtt haladtok nyugat felé.",
-                fact: "A menekülő családok összefogása gyakran segített a túlélésben, bár a lassú szekerek növelték a kockázatot.",
-                next: "befagyott_duna_tel"
+                hp: 1, food: 0, silver: 0,
+                outcome: "Frissen, teljes fegyverzetben indulsz tovább keletre, a Sajó folyó irányába.",
+                fact: "1241 márciusában [[Batu kán|batu_kan]] főereje áttörte a Vereckei-hágó gyepűjét, és megindult az ország szíve felé.",
+                next: "muhi_csata"
               })
             });
           }
-          if (st.inventory.includes("latin_level")) {
+          return opts;
+        }
+      },
+
+      muhi_csata: {
+        id: "muhi_csata",
+        placeId: "muhi",
+        season: "🔥 1241. április 11. • Muhi",
+        seasonCls: "season-fire",
+        badge: "3. állomás • A muhi csata",
+        title: "Csapda a Sajó partján",
+        illus: "muhi",
+        getStory: () =>
+          "A magyar sereg [[Muhi|muhi]] mellett túl szoros [[szekérvárat|szekervar]] vert. Hajnalban [[Batu kán|batu_kan]] tatárjai a Sajó gázlóin átkelve bekerítették a tábort, és nyílzáport meg tüzes lövedékeket zúdítanak rátok! A sátrak kötelei közt pánik tör ki.",
+        speaker: "Kálmán herceg",
+        dialogue: "„A szekerek foglyai lettünk! Aki itt marad tétlenül, odavész – törjünk ki a résen!”",
+        getOptions: (st) => {
+          const opts = [];
+          if (st.allies.includes("kun_felderito")) {
             opts.push({
-              id: "dn_deliver_letter",
-              tag: "✒️ Királyi futárlevéllel",
-              label: "Átadom a királyi futárlevelet a dunántúli várnagynak, cserébe felszerelést kérek.",
+              id: "m_cuman_gap",
+              tag: "🏹 Kun felderítőddel",
+              label: "A kun lovas felismeri a tatár cselt: a gyűrűn hagyott rés szélén, csendben kivezet minket!",
               apply: () => ({
-                hp: 0, food: 1, silver: 1,
-                addItems: ["cimeres_irat"],
-                removeItems: ["latin_level"],
-                outcome: "A figyelmeztetés időben érkezett! A várnagy 1 adag élelmet, 1 ezüstöt és királyi elismerő iratot adott.",
-                fact: "A nyugati várak közül több azért tudott felkészülni a télre, mert időben értesültek a muhi vereségről.",
-                next: "befagyott_duna_tel"
+                hp: 0, food: 0, silver: 0,
+                addItems: ["kiralyi_pecset"],
+                outcome: "A kun felderítő tudta, hogy a tatárok szándékosan hagynak menekülési rést az üldözéshez, így az oldalvonalon, sértetlenül kijutottatok – útközben pedig megmentettetek egy királyi futárt, aki igazolólevelet adott!",
+                fact: "A tatárok [[Muhi|muhi]] mellett szándékosan hagytak egy nyitott utat a bekerített táborból, hogy a menekülőket könnyebben üldözhessék.",
+                next: "sajo_romok"
               })
             });
           }
-          if (st.silver >= 2) {
-            const hasCoat = st.inventory.includes("bunda");
+          if (st.inventory.includes("kard_pajzs")) {
             opts.push({
-              id: "dn_trade",
-              cost: "2 ezüst",
-              label: hasCoat
-                ? "Megveszek a faluban 2 adag tartós élelmet a közeledő télre."
-                : "Megveszem a faluban a báránybőr ködmönt és 1 adag élelmet.",
+              id: "m_bridge_fight",
+              tag: "🛡️ Kardoddal és pajzsoddal",
+              label: "Kálmán herceg oldalán fedezem a király kitörését a Sajó hídjánál.",
               apply: () => ({
-                hp: 0, food: hasCoat ? 2 : 1, silver: -2,
-                addItems: hasCoat ? [] : ["bunda"],
-                outcome: hasCoat
-                  ? "Drága volt, de 2 adag tartós élelemmel várod a téli fagyokat."
-                  : "Drága volt, de meleg ködmönnel és plusz élelemmel várod a téli fagyokat.",
-                fact: "A pusztítás idején az élelem és a meleg ruha ára az egekbe szökött.",
-                next: "befagyott_duna_tel"
+                hp: -1, food: 0, silver: 1,
+                addItems: ["kiralyi_pecset"],
+                outcome: "Kemény harcban megsebesültél, de a bátor helytállásod időt adott [[IV. Béla|iv_bela]] meneküléséhez! A királyi kíséret pecsétes igazolólevelet és 1 ezüstöt adott.",
+                fact: "[[Kálmán herceg|kalman_herceg]] és Ugrin érsek hősiesen védték a Sajó hídját, de a túlerő végül áttört.",
+                next: "sajo_romok"
+              })
+            });
+          }
+          if (st.inventory.includes("hadi_lo")) {
+            opts.push({
+              id: "m_ride_out",
+              tag: "🐎 Gyors hátaslovaddal",
+              label: "Lóra pattanok és vágtában kitörök a lángoló szekerek közül az erdős dombok felé.",
+              apply: () => ({
+                hp: -1, food: 0, silver: 0,
+                outcome: "Egy nyílvessző súrolta a válladat, de a gyors hátaslovad kimentett a tatár gyűrűből!",
+                fact: "A muhi vereség után csak a leggyorsabb lovasok és a mocsarakba húzódó katonák tudtak elmenekülni.",
+                next: "sajo_romok"
               })
             });
           }
           opts.push({
-            id: "dn_rest",
-            label: "Egyedül maradok: megpihenek egy szénapajtában, és gyűjtök egy kis útravalót a kertből.",
+            id: "m_crawl_reeds",
+            label: "Széthúzok egy feldőlt szekeret, és a füst takarásában a Sajó nádasába kúszom ki.",
             apply: () => ({
-              hp: 1, food: 0, silver: 0,
-              outcome: "Kipihented a hosszú út fáradalmait, de szűkös élelemmel érkezel a tél küszöbére.",
-              fact: "1241–1242 tele rendkívül kemény volt: a Duna is olyan vastagon befagyott, hogy egész seregek kelhettek át rajta.",
-              next: "befagyott_duna_tel"
+              hp: -2, food: 1, silver: 0,
+              outcome: "Megperzselt a tűz és kimerültél a hideg vízben, de életben maradtál, és találtál 1 adag elhagyott útravalót.",
+              fact: "A [[muhi csata|muhi]] a magyar középkor egyik legsúlyosabb veresége volt; a sereg nagy része odaveszett.",
+              next: "sajo_romok"
+            })
+          });
+          opts.push({
+            id: "m_stay_camp",
+            label: "A szekérvár közepén maradok az utolsó emberig, hátha megérkezik az erősítés.",
+            apply: () => ({
+              hp: -5, food: 0, silver: 0,
+              failId: "muhi_halal",
+              outcome: "Nem érkezett erősítés: a tatár nyílzápor és a lángoló sátrak között bezárult a csapda.",
+              fact: "Muhi mellett a sűrűn felvert [[szekérvár|szekervar]] nem adott védelmet: aki nem tört ki időben, odaveszett.",
+              next: "FAIL"
             })
           });
           return opts;
         }
       },
 
-      /* ---------------- 7A. TÉL – ERDŐ ---------------- */
-      erdo_tel: {
-        id: "erdo_tel",
-        season: "❄️ 1241/42 kemény tele",
-        seasonCls: "season-winter",
-        placeId: "tel",
-        badge: "7. állomás • Fagy és éhínség az erdőben",
-        title: "Hóvihar a hegyek között",
-        illus: "erdo_tel",
-        getStory: (st) => {
-          const need = st.allies.length > 0 ? 2 : 1;
-          return `Dermesztő tél szakadt az országra. Az erdőben méteres a hó, nincs gyümölcs és vad. ${st.allies.length > 0 ? "Útitársaddal együtt " + need + " adag élelem kell a télhez." : "Legalább 1 adag élelem kell a túléléshez."}`;
-        },
-        speaker: "A téli szél zúgása",
-        dialogue: "„A fagyban csak a tűz, a meleg ruha és a beosztott élelem tart életben.”",
+      sajo_romok: {
+        id: "sajo_romok",
+        placeId: "muhi",
+        season: "🔥 1241. április vége • A Sajón túl",
+        seasonCls: "season-fire",
+        badge: "4. állomás • Menekülők a romoknál",
+        title: "Kit veszel magad mellé?",
+        illus: "falu",
+        getStory: () =>
+          "Mögötted füstöl az ország. Egy felégetett falu szélén két túlélőre bukkansz: egy sebesült bencés szerzetesre és egy árva kovácslegényre, odébb pedig egy elhagyott málhásszekér áll. Hamarosan döntenetek kell, merre menekültök.",
+        speaker: "A sebesült bencés szerzetes",
+        dialogue: "„A tatár portyázók már a domb mögött járnak! Egyedül nehéz túlélni ezt az évet...”",
         getOptions: (st) => {
-          const need = st.allies.length > 0 ? 2 : 1;
-          const hasCoat = st.inventory.includes("bunda");
-          const hasFire = st.inventory.includes("tuzszerszam");
-          const opts = [];
+          const opts = [
+            {
+              id: "sr_monk",
+              cost: st.food > 0 ? "1 élelem" : "",
+              label: "Megosztom az élelmemet a sebesült bencés szerzetessel, és magammal viszem.",
+              apply: (s) => ({
+                hp: 0, food: s.food > 0 ? -1 : 0, silver: 0,
+                addAllies: ["szerzetes"],
+                addItems: ["gyogyfu"],
+                outcome: "A hálás szerzetes megosztja veled gyógyfüveit, és írástudó társadként csatlakozik hozzád.",
+                fact: "A kolostorok szerzetesei sok menekültet ápoltak, és krónikákban (pl. Rogerius *Siralmas énekében*) örökítették meg a tatárjárást.",
+                next: "menekules_terkep"
+              })
+            },
+            {
+              id: "sr_smith",
+              label: "Magam mellé veszem a fiatal kovácslegényt és összegyűjtjük a megmaradt szerszámait.",
+              apply: () => ({
+                hp: 0, food: 0, silver: 0,
+                addAllies: ["kovacs_fiu"],
+                addItems: ["mester_szerszam"],
+                outcome: "Ügyes társat és erős mesterszerszámokat nyertél – ezek még sokat érnek majd a várakban és az újjáépítésnél!",
+                fact: "A tatárjárás után hatalmas szükség volt a mesteremberekre: kőművesekre, ácsokra és kovácsokra.",
+                next: "menekules_terkep"
+              })
+            },
+            {
+              id: "sr_loot_cart",
+              label: "Egyedül átkutatom a füstölgő málhásszekeret élelem és ezüst után.",
+              apply: () => ({
+                hp: -1, food: 2, silver: 1,
+                outcome: "A füst és a sietség megviselt, de szereztél 2 adag tartós élelmet és 1 ezüstöt.",
+                fact: "A menekülők gyakran kényszerültek hátrahagyni szekereiket és készleteiket a gyors tatár lovasok elől.",
+                next: "menekules_terkep"
+              })
+            }
+          ];
+          return opts;
+        }
+      },
 
-          if (st.food >= need) {
+      menekules_terkep: {
+        id: "menekules_terkep",
+        type: "map",
+        placeId: "menekules",
+        season: "🧭 1241. május • Döntés az útról",
+        seasonCls: "season-fire",
+        badge: "5. állomás • Menekülési térkép",
+        title: "Merre menekülsz a tatárok elől?",
+        illus: "erdo",
+        getStory: () =>
+          "A tatár csapatok elözönlötték az Alföldet. A füstölgő utak elágazásánál három irány áll előtted: az északi hegyi erdők, [[Esztergom|esztergom]] [[kővára|kovar]] vagy a Dunántúl [[IV. Béla|iv_bela]] nyomában. Válassz a térképen!"
+      },
+
+      /* ---------------- 6A. ERDŐ ÁG (NYÁR ÉS TÉL) ---------------- */
+      erdo_nyar: {
+        id: "erdo_nyar",
+        placeId: "nyar",
+        season: "☀️ 1241. nyár • Északi erdők",
+        seasonCls: "",
+        badge: "6. állomás • Erdei búvóhely",
+        title: "Tatár portyázók a völgyben",
+        illus: "erdo",
+        getStory: () =>
+          "Mély hegyi erdőben húzódtatok meg más menekült családokkal együtt. A tatár felderítők a füstöt keresik a hegyoldalban, miközben fogy az élelem.",
+        speaker: "Egy menekült falusi asszony",
+        dialogue: "„Ha tüzet gyújtunk, meglátnak a tatárok – ha nem szerzünk ennivalót, éhen maradunk!”",
+        getOptions: (st) => {
+          const opts = [];
+          if (st.allies.includes("kun_felderito")) {
             opts.push({
-              id: "et_eat",
-              cost: `${need} élelem`,
-              tag: hasFire ? "🔥 Tűzszerszámoddal" : "",
-              label: "Beosztjuk a készletet, sziklahasadékban húzzuk meg magunkat, és kivárjuk a tavaszt.",
+              id: "en_cuman_hunt",
+              tag: "🏹 Kun felderítőddel",
+              label: "A kun társammal füstmentes táborhelyet ásunk és vadászunk a hegygerincen.",
               apply: () => ({
-                hp: (hasCoat || hasFire) ? 1 : -1,
-                food: -need,
-                silver: 0,
-                outcome: (hasCoat || hasFire)
-                  ? "A tűz vagy a ködmön és a beosztott élelem megmentett a fagytól! Épségben megérted a tavaszt."
-                  : "Átfagytál a hideg éjszakákon, de az élelem átsegített a tél legnehezebb hetein.",
-                fact: "A tatárjárás áldozatainak jelentős része nem a csatákban, hanem a téli fagyban és az 1241–42-es éhínségben veszett oda.",
-                next: "hazateres_1242"
+                hp: 1, food: 2, silver: 0,
+                outcome: "A kun felderítő pontosan tudta, hol kerülik el a tatárok a sűrűt: bőséges élelmet szereztetek és megerősödtetek!",
+                fact: "A hegyvidéki sűrű erdők és barlangok sok ember életét mentették meg 1241 nyarán.",
+                next: "erdo_tel"
               })
             });
           }
-          if (st.allies.includes("szerzetes") && hasFire) {
+          if (st.inventory.includes("kard_pajzs")) {
             opts.push({
-              id: "et_monk_fire",
-              tag: "⛪ Pál testvér + 🔥 Tűzszerszám",
-              label: "Pál testvér eldugott barlangjában száraz fával tüzet rakunk és gyógyfüves főzettel húzzuk ki a telet.",
+              id: "en_ambush",
+              tag: "🛡️ Fegyvereddel",
+              label: "Lesből elkergetek két eltévedt tatár felderítőt a völgyből.",
               apply: () => ({
-                hp: 1, food: st.food > 0 ? -1 : 0, silver: 0,
-                outcome: "A barlangban senki nem látta meg a füstöt, a meleg főzet pedig megmentett mindkettőtöket a fagytól!",
-                fact: "Sok kolostor és hegyi barlang adott oltalmat a menekülőknek az 1241/42-es télen.",
-                next: "hazateres_1242"
-              })
-            });
-          } else if (st.allies.includes("szerzetes")) {
-            opts.push({
-              id: "et_monk_cave",
-              tag: "⛪ Pál testvérrel",
-              label: "Pál testvér eldugott remetekunyhójába húzódunk, ahol gyökerekkel és száraz lombbal vészeljük át a hideget.",
-              apply: () => ({
-                hp: hasCoat ? 0 : -1, food: st.food > 0 ? -1 : 0, silver: 0,
-                outcome: "Hideg volt, de a szerzetes helyismerete megmentette az életedet a hóviharban.",
-                fact: "A szerzetesek erdei menedékei sok menekülőnek jelentették az utolsó reményt.",
-                next: "hazateres_1242"
-              })
-            });
-          }
-          if (st.allies.includes("kun") || st.inventory.includes("tatar_ij")) {
-            opts.push({
-              id: "et_hunt_winter",
-              tag: st.allies.includes("kun") ? "🏹 Kun társaddal" : "🏹 Tatár íjaddal",
-              label: "Nyomolvasással téli vadat ejtünk el a hóban, hogy ne éhezzünk meg.",
-              apply: () => ({
-                hp: hasCoat ? 0 : -1, food: 0, silver: 0,
-                outcome: "A fagyos vadászat kifárasztott, de a friss hús életben tartott tavaszig!",
-                fact: "A nomád harcosok és íjászok a legkeményebb téli körülmények között is elboldogultak.",
-                next: "hazateres_1242"
+                hp: -1, food: 1, silver: 1,
+                outcome: "Kisebb sebbel megúsztad, a felderítők pedig elmenekültek – zsákmányoltál 1 adag élelmet és 1 ezüstöt.",
+                fact: "A szűk erdei ösvényeken a tatár lovasok elveszítették gyorsaságukat, így a helyiek néha visszaverték a kisebb portyákat.",
+                next: "erdo_tel"
               })
             });
           }
           opts.push({
-            id: "et_forage",
-            label: "Élelem híján elhagyott veremházakat és fakérget kutatok át a hóviharban.",
-            apply: () => {
-              if (!hasCoat && !hasFire && st.hp <= 2) {
-                return {
-                  hp: 0, food: 0, silver: 0,
-                  failId: "fagy_tel",
-                  outcome: "Meleg ruha, tűz és élelem nélkül a dermesztő tél felemésztette az utolsó erődet is. A hóviharban elaludtál.",
-                  fact: "1241/42 telén a felégetett falvak lakói közül sokan fagytak meg vagy haltak éhen.",
-                  next: "FAIL"
-                };
-              }
-              return {
-                hp: -2, food: 0, silver: 0,
-                outcome: "Legyengülve, csontig fagyva, de valahogy kihúztad tavaszig egy elhagyott veremházban.",
-                fact: "Az Árpád-kori falvak félig földbe mélyített veremházai jobban tartották a meleget, mint a felszíni kunyhók.",
-                next: "hazateres_1242"
-              };
-            }
+            id: "en_forage",
+            label: "Nyers gyökereket, bogyókat és gombát gyűjtök, tűz nélkül rejtőzve.",
+            apply: () => ({
+              hp: 0, food: 1, silver: 0,
+              outcome: "Nem vettek észre a tatárok, és szűkösen ugyan, de összegyűjtöttél 1 adag élelmet a télre.",
+              fact: "1241-ben elmaradt a vetés és az aratás az ország nagy részén, ezért rettenetes éhínség közeledett.",
+              next: "erdo_tel"
+            })
+          });
+          opts.push({
+            id: "en_village_raid",
+            label: "Nappal lemegyek a közeli kiégett faluba gabonaverem után kutatni.",
+            apply: () => ({
+              hp: -2, food: 2, silver: 0,
+              outcome: "Egy tatár járőr kiszúrt a határban! Súlyosan megsebesültél, mire 2 adag gabonával visszamenekültél a fák közé.",
+              fact: "A tatárok gyakran hamis békét hirdettek, hogy a bujkáló parasztok előjöjjenek az erdőkből, majd lecsaptak rájuk.",
+              next: "erdo_tel"
+            })
           });
           return opts;
         }
       },
 
-      /* ---------------- 7B. TÉL – ESZTERGOM OSTROMA ---------------- */
-      esztergom_tel: {
-        id: "esztergom_tel",
-        season: "❄️ 1241/42 kemény tele",
-        seasonCls: "season-winter",
+      erdo_tel: {
+        id: "erdo_tel",
         placeId: "tel",
-        badge: "7. állomás • Esztergom ostroma",
-        title: "Tatár roham a kőfalak ellen",
-        illus: "esztergom_tel",
+        season: "❄️ 1241–1242 tele • Fagyos hegyek",
+        seasonCls: "season-winter",
+        badge: "7. állomás • Kemény tél az erdőben",
+        title: "Hóvihar és éhínség",
+        illus: "tel_duna",
         getStory: () =>
-          "A Duna befagyott, és a tatárok megrohamozták [[Esztergom|esztergom]] kővárát! A raktárak ürülnek, a várkapitány megsebesült, a falakon pedig minden kézre szükség van a fagyos ostromban.",
-        speaker: "A vár hadnagya",
-        dialogue: "„A kőfalak bírják, ha mi is kitartunk! Hol állsz helyt az ostrom alatt?”",
+          "Rettenetes, fagyos tél köszöntött az országra: még a Duna is befagyott! Az erdei kunyhóban dermesztő a hideg, és alig maradt ennivaló.",
+        speaker: "A búvóhely öregje",
+        dialogue: "„Aki ezt a januárt túléli, talán még megéri a tavaszt. Hogyan vészeljük át a fagyot?”",
         getOptions: (st) => {
           const opts = [];
-          if (st.inventory.includes("gyogyfu")) {
+          if (st.inventory.includes("kopeny") && st.food >= 1) {
             opts.push({
-              id: "eszt_heal_cap",
-              tag: "🌿 Gyógyfűkötegeddel",
-              label: "Ellátom a sebesült várkapitányt a gyógyfüvemmel, hogy tovább irányíthassa a védelmet.",
-              apply: () => ({
-                hp: 0, food: 0, silver: 1,
-                addItems: ["cimeres_irat"],
-                removeItems: ["gyogyfu"],
-                outcome: "A kapitány lábra állt és irányította a sikeres védelmet! 1 ezüstöt és királyi elismerő levelet kaptál.",
-                fact: "[[IV. Béla|iv_bela]] éppen Esztergom és Fehérvár példájából látta meg, hogy a [[kővárak|kovar]] megállítják a mongolokat.",
-                next: "hazateres_1242"
-              })
-            });
-          }
-          if (st.food >= 1) {
-            opts.push({
-              id: "eszt_defend",
+              id: "et_coat_food",
+              tag: "🧥 Téli köpenyeddel",
               cost: "1 élelem",
-              tag: st.inventory.includes("pajzs") ? "🛡️ Pajzsoddal" : "",
-              label: "Beosztom a készletemet, és az első sorban segítek visszaverni a rohamot a falról.",
-              apply: (s) => ({
-                hp: s.inventory.includes("pajzs") ? 0 : -1,
-                food: -1,
-                silver: 1,
-                addItems: ["cimeres_irat"],
-                outcome: "A tatárok nem bírták bevenni a kővárat! A kapitány 1 ezüsttel és elismerő levéllel jutalmazott.",
-                fact: "Esztergom fellegvárát a tatárok minden ostromgépe ellenére sem tudták elfoglalni.",
-                next: "hazateres_1242"
-              })
-            });
-          }
-          if (st.allies.includes("otvos")) {
-            opts.push({
-              id: "eszt_smith",
-              tag: "⚒️ Az esztergomi ötvössel",
-              label: "A vár műhelyében nyílhegyeket és vasalatokat kovácsolok a mesterrel a védőknek.",
+              label: "A meleg köpenyembe burkolózva beosztom az élelmemet tavaszig.",
               apply: () => ({
-                hp: 0, food: 0, silver: 1,
-                addItems: ["otvos_pecset"],
-                outcome: "A tűzhely melegében vészelted át a fagyot, a védők elláttak étellel, és 1 ezüstöt is kerestél.",
-                fact: "A kővárak műhelyei és készletei tették lehetővé, hogy hónapokon át kitartsanak az ostrom alatt.",
+                hp: 0, food: -1, silver: 0,
+                outcome: "A vastag béléses köpeny és a tartalékod megmentett a fagytól! Épségben megérted 1242 tavaszát.",
+                fact: "1241–1242 tele szokatlanul hideg volt: ez tette lehetővé a tatárok átkelését a [[befagyott Dunán|befagyott_duna]].",
+                next: "hazateres_1242"
+              })
+            });
+          }
+          if (st.allies.includes("szerzetes")) {
+            opts.push({
+              id: "et_monk_cave",
+              tag: "✝️ Bencés szerzeteseddel",
+              label: "A szerzetes egy elrejtett kolostori pincébe vezet, ahol maradék lisztet találunk.",
+              apply: () => ({
+                hp: 1, food: 0, silver: 0,
+                outcome: "A kőpince megóvott a széltől, a szerzetes pedig ápolta a sebesülteket. Együtt átvészeltétek a telet!",
+                fact: "Sok szerzetes és pap a hegyi kolostorok pincéiben bújtatta a környékbeli falvak lakóit.",
+                next: "hazateres_1242"
+              })
+            });
+          }
+          if (st.food >= 2) {
+            opts.push({
+              id: "et_double_food",
+              cost: "2 élelem",
+              label: "Meleg köpeny híján több élelemmel és fűtéssel tartom magamban az erőt.",
+              apply: () => ({
+                hp: -1, food: -2, silver: 0,
+                outcome: "Csípős volt a tél, de a bőséges tartalékod életben tartott tavaszig.",
+                fact: "A tatárjárás tele alatt az éhínség miatt sokan fakérget és gyökereket ettek.",
                 next: "hazateres_1242"
               })
             });
           }
           opts.push({
-            id: "eszt_sally_food",
-            label: "Csatlakozom néhány bátor védő éjszakai kitöréséhez, hogy élelmet hozzunk a kiégett raktárakból.",
-            apply: (s) => {
-              if (s.inventory.includes("pajzs") || s.allies.includes("kun")) {
-                return {
-                  hp: -1, food: 1, silver: 0,
-                  outcome: "Veszélyes rajtaütés volt a hóban, de sikerült visszajutnotok 1 adag élelemmel!",
-                  fact: "Az ostromlott várak védői néha éjszakai kitörésekkel próbáltak élelmet szerezni.",
-                  next: "hazateres_1242"
-                };
-              }
-              return {
-                hp: 0, food: 0, silver: 0,
-                failId: "fogsag_esztergom",
-                outcome: "A tatár őrszemek elvágták a visszautat a kapuhoz! Fegyverzet és kíséret nélkül fogságba estél.",
-                fact: "A mongolok a kővárakat körbezárták, és aki kimerészkedett a falak mögül, azt elfogták.",
-                next: "FAIL"
-              };
-            }
-          });
-          opts.push({
-            id: "eszt_starve",
-            label: "A hideg pincében maradok és a legkevesebb adagon húzom ki a telet.",
+            id: "et_endure",
+            label: "Fát vágok és fagyoskodva, üres gyomorral próbálom kihúzni a tavaszi olvadásig.",
             apply: (s) => ({
-              hp: s.inventory.includes("bunda") ? -1 : -2,
-              food: 0,
+              hp: s.inventory.includes("kopeny") ? -1 : -2,
+              food: s.food > 0 ? -1 : 0,
               silver: 0,
-              outcome: "Legyengülve, de épségben megérted a tavaszt, amikor a tatárok elvonultak a falak alól.",
-              fact: "1242 tavaszán a mongol hadak váratlanul kivonultak az egész országból.",
+              outcome: "Legyengülve és átfagyva, de végül eljött a tavasz – a tatárok pedig váratlanul elvonultak!",
+              fact: "1242 tavaszán a mongol nagykán halála és a nagy veszteségek miatt [[Batu kán|batu_kan]] elrendelte a kivonulást.",
               next: "hazateres_1242"
             })
           });
@@ -1993,274 +1580,404 @@
         }
       },
 
-      /* ---------------- 7C. TÉL – BEFAGYOTT DUNA ---------------- */
-      befagyott_duna_tel: {
-        id: "befagyott_duna_tel",
-        season: "❄️ 1241/42 kemény tele",
-        seasonCls: "season-winter",
-        placeId: "tel",
-        badge: "7. állomás • A befagyott Duna",
-        title: "Átkeltek a tatárok a jégen!",
-        illus: "duna_tel",
-        getStory: (st) => {
-          const extra = st.allies.includes("csalad") ? " A falusi család szekere lassítja a haladást." : "";
-          return `Kemény fagy állt be, a Duna jéggé dermedt – a tatárok átkeltek a Dunántúlra, és üldözik [[IV. Bélát|iv_bela]] [[Dalmácia|dalmacia]] felé!${extra}`;
-        },
-        speaker: "Királyi futár",
-        dialogue: "„A tatár előőrs már a nyomunkban van! Merre mented az életed?”",
+      /* ---------------- 6B. ESZTERGOM KŐVÁRA ÁG (NYÁR ÉS TÉL) ---------------- */
+      esztergom_nyar: {
+        id: "esztergom_nyar",
+        placeId: "nyar",
+        season: "☀️ 1241. nyár • Esztergom",
+        seasonCls: "",
+        badge: "6. állomás • Esztergom kővára",
+        title: "Menekültek a falak előtt",
+        illus: "esztergom",
+        getStory: () =>
+          "Elérted [[Esztergom|esztergom]] hegyi [[kővárát|kovar]]! A várparancsnok csak korlátozott számú embert enged fel a felső kővárba, miközben lent az alsóváros faházai védtelenek. Mivel jutsz be a falak mögé?",
+        speaker: "Simeon várparancsnok",
+        dialogue: "„A tatárok hamarosan ideérnek! Csak az jöhet fel a kővárba, aki hasznára van a védelemnek.”",
         getOptions: (st) => {
-          const hasCoat = st.inventory.includes("bunda");
-          const hasFire = st.inventory.includes("tuzszerszam");
           const opts = [];
-          if (st.inventory.includes("lo")) {
+          if (st.inventory.includes("kiralyi_pecset") || st.allies.includes("szerzetes")) {
             opts.push({
-              id: "dt_horse",
-              tag: "🐎 Hátaslovaddal",
-              cost: st.food > 0 ? "1 élelem" : "",
-              label: "A király kíséretének nyomában délnyugatra, Dalmácia irányába vágtatok.",
-              apply: (s) => ({
-                hp: hasCoat ? 0 : -1,
-                food: s.food > 0 ? -1 : 0,
-                silver: 0,
-                addItems: ["cimeres_irat"],
-                outcome: "Gyors lovaddal megelőzted a tatár üldözőket, és egy nyugati kővárnál csatlakoztál a király híveihez!",
-                fact: "[[IV. Béla|iv_bela]] a befagyott Dunán átkelő tatárok elől egészen [[Dalmácia|dalmacia]] egyik tengeri szigetéig menekült.",
-                next: "hazateres_1242"
-              })
-            });
-          }
-          if (st.allies.includes("csalad")) {
-            opts.push({
-              id: "dt_family_fort",
-              tag: "👨‍👩‍👦 A falusi családdal",
-              cost: st.food >= 2 ? "2 élelem" : (st.food === 1 ? "1 élelem" : ""),
-              label: "Hátrahagyjuk a lassú szekeret, és a közeli kőfalú apátságba menekítjük a családot.",
-              apply: (s) => ({
-                hp: s.food >= 2 ? 0 : -2,
-                food: -Math.min(2, s.food),
-                silver: 0,
-                outcome: "Az utolsó percben zárták be mögöttetek az apátság kapuját! A szekér odaveszett, de mindannyian túléltétek a telet.",
-                fact: "A Dunántúlon több megerősített vár és kőfalú apátság (mint Pannonhalma) sikeresen ellenállt a tatároknak.",
-                next: "hazateres_1242"
-              })
-            });
-          }
-          if (st.food >= 1) {
-            opts.push({
-              id: "dt_west_march",
-              cost: "1 élelem",
-              label: "Gyalog, éjszakánként haladva a nyugati hegyek felé húzódom a fagyban.",
+              id: "esn_seal",
+              tag: st.inventory.includes("kiralyi_pecset") ? "📜 Királyi igazolóleveleddel" : "✝️ Bencés szerzeteseddel",
+              label: "Bemutatom a királyi iratomat / a szerzetes ajánlását, és beállok a kővár őrségébe.",
               apply: () => ({
-                hp: (hasCoat || hasFire) ? -1 : -2,
-                food: -1,
-                silver: 0,
-                outcome: (hasCoat || hasFire)
-                  ? "A meleg felszerelés megvédett a fagyhaláltól, és elkerülted a tatár csapatokat tavaszig."
-                  : "Fagyott végtagokkal és kimerülve, de élve megérted a tavaszi olvadást.",
-                fact: "1242 tavaszán a tatárok kivonulásával véget ért az egyéves pusztítás.",
+                hp: 1, food: 1, silver: 1,
+                outcome: "Azonnal beengedtek a felső kővárba! Kaptál fejadagot, pihenőt és 1 ezüst zsoldot.",
+                fact: "[[Esztergom|esztergom]] kővárát a királyi őrség hősiesen megvédte, miközben az alsóváros elpusztult.",
+                next: "esztergom_tel"
+              })
+            });
+          }
+          if (st.allies.includes("kovacs_fiu") || st.inventory.includes("mester_szerszam")) {
+            opts.push({
+              id: "esn_fortify",
+              tag: "⚒️ Kovácslegénnyel / Szerszámmal",
+              label: "Felajánlom, hogy megerősítjük a kapu vasalását és a kőfal lőréseit.",
+              apply: () => ({
+                hp: 0, food: 1, silver: 1,
+                outcome: "Nagy szükség volt az ügyes kezekre: helyet kaptál a kővárban, élelmet és 1 ezüstöt is fizettek!",
+                fact: "A tatárjárás legnagyobb tanulsága az volt, hogy a vastag falú [[kővárak|kovar]] megállították a mongolokat.",
+                next: "esztergom_tel"
+              })
+            });
+          }
+          if (st.silver >= 1) {
+            opts.push({
+              id: "esn_pay",
+              cost: "1 ezüst",
+              label: "Beadok 1 ezüstöt a vár készleteire, és vállalom a nehéz kőhordást a falakon.",
+              apply: () => ({
+                hp: -1, food: 1, silver: -1,
+                outcome: "Kimerítő munka volt, de bejutottál a biztonságos kőfalak mögé.",
+                fact: "A kővárakban összezsúfolódott menekülteknek szigorúan be kellett osztaniuk a vizet és az élelmet.",
+                next: "esztergom_tel"
+              })
+            });
+          }
+          opts.push({
+            id: "esn_lower",
+            label: "Lent maradok az alsóváros faházai között, és onnan próbálok élelmet szerezni.",
+            apply: () => ({
+              hp: -2, food: 1, silver: 0,
+              outcome: "Amikor megjelentek a tatárok, az alsóváros lángba borult! Csak súlyos sebekkel sikerült felmenekülnöd a kővárba.",
+              fact: "Esztergom falakon kívüli városrészét a tatárok felégették, de a magas hegyi kővárat nem tudták bevenni.",
+              next: "esztergom_tel"
+            })
+          });
+          return opts;
+        }
+      },
+
+      esztergom_tel: {
+        id: "esztergom_tel",
+        placeId: "tel",
+        season: "❄️ 1242. január • Esztergom ostroma",
+        seasonCls: "season-winter",
+        badge: "7. állomás • Kővár a télben",
+        title: "Tatár kőhajítók a befagyott Duna felett",
+        illus: "esztergom",
+        getStory: () =>
+          "1242 telén befagyott a Duna! A tatárok kőhajító gépekkel lövik [[Esztergom|esztergom]] falait, és rohamra indulnak a meredek hegyoldalon. A várban már alig van élelem.",
+        speaker: "Simeon várparancsnok",
+        dialogue: "„Ne engedjétek őket a falakra! Ha kitartunk tavaszig, a vár megmenekül!”",
+        getOptions: (st) => {
+          const opts = [];
+          if (st.inventory.includes("kard_pajzs")) {
+            opts.push({
+              id: "est_defend_wall",
+              tag: "🛡️ Kardoddal és pajzsoddal",
+              label: "A várfal tetején pajzzsal védem a lőrést és ledöntöm a tatárok ostromlétráit.",
+              apply: () => ({
+                hp: -1, food: 0, silver: 1,
+                addItems: ["kiralyi_pecset"],
+                outcome: "Visszavertétek az ostromot! A tatárok végül feladták Esztergomot és továbbvonultak. A várparancsnok királyi ajánlást és 1 ezüstöt adott!",
+                fact: "Esztergom, Székesfehérvár és Pannonhalma kővárai hősiesen ellenálltak, bebizonyítva a kővárak erejét.",
+                next: "hazateres_1242"
+              })
+            });
+          }
+          if (st.allies.includes("kovacs_fiu")) {
+            opts.push({
+              id: "est_repair_gate",
+              tag: "⚒️ Kovácslegénnyel",
+              label: "Forró vizet és köveket készítünk elő, és megerősítjük a megrepedt kaput.",
+              apply: () => ({
+                hp: 0, food: -1, silver: 1,
+                outcome: "A kapu kitartott az ostrom végéig! 1242 tavaszán a tatárok elvonultak a falak alól.",
+                fact: "A tatárok nem szerették a hosszú, veszteséges várostromokat, ezért a jól védett kővárakat végül otthagyták.",
                 next: "hazateres_1242"
               })
             });
           }
           opts.push({
-            id: "dt_convoy_trap",
-            label: "Csatlakozom egy nagyobb, fegyveres szekéroszlophoz a nyugati országúton a biztonság kedvéért.",
+            id: "est_ration",
+            cost: st.food > 0 ? "1 élelem" : "",
+            label: "Megosztom az élelmemet a falon harcoló őrökkel, és köveket hordok a bástyákra.",
+            apply: (s) => ({
+              hp: s.food > 0 ? 0 : -2,
+              food: s.food > 0 ? -1 : 0,
+              silver: 0,
+              outcome: s.food > 0
+                ? "Az összefogás megtartotta a várvédők erejét: Esztergom kővára nem esett el!"
+                : "Élelem híján végkimerülésig dolgoztál a hideg falakon, de a vár végül kitartott tavaszig.",
+              fact: "A kővárak sikere miatt döntött úgy később [[IV. Béla|iv_bela]], hogy kővárakat építtet az egész országban.",
+              next: "hazateres_1242"
+            })
+          });
+          return opts;
+        }
+      },
+
+      /* ---------------- 6C. DUNÁNTÚL -> DALMÁCIA ÁG (NYÁR ÉS TÉL) ---------------- */
+      dunantul_nyar: {
+        id: "dunantul_nyar",
+        placeId: "nyar",
+        season: "☀️ 1241. nyár • Dunántúl",
+        seasonCls: "",
+        badge: "6. állomás • A Duna nyugati partja",
+        title: "Menekülés IV. Béla nyomában",
+        illus: "falu",
+        getStory: () =>
+          "Átjutottál a Dunán túlra, amelyet a széles folyó még megvéd a tatároktól. A nyugati határon viszont az osztrák herceg csapdába csalta [[IV. Béla|iv_bela]] királyt, és három vármegyét meg kincset zsarolt ki tőle! A királyi kíséret délnek, [[Dalmácia|dalmacia]] felé menekül.",
+        speaker: "Egy királyi hírvivő",
+        dialogue: "„A Duna még tart, de ha télen befagy, ide is átjönnek! Velünk tartasz délre, vagy a parton maradsz őrségben?”",
+        getOptions: (st) => {
+          const opts = [];
+          if (st.inventory.includes("hadi_lo")) {
+            opts.push({
+              id: "dn_escort",
+              tag: "🐎 Gyors hátaslovaddal",
+              label: "Csatlakozom a királyi futárokhoz, és segítek biztosítani az utat dél felé.",
+              apply: () => ({
+                hp: 0, food: 1, silver: 1,
+                addItems: ["kiralyi_pecset"],
+                flag: { followedKing: true },
+                outcome: "A királyi kíséret hálás a hűségedért: kaptál 1 ezüstöt, élelmet és pecsétes igazolólevelet!",
+                fact: "[[IV. Béla|iv_bela]] előbb az osztrák herceghez menekült, aki azonban kihasználta szorult helyzetét, így a király [[Dalmáciába|dalmacia]] ment tovább.",
+                next: "befagyott_duna_tel"
+              })
+            });
+          }
+          opts.push({
+            id: "dn_pannonhalma",
+            label: "Megállok a közeli kőfalú apátságnál segíteni az élelem begyűjtésében.",
+            apply: () => ({
+              hp: 1, food: 1, silver: 0,
+              addItems: ["gyogyfu"],
+              outcome: "Kipihented magad, élelmet és kolostori gyógyfüvet is kaptál, mielőtt beállt a kemény tél.",
+              fact: "A Dunántúl kővárai és erődített apátságai (mint Pannonhalma) biztonságos menedéket nyújtottak.",
+              next: "befagyott_duna_tel"
+            })
+          });
+          opts.push({
+            id: "dn_watch_river",
+            label: "A Duna partján maradok, hogy a falusiakkal együtt figyeljük a folyó átkelőit.",
+            apply: () => ({
+              hp: 0, food: 1, silver: 1,
+              outcome: "Nyáron nyugodt volt a nyugati part, a gazdák 1 ezüsttel és élelemmel fizettek az őrségért.",
+              fact: "1241 végéig a Duna természetes védvonalat jelentett, ezért sokan a Dunántúlra menekültek.",
+              next: "befagyott_duna_tel"
+            })
+          });
+          return opts;
+        }
+      },
+
+      befagyott_duna_tel: {
+        id: "befagyott_duna_tel",
+        placeId: "tel",
+        season: "❄️ 1242. január • Befagyott Duna",
+        seasonCls: "season-winter",
+        badge: "7. állomás • Átkelés a jégen",
+        title: "A tatárok átkelnek a befagyott Dunán!",
+        illus: "tel_duna",
+        getStory: () =>
+          "1242 januárjában bekövetkezett, amitől mindenki rettegett: a [[befagyott Duna|befagyott_duna]] jégpáncélján tatár seregek zúdulnak a Dunántúlra, és üldözik a királyt [[Dalmácia|dalmacia]] felé! Gyorsan kell cselekedned.",
+        speaker: "A királyi kíséret tisztje",
+        dialogue: "„Áttörtek a jégen! Aki nem ér el egy kővárat vagy Trau szigetét, elveszett!”",
+        getOptions: (st) => {
+          const opts = [];
+          if (st.flags.followedKing || st.inventory.includes("hadi_lo")) {
+            opts.push({
+              id: "bd_trau",
+              tag: st.inventory.includes("hadi_lo") ? "🐎 Hátaslovaddal" : "📜 Királyi kísérettel",
+              label: "Előrevágtatok a királyi kísérettel egészen az Adriai-tenger partjáig, Trau szigetváráig!",
+              apply: () => ({
+                hp: 0, food: st.food > 0 ? -1 : 0, silver: 1,
+                addItems: ["kiralyi_pecset"],
+                outcome: "Elértétek Trau szigetvárát! A tatárok a tengerparton megtorpantak, tavasszal pedig elhagyták az országot.",
+                fact: "[[IV. Béla|iv_bela]] a dalmáciai Trau szigetén talált végső menedéket; a tatárok egészen a tengerpartig üldözték.",
+                next: "hazateres_1242"
+              })
+            });
+          }
+          if (st.inventory.includes("kopeny")) {
+            opts.push({
+              id: "bd_fehervar",
+              tag: "🧥 Téli köpenyeddel",
+              label: "A befagyott mocsarak között Székesfehérvár kővára felé menekülök a hóviharban.",
+              apply: () => ({
+                hp: -1, food: st.food > 0 ? -1 : 0, silver: 0,
+                outcome: "A meleg köpenyed megóvott a megfagyástól, Székesfehérvár kőfalai és a mocsár pedig megállították a tatárokat!",
+                fact: "Székesfehérvárt a körülötte lévő mocsarak és erős falai védték meg a tatár seregtől.",
+                next: "hazateres_1242"
+              })
+            });
+          }
+          opts.push({
+            id: "bd_run_south",
+            label: "Gyalog, a fagyos erdőkön át próbálok elmenekülni dél felé az üldözők elől.",
+            apply: (s) => ({
+              hp: s.food > 0 ? -1 : -2,
+              food: s.food > 0 ? -1 : 0,
+              silver: 0,
+              outcome: "Kegyetlen, fagyos menetelés volt, de túlélted a telet – 1242 tavaszán pedig megérkezett a hír: a tatárok kivonultak!",
+              fact: "A [[befagyott Duna|befagyott_duna]] átkelése után a Dunántúl is súlyos károkat szenvedett, de a tatárok 1242 tavaszán elhagyták az országot.",
+              next: "hazateres_1242"
+            })
+          });
+          opts.push({
+            id: "bd_cross_ice_trap",
+            label: "Visszafordulok a repedező tavaszi jégen keletre, hogy még a többiek előtt hazaérjek.",
+            apply: () => ({
+              hp: -5, food: 0, silver: 0,
+              failId: "jegbeszakadas",
+              outcome: "A kora tavaszi olvadásban beszakadt alattad a Duna jege – a jeges sodrásból nem volt kiút.",
+              fact: "A tavaszi olvadás idején a Duna jégzajlása életveszélyessé tette az átkelést.",
+              next: "FAIL"
+            })
+          });
+          return opts;
+        }
+      },
+
+      /* ---------------- 8. 1242 HAZATÉRÉS (ELÁSOTT EZÜST KIÁSÁSA!) ---------------- */
+      hazateres_1242: {
+        id: "hazateres_1242",
+        placeId: "hazateres",
+        season: "🌱 1242. tavasz • Hazatérés",
+        seasonCls: "season-spring",
+        badge: "8. állomás • Üres falu, 1242 tavasza",
+        title: "Mi maradt az országból?",
+        illus: "falu",
+        getStory: (st) => {
+          const stashNote = st.buriedSilver > 0
+            ? ` A felégetett falu szélén áll a kőtemplom – a falánál ott lapul a 1240-ben elásott ${st.buriedSilver} ezüstöd (fent a zöld gombbal kiáshatod)!`
+            : " A felégetett falu romjai között alig maradt élő ember és vetőmag.";
+          return `1242 tavaszán a [[tatárok|tatarok]] kivonultak! Az ország fele elpusztult, és hatalmas az éhínség.${stashNote} Hogyan kezded meg az újrakezdést?`;
+        },
+        speaker: "Egy visszatérő falusi gazda",
+        dialogue: "„Minden üres, de a föld itt van, és a király már új várakat meg városokat hirdetett. Mire fordítod az erődet?”",
+        getOptions: (st) => {
+          const opts = [];
+          if (st.silver >= 2) {
+            opts.push({
+              id: "hz_buy_seed",
+              cost: "2 ezüst",
+              label: "Vetőmagot, igásállatot és szerszámot veszek a nyugati kereskedőktől az újrakezdéshez.",
+              apply: () => ({
+                hp: 1, food: 2, silver: -2,
+                addItems: ["mester_szerszam"],
+                flag: { rebuiltFarm: true },
+                outcome: "Jó befektetés volt! Megszerezted a szerszámokat és a vetőmagot, így erős alappal indulsz 1243-ba.",
+                fact: "A tatárjárás utáni éhínséget csak gyors vetéssel és külföldről hozott készletekkel lehetett megállítani.",
+                next: "ujjaepites_1243"
+              })
+            });
+          }
+          if (st.allies.includes("kovacs_fiu") || st.inventory.includes("mester_szerszam")) {
+            opts.push({
+              id: "hz_rebuild_workshop",
+              tag: "⚒️ Kovácslegénnyel / Szerszámmal",
+              label: "Helyreállítjuk a falu kovácsműhelyét és az ekéket a visszatérő családoknak.",
+              apply: () => ({
+                hp: 1, food: 1, silver: 2,
+                flag: { masterCraft: true },
+                outcome: "A környező falvakból is hozzád hozták a javítanivalót: 2 ezüstöt és bőséges élelmet kerestél!",
+                fact: "Az újjáépítés idején a kézművesek munkája aranyat ért a lerombolt településeken.",
+                next: "ujjaepites_1243"
+              })
+            });
+          }
+          opts.push({
+            id: "hz_royal_messenger",
+            label: "Jelentkezem a királyi biztosoknál, akik a túlélő várkatonákat gyűjtik össze.",
+            apply: () => ({
+              hp: 0, food: 1, silver: 1,
+              outcome: "Feljegyezték a nevedet és szolgálatodat, és kaptál 1 ezüstöt meg útravalót a királyi gyűlésig.",
+              fact: "[[IV. Béla|iv_bela]] 1242-ben azonnal hozzákezdett a közigazgatás és a hadsereg újjászervezéséhez.",
+              next: "ujjaepites_1243"
+            })
+          });
+          return opts;
+        }
+      },
+
+      /* ---------------- 9. 1243–1245 ÚJJÁÉPÍTÉS (VÉGSŐ SORS) ---------------- */
+      ujjaepites_1243: {
+        id: "ujjaepites_1243",
+        placeId: "ujjaepites",
+        season: "🏰 1243–1245 • Második honalapítás",
+        seasonCls: "season-spring",
+        badge: "9. állomás • IV. Béla újjáépítése",
+        title: "A helyed az újjáépített országban",
+        illus: "ujjaepites",
+        getStory: () =>
+          "[[IV. Béla|iv_bela]] – a [[második honalapító|masodik_honalapito]] – merőben új országot épít: [[kővárak|kovar]] nőnek ki a hegycsúcsokon, fallal védett királyi városok alakulnak, visszahívja a [[kunokat|kunok]] és német [[telepeseket|telepesek]] hív az üres földekre. Merre indulsz tovább?",
+        speaker: "IV. Béla királyi tanácsosa",
+        dialogue: "„A vész megmutatta, ki mire képes. Milyen feladatot vállalsz az új Magyarországon?”",
+        getOptions: (st) => {
+          const opts = [];
+          const hasRoyalProof = st.inventory.includes("kiralyi_pecset");
+          const hasCombat = st.inventory.includes("kard_pajzs") || st.inventory.includes("hadi_lo");
+
+          if (hasRoyalProof && (st.allies.length >= 1 || st.inventory.includes("mester_szerszam"))) {
+            opts.push({
+              id: "u_castellan",
+              tag: "📜 Királyi igazolással + tapasztalattal",
+              label: "Egy újonnan épülő hegyi kővár parancsnoki (várnagyi) tisztségére jelentkezem!",
+              apply: () => ({
+                hp: 0, food: 0, silver: 2,
+                endingId: "varnagy",
+                outcome: "Helytállásod és hűséged miatt a király rád bízza egy új hegyi [[kővár|kovar]] védelmét!",
+                fact: "IV. Béla idején és utódai alatt több mint 130 új [[kővár|kovar]] épült – a későbbi tatár betöréseket már ezek megállították.",
+                next: "FINISH"
+              })
+            });
+          }
+
+          if (hasRoyalProof || (hasCombat && st.allies.includes("kun_felderito"))) {
+            opts.push({
+              id: "u_knight",
+              tag: "⚔️ Harci érdemeiddel",
+              label: "A király páncélos lovagi seregébe és határőrségébe jelentkezem.",
+              apply: () => ({
+                hp: 0, food: 0, silver: 1,
+                endingId: "kiralyi_lovag",
+                outcome: "A tatárjárásban szerzett tapasztalataidért nemesi kiváltságot és lovagi szolgálatot kapsz a király mellett!",
+                fact: "IV. Béla nemcsak várakat épített, hanem nehézpáncélos lovagi sereget is szervezett a későbbi támadások ellen.",
+                next: "FINISH"
+              })
+            });
+          }
+
+          if (st.silver >= 2 || st.inventory.includes("mester_szerszam") || st.allies.includes("szerzetes") || st.allies.includes("kovacs_fiu")) {
+            opts.push({
+              id: "u_burgher",
+              tag: "🏙️ Tőkéddel / Mesterségeddel",
+              label: "Betelepülök a falakkal védett új királyi városba (Buda), és saját műhelyt nyitok.",
+              apply: () => ({
+                hp: 0, food: 0, silver: 2,
+                endingId: "varosi_polgar",
+                outcome: "A király kiváltságlevelet adott a városnak! Szabad polgárként és mesteremberként új életet kezdesz Buda falai mögött.",
+                fact: "IV. Béla kőfalakkal vette körül a városokat és megalapította Buda várát, sok [[telepest|telepesek]] hívva az országba.",
+                next: "FINISH"
+              })
+            });
+          }
+
+          opts.push({
+            id: "u_farmer",
+            label: "Hazatérek a szülőföldemre, hogy újra megműveljem a földet és felépítsem a házamat.",
             apply: (s) => {
-              if (s.inventory.includes("tatar_ij") || s.allies.includes("kun")) {
+              const canBeFree = s.flags.rebuiltFarm || s.silver >= 1 || s.allies.length >= 1;
+              if (canBeFree) {
                 return {
-                  hp: -1, food: 0, silver: 0,
-                  outcome: "A lassú szekéroszlopot valóban megtámadták a tatárok! Az íjaddal fedeztétek a visszavonulást, így sebesülten, de el tudtál menekülni.",
-                  fact: "A lassú szekéroszlopok könnyű célpontjai voltak a gyors mongol lovascsapatoknak.",
-                  next: "hazateres_1242"
+                  hp: 0, food: 0, silver: 0,
+                  endingId: "szabad_gazda",
+                  outcome: "A visszatérő szomszédokkal és telepesekkel újra életre keltitek a falut: szabad, megbecsült gazdaként élsz tovább.",
+                  fact: "Az elnéptelenedett falvakba IV. Béla kedvezményekkel (adómentességgel) hívott új lakosokat és visszatérő családokat.",
+                  next: "FINISH"
                 };
               }
               return {
                 hp: 0, food: 0, silver: 0,
-                failId: "fogsag_duna",
-                outcome: "A nagy szekéroszlop nem bírta a gyors tatár támadást: a kíséretet szétszórták, a menekülőket pedig fogságba hurcolták.",
-                fact: "A tatárok kivonulásukkor a lakosság egy részét magukkal hurcolták rabszolgának.",
-                next: "FAIL"
+                endingId: "fouri_szolga",
+                outcome: "Tőke és szerszám nélkül egy gazdag, várépítő főúr birtokán vállalsz szolgálatot a biztonságért cserébe.",
+                fact: "A tatárjárás után a kővárakat építő nagybirtokos főurak hatalma hatalmasra nőtt, és sok elszegényedett ember került a szolgálatukba.",
+                next: "FINISH"
               };
             }
-          });
-          return opts;
-        }
-      },
-
-      /* ---------------- 8. 1242 TAVASZ – HAZATÉRÉS + ELÁSOTT KINCS KIÁSÁSA ---------------- */
-      hazateres_1242: {
-        id: "hazateres_1242",
-        season: "🌸 1242 tavasza",
-        seasonCls: "season-spring",
-        placeId: "hazateres",
-        badge: "8. állomás • A tatárok kivonulása",
-        title: "Visszatérés a felégetett földre",
-        illus: "hazateres",
-        getStory: (st) => {
-          const stashNote = st.buriedSilver > 0
-            ? ` A kiégett templom fala még áll – ott, ahová 1240 karácsonyán a ${st.buriedSilver} ezüstödet elástad! Kiáshatod, mielőtt munkához látsz.`
-            : " A falud házai leégtek, a földek műveletlenek – minden újra az alapoktól indul.";
-          return `1242 tavaszán a tatárok váratlanul kivonultak az országból. A lakosság hatalmas része odaveszett, de te túlélted!${stashNote}`;
-        },
-        speaker: "A visszatérő szomszédok",
-        dialogue: "„IV. Béla király hazatért, és újjá akarja építeni az országot. Hogyan fogsz hozzá?”",
-        getOptions: (st) => {
-          const opts = [];
-          if (st.inventory.includes("sozsak")) {
-            opts.push({
-              id: "hz_sell_salt",
-              tag: "🧂 Sózsákoddal",
-              label: "Eladom a megőrzött sózsákot a visszatérő falvaknak és városoknak.",
-              apply: () => ({
-                hp: 0, food: 1, silver: 3,
-                removeItems: ["sozsak"],
-                outcome: "Az újjáépítéskor aranyat ér a só! 3 ezüstöt és 1 adag élelmet kaptál érte.",
-                fact: "A tatárjárás után a kereskedelem és a sószállítás újraindítása volt az ország talpra állásának kulcsa.",
-                next: "ujjaepites_1243"
-              })
-            });
-          }
-          if (st.allies.includes("csalad")) {
-            opts.push({
-              id: "hz_rebuild_village",
-              tag: "👨‍👩‍👦 A falusi családdal",
-              label: "A megmentett családdal közösen újrahúzzuk a házakat és bevetjük az elhagyott földeket.",
-              apply: () => ({
-                hp: 1, food: 1, silver: 1,
-                flag: { rebuild: "falu" },
-                outcome: "Közös munkával hamar talpra állt a kis gazdaság: van már élelmetek és 1 ezüst bevételetek is.",
-                fact: "1242 után sok elnéptelenedett területre a környező vidékek népeit vagy népesebb magyar tájak lakóit telepítették be.",
-                next: "ujjaepites_1243"
-              })
-            });
-          }
-          opts.push({
-            id: "hz_work_lord",
-            tag: st.inventory.includes("szerszam") ? "🔨 Szerszámaiddal" : "",
-            label: "Elmegyek dolgozni a közeli kővár építésére, hogy pénzt szerezzek.",
-            apply: (s) => ({
-              hp: 0, food: 0, silver: s.inventory.includes("szerszam") ? 3 : 2,
-              flag: { rebuild: "var_munka" },
-              outcome: s.inventory.includes("szerszam")
-                ? "Saját szerszámaiddal mesterbért kaptál: 3 ezüsttel térsz vissza!"
-                : "Minden munkáskéz aranyat ér: 2 ezüstöt kerestél a kőművesek mellett.",
-              fact: "1242 és 1300 között több mint 130 új [[kővár|kovar]] épült az országban, rengeteg munkát adva az embereknek.",
-              next: "ujjaepites_1243"
-            })
-          });
-          const hasScoutGear = st.inventory.includes("lo") || st.inventory.includes("tatar_ij");
-          opts.push({
-            id: "hz_royal_scout",
-            tag: hasScoutGear ? (st.inventory.includes("lo") ? "🐎 Hátaslovaddal" : "🏹 Tatár íjaddal") : "",
-            label: "Csatlakozom a hazatérő királyi felderítőkhöz a keleti határok ellenőrzésére.",
-            apply: (s) => {
-              const gear = s.inventory.includes("lo") || s.inventory.includes("tatar_ij");
-              return {
-                hp: 0, food: 0, silver: gear ? 2 : 1,
-                addItems: gear ? ["cimeres_irat"] : [],
-                flag: { rebuild: "felderites" },
-                outcome: gear
-                  ? "Felszereléseddel értékes híreket hoztál a tatárok kivonulásáról: 2 ezüstöt és királyi elismerő iratot kaptál!"
-                  : "Becsülettel elvégezted a felderítést a romos utakon: 1 ezüst zsoldot kaptál érte.",
-                fact: "IV. Béla a tatárok távozása után azonnal felderítőket küldött ki, hogy megbizonyosodjon róla: valóban elhagyták az országot.",
-                next: "ujjaepites_1243"
-              };
-            }
-          });
-          return opts;
-        }
-      },
-
-      /* ---------------- 9. 1243–1245 – IV. BÉLA ÚJ RENDJE ÉS VÉGSŐ POZÍCIÓ ---------------- */
-      ujjaepites_1243: {
-        id: "ujjaepites_1243",
-        season: "☀️ 1243–1245",
-        seasonCls: "season-spring",
-        placeId: "ujjaepites",
-        badge: "9. állomás • Az új Magyarország",
-        title: "A helyed a tatárjárás után",
-        illus: "ujjaepites",
-        getStory: () =>
-          "[[IV. Béla|iv_bela]] gyökeresen átalakítja az országot: új [[kővárak|kovar]] épülnek, a városok [[kiváltságokat|kivaltsag]] kapnak, a nagybirtokosok [[magánhadseregeket|fouri_sereg]] szerveznek, és visszahívják a [[kunokat|kunok]]. Most eldől, mi lesz a sorsod a békében.",
-        speaker: "A királyi megbízott",
-        dialogue: "„Aki túlélte 1241-et és tett az országért, új helyet találhat magának. Melyik utat választod?”",
-        getOptions: (st) => {
-          const opts = [];
-
-          // 1. Kővár várnagya (legmagasabb katonai pozíció)
-          if (st.inventory.includes("cimeres_irat") && (st.silver >= 3 || st.allies.includes("kun") || st.inventory.includes("szerszam"))) {
-            opts.push({
-              id: "end_castellan",
-              tag: "📜 Igazolásoddal + tőkével/társsal/szerszámmal",
-              label: "Jelentkezem IV. Béla egyik új határ menti kővárának várnagyává.",
-              apply: () => ({
-                hp: 0, food: 0, silver: 0,
-                endingId: "varnagy",
-                outcome: "A muhi és téli kitartásodért királyi kővár parancsnoka lettél! Többé nem egyszerű várkatona vagy, hanem megbecsült várnagy.",
-                fact: "IV. Béla a tatárjárás után rájött, hogy a régi várispánságok nem elégek – új [[kővárakat|kovar]] és megbízható várnagyokat állított fel.",
-                next: "FINISH"
-              })
-            });
-          }
-
-          // 2. Kiváltságos városi polgár
-          if ((st.allies.includes("otvos") || st.inventory.includes("otvos_pecset")) || (st.silver >= 4 && st.inventory.includes("szerszam")) || st.silver >= 5) {
-            opts.push({
-              id: "end_citizen",
-              tag: st.allies.includes("otvos") ? "⚒️ Az esztergomi ötvössel" : "🪙 Tartalékoddal",
-              label: "Beköltözöm egy IV. Béla által kiváltságokkal támogatott szabad városba, és műhelyt nyitok.",
-              apply: () => ({
-                hp: 0, food: 0, silver: 0,
-                endingId: "varosi_polgar",
-                outcome: "A királyi kiváltságok alatt felvirágzó városban szabad polgár és önálló mesterember lettél!",
-                fact: "IV. Béla az újjáépítés során erősen támogatta a városokat, és [[kiváltságokat|kivaltsag]] (szabadságjogokat) adott nekik.",
-                next: "FINISH"
-              })
-            });
-          }
-
-          // 3. Királyi szerviens (kisnemes)
-          if (st.inventory.includes("cimeres_irat") || st.inventory.includes("latin_level") || st.allies.includes("szerzetes") || st.allies.includes("kun")) {
-            opts.push({
-              id: "end_serviens",
-              tag: "⚔️ Érdemeiddel / útitársaddal",
-              label: "Királyi szerviensnek szegődöm: saját kis birtokot kérek a király közvetlen szolgálatáért.",
-              apply: () => ({
-                hp: 0, food: 0, silver: 0,
-                endingId: "szerviens",
-                outcome: "Az elnéptelenedett királyi földekből kis birtokot kaptál: szabad királyi szerviens (kisnemes) lettél!",
-                fact: "A királyi [[szerviensek|szerviens]] csak a királynak tartoztak katonai szolgálattal, és ebből a rétegből alakult ki a kisnemesség.",
-                next: "FINISH"
-              })
-            });
-          }
-
-          // 4. Szabad telepes gazda
-          if (st.silver >= 3 || st.allies.includes("csalad")) {
-            opts.push({
-              id: "end_farmer",
-              label: "Saját telket és szántóföldet alapítok a betelepített új falvak egyikében.",
-              apply: () => ({
-                hp: 0, food: 0, silver: 0,
-                endingId: "szabad_gazda",
-                outcome: "Békés, önálló életet kezdesz a felvirágzó új faluban – tisztes gazdaként építed újjá a szülőföldedet.",
-                fact: "IV. Béla betelepítésekkel és adókedvezményekkel segítette az elpusztult falvak újjáéledését.",
-                next: "FINISH"
-              })
-            });
-          }
-
-          // 5. Főúri magánhadsereg szolgája
-          opts.push({
-            id: "end_lord_servant",
-            label: "Nincs elég tartalékom önálló élethez: beállok egy megerősödött nagybirtokos főúr szolgálatába.",
-            apply: () => ({
-              hp: 0, food: 0, silver: 0,
-              endingId: "fouri_szolga",
-              outcome: "Túléltél mindent, de a nagybirtokosok kővárai árnyékában egy hatalmas főúr függő szolgájaként folytatod az életed.",
-              fact: "Már IV. Béla uralma alatt elkezdődött a nagybirtokos főurak hatalmának erősödése, mert saját kővárakat és [[magánhadseregeket|fouri_sereg]] hozhattak létre.",
-              next: "FINISH"
-            })
           });
 
           return opts;
@@ -2269,73 +1986,71 @@
     };
 
     /* ==========================================================================
-       6. TÚLÉLŐ POZÍCIÓK ÉS BUKÁS-BEFEJEZÉSEK (NEM VÉRES, KRÓNIKASZERŰ)
+       6. 1245-ÖS POZÍCIÓ-LÉTRA, BEFEJEZÉSEK ÉS TÚLÉLŐNAPLÓ
        ========================================================================== */
     const RANK_LADDER = [
-      { id: "varnagy",       label: "🏰 Királyi kővár várnagya", sub: "Új kővár parancsnoka" },
-      { id: "varosi_polgar", label: "⚒️ Kiváltságos városi polgár", sub: "Szabad királyi város mestere" },
-      { id: "szerviens",     label: "⚔️ Királyi szerviens (kisnemes)", sub: "Önálló kisbirtokos harcos" },
-      { id: "szabad_gazda",  label: "🌾 Szabad telepes gazda", sub: "Újjáépített falu gazdája" },
-      { id: "fouri_szolga",  label: "⛓️ Nagybirtokos főúr szolgája", sub: "Főúri függésbe került túlélő" }
+      { id: "varnagy",        label: "🏰 Királyi kővár várnagya", sub: "Új hegyi erődítmény parancsnoka" },
+      { id: "kiralyi_lovag",  label: "⚔️ Királyi páncélos lovag", sub: "IV. Béla megbecsült harcosa" },
+      { id: "varosi_polgar",  label: "🏙️ Szabad városi polgár", sub: "Kőfallal védett királyi város mestere" },
+      { id: "szabad_gazda",   label: "🌾 Újjáépítő szabad gazda", sub: "Újra felvirágzó falu alapítója" },
+      { id: "fouri_szolga",   label: "🔨 Főúri vár szolgája", sub: "Túlélted a vészt, de egy nagyúr alá kerültél" }
     ];
 
     const ENDINGS = {
       varnagy: {
-        title: "🏰 A királyi kővár várnagya",
-        story: "Egyszerű várkatonaként élted túl Muhit és a dermesztő telet. Kitartásodért és megbízhatóságodért IV. Béla egy új határ menti kővár őrzését bízta rád – az újjáépített ország egyik támasza lettél."
+        title: "🏰 Királyi kővár várnagya",
+        story: "Egyszerű várkatonaként indultál 1240 karácsonyán, de a muhi csata és a kemény tél hőseként egy új kővár parancsnoka lettél. Amikor évtizedekkel később újra tatárok próbálkoztak, a te várad falairól is visszaverték őket!"
+      },
+      kiralyi_lovag: {
+        title: "⚔️ Királyi páncélos lovag",
+        story: "Bátorságoddal és hűségeddel kiérdemelted a király bizalmát. IV. Béla megújult lovagi seregének tagjaként vigyázod az újjáépített Magyarország békéjét."
       },
       varosi_polgar: {
-        title: "⚒️ Kiváltságos városi polgár",
-        story: "Az elásott tartalékod és az esztergomi kapcsolataid új utat nyitottak. Egy kőfallal védett, királyi kiváltságokkal bíró városban saját műhelyt alapítottál, és szabad polgárként élsz tovább."
-      },
-      szerviens: {
-        title: "⚔️ Királyi szerviens (kisnemes)",
-        story: "A muhi csata és a menekülés során szerzett érdemeidért a király önálló kis birtokkal jutalmazott. Többé nem egyszerű várnép vagy, hanem szabad királyi szerviens."
+        title: "🏙️ Szabad városi polgár",
+        story: "A háború borzalmai után a tudásodra és szorgalmadra alapoztál. A király által alapított, kőfallal védett új városban szabad polgárként és elismert mesterként élsz tovább."
       },
       szabad_gazda: {
-        title: "🌾 Szabad telepes gazda",
-        story: "Túléltél egy világégést, és visszatérve nem adtad fel a reményt. Az újjáépített falvak egyikében békés, önálló gazdaságot teremtettél."
+        title: "🌾 Újjáépítő szabad gazda",
+        story: "Túléltél csatát, éhínséget és kemény telet, majd hazatérve újra felépítetted szülőfaludat. A megmaradt családokkal és új telepesekkel újra kalász ring a földeken."
       },
       fouri_szolga: {
-        title: "⛓️ Nagybirtokos főúr szolgája",
-        story: "A legfontosabb sikerült: életben maradtál 1241–42 poklában. Tartalék és királyi igazolás nélkül azonban a tatárjárás után megerősödő főurak egyikének szolgálatába kerültél."
+        title: "🔨 Főúri vár szolgája",
+        story: "Életben maradtál a magyar történelem egyik legsötétebb évében – ez önmagában nagy győzelem. Tartalék híján egy erős nagyúr kővárának védelmében dolgozol tovább."
       }
     };
 
     const FAIL_ENDINGS = {
-      fogsag_muhi: {
-        tag: "Tatár fogság • 1241. április",
-        title: "⛓️ Fogságba hurcolva Muhinál",
-        story: "A szorosan felvert szekértábor csapdájából nem sikerült kitörnöd. A tatárok sok más fogollyal együtt keletre hajtottak – évekre elszakadtál a hazádtól."
+      muhi_halal: {
+        tag: "1241. április 11. • Muhi",
+        title: "🔥 A muhi szekérvár csapdája",
+        story: "A szűk szekérvárban nem volt hová menekülni a tatár nyílzápor és tűz elől. Sokan estek el így a Sajó partján 1241 tavaszán."
       },
-      fogsag_esztergom: {
-        tag: "Tatár fogság • 1241–42",
-        title: "⛓️ Elfogva Esztergom falain kívül",
-        story: "A kővár falain kívül a tatár őrszemek észrevettek és elfogtak. Bár az életed megmaradt, rabszolgaként hurcoltak el a tatár sereg nyomában."
-      },
-      fogsag_duna: {
-        tag: "Tatár fogság • 1241/42 tele",
-        title: "⛓️ Utolérve a befagyott Duna után",
-        story: "A nyílt országúton egy tatár lovascsapat bekerítette a menekülőket. A tavaszi kivonuláskor rabságba hurcoltak keletre."
+      jegbeszakadas: {
+        tag: "1242. kora tavasz • Duna",
+        title: "❄️ Beszakadt a tavaszi jég",
+        story: "A megindult tavaszi olvadásban elvékonyodott a Duna jégpáncélja. A jeges áradat elnyelte a siető vándort még a tatárok kivonulása előtt."
       },
       fagy_tel: {
-        tag: "Téli fagy • 1241/42",
-        title: "❄️ A kemény tél áldozata",
-        story: "Meleg ruha és élelem nélkül a dermesztő 1241/42-es tél erősebbnek bizonyult. Sok más korabeli menekülőhöz hasonlóan a fagy és az éhínség állított meg."
+        tag: "1241–1242 kemény tele",
+        title: "🥶 Legyőzött a téli fagy és éhínség",
+        story: "A szokatlanul kemény télen élelem és meleg ruha nélkül elfogyott az utolsó erőd is. A tatárjárás idején a fagy és az éhínség legalább annyi életet követelt, mint a harcok."
       },
       kimerules: {
-        tag: "Kimerülés • 1241–42",
-        title: "🕯️ Kimerült az erőd az úton",
-        story: "A muhi csata sebei, a hosszú menekülés és az éhezés felemésztették az utolsó erődet is. A tatárjárás viharát sajnos nem sikerült túlélned."
+        tag: "1241 • A vész áldozata",
+        title: "🕯️ Elhagyott az erőd a menekülésben",
+        story: "A csatában és az erdőkben szerzett sebek, valamint a kimerültség erősebbnek bizonyultak. A falu harangja sok bátor várkatonáért szólt 1241-ben."
       }
     };
 
     const JOURNAL_ITEMS = [
-      { id: "otthon", title: "1240: Hadba hívás és elásott kincsek", note: "A Siralmas ének szerint 1240 karácsonyán hívták hadba a várkatonákat; sokan elásták értékeiket a támadás előtt." },
-      { id: "tabor", title: "1241 tavasza: A kunok elűzése", note: "Vezérük megölése után a befogadott kunok kivonultak az országból, így IV. Béla egyedül maradt." },
-      { id: "muhi", title: "1241. április: A muhi csata", note: "Batu kán serege a Sajó gázlóin átkelve bekerítette a szűk magyar tábort; a király megmenekült." },
-      { id: "tel", title: "1241/42 tele: Befagyott Duna és kővárak", note: "A kemény télen a tatárok átkeltek a befagyott Dunán; csak az erős kővárak (pl. Esztergom) tudtak ellenállni." },
-      { id: "ujjaepites", title: "1242+: A második honalapítás", note: "A tatárok kivonulása után IV. Béla kővárakat építtetett, városokat támogatott, visszahívta a kunokat, de megerősödtek a főurak is." }
+      { id: "otthon", title: "1240 karácsonya • Elásott kincsek", note: "Julianus barát híre után IV. Béla hadba hívta az országot; sok család a földbe rejtette ezüstjét." },
+      { id: "kunok", title: "1241. március • A kunok elvonulása", note: "Kötöny kun fejedelem meggyilkolása miatt a 40 ezer harcedzett kun kivonult a csata előtt." },
+      { id: "muhi", title: "1241. április • A muhi csata", note: "Batu kán bekerítette a szűk magyar szekérvárat a Sajónál; Kálmán herceg hősiesen harcolt, IV. Béla elmenekült." },
+      { id: "menekules", title: "Menekülés három irányba", note: "A túlélők a hegyi erdőkbe, a kevés kővárba (pl. Esztergom) vagy a Dunántúlon át Dalmáciába menekültek." },
+      { id: "nyar", title: "1241 nyara • Bújkálás és várvédelem", note: "A nyílt falvak elpusztultak, de a vastag falú kővárak és a sűrű erdők menedéket adtak." },
+      { id: "tel", title: "1241–1242 tele • Befagyott Duna", note: "A kemény télen a tatárok átkeltek a befagyott Dunán és Trau szigetéig üldözték a királyt." },
+      { id: "hazateres", title: "1242 tavasza • A tatárok kivonulása", note: "A tatárok váratlanul elvonultak, de az ország romokban állt és éhínség pusztított." },
+      { id: "ujjaepites", title: "1243–1245 • A második honalapítás", note: "IV. Béla kővárakat építtetett, fallal védett városokat alapított, visszahívta a kunokat és telepeseket hozott." }
     ];
 
     /* ==========================================================================
@@ -2400,10 +2115,11 @@
     }
 
     /* ==========================================================================
-       8. ÁLLAPOTKEZELÉS, FISHER–YATES KEVERÉS ÉS MENTÉS
+       8. ÁLLAPOTKEZELÉS, FISHER–YATES KEVERÉS, MENTÉS ÉS NAPLÓZÁS
        ========================================================================== */
     const SAVE_KEY = "tatarjaras_jatek_v1_state";
     const SNI_KEY = "tatarjaras_jatek_v1_sni";
+    const RUNS_KEY = "tatarjaras_jatek_v1_runs";
 
     function shuffleArray(arr) {
       const copy = arr.slice();
@@ -2416,24 +2132,26 @@
 
     function createFreshState() {
       return {
-        version: 2,
+        version: 3,
         screen: "start", // start | scene | feedback | fail | victory
         playerName: "Várkatona",
         chapterIndex: 0,
         sceneId: "falu_1240",
-        hp: 4,
+        hp: 5,
         maxHp: 5,
-        food: 1,
-        silver: 3,
+        food: 2,
+        silver: 2,
         buriedSilver: 0,
         inventory: [],
         allies: [],
         visitedPlaces: [],
         flags: {},
+        decisions: [],
         optionOrders: {},
         lastFeedback: null,
         endingId: null,
-        failId: null
+        failId: null,
+        runRecorded: false
       };
     }
 
@@ -2455,11 +2173,77 @@
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.version === 2 && typeof parsed.hp === "number" && Array.isArray(parsed.inventory)) {
+        if (parsed && parsed.version === 3 && typeof parsed.hp === "number" && Array.isArray(parsed.inventory)) {
+          if (!Array.isArray(parsed.allies)) parsed.allies = [];
+          if (!Array.isArray(parsed.decisions)) parsed.decisions = [];
+          if (typeof parsed.buriedSilver !== "number") parsed.buriedSilver = 0;
+          if (typeof parsed.runRecorded !== "boolean") parsed.runRecorded = false;
           return parsed;
         }
       } catch (e) {}
       return null;
+    }
+
+    function loadRuns() {
+      try {
+        const raw = localStorage.getItem(RUNS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordRun(isFail, resultTitle) {
+      if (state.runRecorded) return;
+      state.runRecorded = true;
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      const routeNames = {
+        erdo: "Északi erdők",
+        esztergom: "Esztergom kővára",
+        dunantul: "Dunántúl → Dalmácia"
+      };
+      const branchLabel = routeNames[state.flags.escapeRoute] || "Muhi előtt";
+      const itemsText = state.inventory.map(id => ITEMS[id] ? ITEMS[id].name : id).join(", ");
+      const alliesText = state.allies.map(id => ALLIES[id] ? ALLIES[id].name : id).join(", ");
+
+      const entry = {
+        t: timestamp,
+        g: "1241: Túlélés a tatárjárásban",
+        n: state.playerName || "Várkatona",
+        b: branchLabel,
+        r: resultTitle,
+        ok: !isFail,
+        s: `Erő: ${state.hp}/${state.maxHp} | Élelem: ${state.food} | Ezüst: ${state.silver}`,
+        it: [
+          itemsText ? "Tárgyak: " + itemsText : "",
+          alliesText ? "Útitársak: " + alliesText : ""
+        ].filter(Boolean).join(" | "),
+        d: (state.decisions || []).join(" → ")
+      };
+
+      try {
+        const runs = loadRuns();
+        runs.unshift(entry);
+        if (runs.length > MAX_LOCAL_RUNS) runs.length = MAX_LOCAL_RUNS;
+        localStorage.setItem(RUNS_KEY, JSON.stringify(runs));
+      } catch (e) {}
+
+      if (GOOGLE_SHEET_WEBHOOK_URL) {
+        try {
+          fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(entry)
+          }).catch(() => {});
+        } catch (e) {}
+      }
     }
 
     function markVisited(placeId) {
@@ -2487,7 +2271,7 @@
     }
 
     /* ==========================================================================
-       9. HUD RENDERELÉSE
+       9. TÚLÉLŐ HUD ÉS FŐ RENDERELŐ
        ========================================================================== */
     const hudGamePart = document.getElementById("hud-game-part");
     const mainArea = document.getElementById("main-area");
@@ -2499,9 +2283,13 @@
       }
       hudGamePart.style.display = "block";
 
-      const sc = SCENES[state.sceneId] || SCENES.falu_1240;
-      const seasonText = state.screen === "victory" ? "🌸 1245 • Új élet" : sc.season;
-      const seasonCls = state.screen === "victory" ? "season-spring" : (sc.seasonCls || "");
+      const sc = SCENES[state.sceneId];
+      const seasonText = state.screen === "victory"
+        ? "🏰 1245 • Újjáépített ország"
+        : (sc ? sc.season : "🛡️ 1241 • Tatárjárás");
+      const seasonCls = state.screen === "victory"
+        ? "season-spring"
+        : (sc && sc.seasonCls ? sc.seasonCls : "");
 
       let heartsStr = "";
       for (let i = 0; i < state.maxHp; i++) {
@@ -2510,27 +2298,31 @@
 
       const itemChips = state.inventory.map(id => {
         const it = ITEMS[id];
-        return it ? `<button type="button" class="chip-btn" data-show-item="${id}">${it.emoji} ${escapeHtml(it.name)}</button>` : "";
+        if (!it) return "";
+        return `<button type="button" class="chip-btn" data-hud-item="${id}">${it.emoji} ${escapeHtml(it.name)}</button>`;
       }).join("");
 
       const allyChips = state.allies.map(id => {
         const al = ALLIES[id];
-        return al ? `<button type="button" class="chip-btn chip-ally" data-show-ally="${id}">${al.emoji} ${escapeHtml(al.name)}</button>` : "";
+        if (!al) return "";
+        return `<button type="button" class="chip-btn chip-ally" data-hud-ally="${id}">${al.emoji} ${escapeHtml(al.name)}</button>`;
       }).join("");
 
       const stashChip = state.buriedSilver > 0
-        ? `<span class="chip-btn chip-stash" title="1242-ben hazatérve kiásható">⛏️ Elásott ezüst (${state.buriedSilver})</span>`
+        ? `<span class="chip-btn chip-stash" title="Elásott ezüst a falusi templomnál">⛏️ Elásva: ${state.buriedSilver} 🪙</span>`
         : "";
 
       const eatBtn = (state.screen === "scene" && state.food > 0 && state.hp < state.maxHp)
         ? `<button type="button" id="btn-eat-food" class="chip-btn chip-eat">🥖 Evés (+1 ❤️)</button>`
         : "";
 
+      const hasAnyChips = itemChips || allyChips || stashChip || eatBtn;
+
       hudGamePart.innerHTML = `
         <div class="surv-hud">
           <div class="season-bar ${seasonCls}">
-            <span>${seasonText}</span>
-            <span>${state.allies.length > 0 ? `👥 Társak: ${state.allies.length}` : "Egyedül az úton"}</span>
+            <span>${escapeHtml(seasonText)}</span>
+            <span>${escapeHtml(state.playerName)}</span>
           </div>
           <div class="hud-stats-grid">
             <div class="hud-box ${state.hp <= 2 ? "low-alert" : ""}">
@@ -2548,28 +2340,25 @@
           </div>
           <div class="pack-and-allies">
             <span class="hud-label">🎒</span>
-            ${itemChips || `<span style="color:var(--text-muted);">Nincs tárgy</span>`}
-            ${allyChips}
-            ${stashChip}
-            ${eatBtn}
+            ${hasAnyChips ? `${itemChips}${allyChips}${stashChip}${eatBtn}` : `<span style="color:var(--text-muted);">Üres tarisznya</span>`}
           </div>
         </div>
       `;
 
-      document.querySelectorAll("[data-show-item]").forEach(b => {
-        b.addEventListener("click", () => {
+      document.querySelectorAll("[data-hud-item]").forEach(btn => {
+        btn.addEventListener("click", () => {
           playTone("click");
-          const itemId = b.getAttribute("data-show-item");
+          const itemId = btn.getAttribute("data-hud-item");
           const it = ITEMS[itemId];
           if (it) openItemModal(itemId, it);
         });
       });
 
-      document.querySelectorAll("[data-show-ally]").forEach(b => {
-        b.addEventListener("click", () => {
+      document.querySelectorAll("[data-hud-ally]").forEach(btn => {
+        btn.addEventListener("click", () => {
           playTone("click");
-          const al = ALLIES[b.getAttribute("data-show-ally")];
-          if (al) openInfoModal(`${al.emoji} ${al.name}`, al.desc);
+          const al = ALLIES[btn.getAttribute("data-hud-ally")];
+          if (al) openInfoModal(`${al.emoji} ${al.name} (Útitárs)`, al.desc);
         });
       });
 
@@ -2587,9 +2376,6 @@
       }
     }
 
-    /* ==========================================================================
-       10. KÉPERNYŐK RENDERELÉSE
-       ========================================================================== */
     function render(noScroll) {
       renderHUD();
       if (!noScroll) {
@@ -2604,6 +2390,9 @@
       bindGlossaryClicks();
     }
 
+    /* ==========================================================================
+       10. KÉPERNYŐK RENDERELÉSE
+       ========================================================================== */
     function renderStart() {
       const saved = loadState();
       const continueHtml = saved
@@ -2624,9 +2413,10 @@
         ${continueHtml}
 
         <label for="player-name-input" style="font-weight:700; font-size:0.9rem; display:block; margin-bottom:5px;">
-          Neved a zárókártyához (nem kötelező):
+          Neved a zárókártyához (kötelező):
         </label>
-        <input id="player-name-input" class="input-box" type="text" maxlength="24" placeholder="Pl. Bálint vagy Eszter" value="${state.playerName === "Várkatona" ? "" : escapeHtml(state.playerName)}" />
+        <input id="player-name-input" class="input-box" type="text" maxlength="24" required placeholder="Írd be a neved (pl. Bálint vagy Eszter)" value="${state.playerName === "Várkatona" ? "" : escapeHtml(state.playerName)}" />
+        <p id="name-error" style="display:none; color:var(--danger); font-size:0.86rem; font-weight:700; margin:-8px 0 12px;">⚠️ Az induláshoz kérlek, add meg a neved!</p>
 
         <button type="button" id="btn-start" class="btn-primary">Indulás 1240 karácsonyán →</button>
       `;
@@ -2639,11 +2429,29 @@
         });
       }
 
+      const nameInputEl = document.getElementById("player-name-input");
+      const nameErrorEl = document.getElementById("name-error");
+
+      nameInputEl.addEventListener("input", () => {
+        if (nameInputEl.value.trim()) {
+          nameErrorEl.style.display = "none";
+          nameInputEl.style.borderColor = "";
+        }
+      });
+
       document.getElementById("btn-start").addEventListener("click", () => {
+        const nameInput = nameInputEl.value.trim();
+        if (!nameInput) {
+          playTone("bad");
+          nameErrorEl.style.display = "block";
+          nameInputEl.style.borderColor = "var(--danger)";
+          nameInputEl.focus();
+          showToast("Kérlek, add meg a neved az induláshoz!");
+          return;
+        }
         playTone("good");
-        const nameInput = document.getElementById("player-name-input").value.trim();
         state = createFreshState();
-        state.playerName = nameInput || "Várkatona";
+        state.playerName = nameInput;
         state.screen = "scene";
         state.sceneId = "falu_1240";
         state.chapterIndex = 0;
@@ -2744,7 +2552,7 @@
       });
     }
 
-    // 4. ÁLLOMÁS – KATTINTHATÓ MENEKÜLÉSI TÉRKÉP (3 VALÓDI ÁG)
+    // 5. ÁLLOMÁS – KATTINTHATÓ MENEKÜLÉSI TÉRKÉP (3 VALÓDI ÁG)
     function renderEscapeMap(sc) {
       const orderKey = "escape_routes";
       if (!state.optionOrders[orderKey]) {
@@ -2779,35 +2587,30 @@
         <div class="map-container">
           <svg viewBox="0 0 360 198" style="width:100%; height:auto; display:block;" role="img" aria-label="Menekülési útvonalak Muhi után">
             <rect width="360" height="198" rx="10" fill="#EAE2CE"/>
-            <!-- Duna és Tisza -->
             <path d="M120 44 Q146 66 146 112 Q144 156 160 194" stroke="#5C90B0" stroke-width="6" fill="none"/>
             <path d="M276 34 Q244 96 232 178" stroke="#75A6C2" stroke-width="4" fill="none"/>
             <text x="136" y="176" text-anchor="end" font-size="9" font-weight="700" fill="#2B5673">Duna</text>
-            <!-- Muhi kiindulópont -->
             <circle cx="272" cy="58" r="7" fill="#A11C1C"/>
             <text x="292" y="61" font-size="10" font-weight="700" fill="#A11C1C">MUHI 🔥</text>
 
-            <!-- A: Északi erdők -->
             <g class="map-route-btn" data-esc-svg="erdo">
-              <path d="M266 54 Q238 28 198 30" stroke="${selectedEscapeId === 'erdo' ? '#2b4459' : '#9a6c12'}" stroke-width="3" stroke-dasharray="5 3" fill="none"/>
-              <circle cx="192" cy="30" r="15" fill="${selectedEscapeId === 'erdo' ? '#2b4459' : '#f8f4eb'}" stroke="#7f2020" stroke-width="2.2"/>
-              <text x="192" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="${selectedEscapeId === 'erdo' ? '#fff' : '#7f2020'}">${letterById.erdo}</text>
+              <path d="M266 54 Q238 28 198 30" stroke="${selectedEscapeId === "erdo" ? "#2b4459" : "#9a6c12"}" stroke-width="3" stroke-dasharray="5 3" fill="none"/>
+              <circle cx="192" cy="30" r="15" fill="${selectedEscapeId === "erdo" ? "#2b4459" : "#f8f4eb"}" stroke="#7f2020" stroke-width="2.2"/>
+              <text x="192" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="${selectedEscapeId === "erdo" ? "#fff" : "#7f2020"}">${letterById.erdo}</text>
               <text x="192" y="12" text-anchor="middle" font-size="9.5" font-weight="700" fill="#211a15">Északi erdők</text>
             </g>
 
-            <!-- B: Esztergom kővára -->
             <g class="map-route-btn" data-esc-svg="esztergom">
-              <path d="M264 62 Q212 80 152 80" stroke="${selectedEscapeId === 'esztergom' ? '#2b4459' : '#9a6c12'}" stroke-width="3" stroke-dasharray="5 3" fill="none"/>
-              <circle cx="146" cy="80" r="15" fill="${selectedEscapeId === 'esztergom' ? '#2b4459' : '#f8f4eb'}" stroke="#7f2020" stroke-width="2.2"/>
-              <text x="146" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="${selectedEscapeId === 'esztergom' ? '#fff' : '#7f2020'}">${letterById.esztergom}</text>
+              <path d="M264 62 Q212 80 152 80" stroke="${selectedEscapeId === "esztergom" ? "#2b4459" : "#9a6c12"}" stroke-width="3" stroke-dasharray="5 3" fill="none"/>
+              <circle cx="146" cy="80" r="15" fill="${selectedEscapeId === "esztergom" ? "#2b4459" : "#f8f4eb"}" stroke="#7f2020" stroke-width="2.2"/>
+              <text x="146" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="${selectedEscapeId === "esztergom" ? "#fff" : "#7f2020"}">${letterById.esztergom}</text>
               <text x="90" y="84" text-anchor="middle" font-size="9.5" font-weight="700" fill="#211a15">Esztergom 🏰</text>
             </g>
 
-            <!-- C: Dunántúl -> Dalmácia -->
             <g class="map-route-btn" data-esc-svg="dunantul">
-              <path d="M264 66 Q204 128 84 148" stroke="${selectedEscapeId === 'dunantul' ? '#2b4459' : '#9a6c12'}" stroke-width="3" stroke-dasharray="5 3" fill="none"/>
-              <circle cx="76" cy="148" r="15" fill="${selectedEscapeId === 'dunantul' ? '#2b4459' : '#f8f4eb'}" stroke="#7f2020" stroke-width="2.2"/>
-              <text x="76" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="${selectedEscapeId === 'dunantul' ? '#fff' : '#7f2020'}">${letterById.dunantul}</text>
+              <path d="M264 66 Q204 128 84 148" stroke="${selectedEscapeId === "dunantul" ? "#2b4459" : "#9a6c12"}" stroke-width="3" stroke-dasharray="5 3" fill="none"/>
+              <circle cx="76" cy="148" r="15" fill="${selectedEscapeId === "dunantul" ? "#2b4459" : "#f8f4eb"}" stroke="#7f2020" stroke-width="2.2"/>
+              <text x="76" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="${selectedEscapeId === "dunantul" ? "#fff" : "#7f2020"}">${letterById.dunantul}</text>
               <text x="76" y="178" text-anchor="middle" font-size="9.5" font-weight="700" fill="#211a15">Dunántúl → Dalmácia</text>
             </g>
           </svg>
@@ -2824,6 +2627,7 @@
         playTone("click");
         selectedEscapeId = rid;
         renderEscapeMap(sc);
+        bindGlossaryClicks();
       };
 
       document.querySelectorAll("[data-esc-svg]").forEach(el => {
@@ -2837,6 +2641,8 @@
         const chosen = ESCAPE_ROUTES.find(r => r.id === selectedEscapeId);
         if (!chosen) return;
         playTone("good");
+        if (!Array.isArray(state.decisions)) state.decisions = [];
+        state.decisions.push("Menekülés:" + chosen.id);
         state.flags.escapeRoute = chosen.id;
         state.sceneId = chosen.next;
         state.chapterIndex = 5;
@@ -2881,6 +2687,9 @@
 
       if (res.flag) Object.assign(state.flags, res.flag);
       if (res.endingId) state.endingId = res.endingId;
+
+      if (!Array.isArray(state.decisions)) state.decisions = [];
+      state.decisions.push(sc.title.slice(0, 18) + ":" + chosen.id);
 
       state.lastFeedback = {
         choiceLabel: chosen.label,
@@ -2983,6 +2792,10 @@
         story = e.story;
       }
 
+      recordRun(isFail, title);
+      saveState();
+      if (!teacherPanel.classList.contains("hidden")) renderTeacherRuns();
+
       const ladderHtml = RANK_LADDER.map(r => {
         const active = !isFail && state.endingId === r.id;
         return `
@@ -3040,6 +2853,10 @@
         </div>
 
         ${isFail && fb ? `
+          <div class="story-card">
+            <p style="font-size:0.84rem; font-weight:700; color:var(--danger); margin-bottom:4px;">Utolsó döntésed: ${escapeHtml(fb.choiceLabel)}</p>
+            <p style="margin:0;">${formatRichText(fb.outcome)}</p>
+          </div>
           <div class="fact-box">
             <div class="fact-title">📜 Történelmi háttér</div>
             <p style="margin:0; font-size:0.92rem;">${formatRichText(fb.fact)}</p>
@@ -3224,10 +3041,29 @@
 
     const teacherPanel = document.getElementById("teacher-panel");
     const teacherBtnsWrap = document.getElementById("teacher-btns");
+    const runsListEl = document.getElementById("runs-list");
+    const runsCountLabel = document.getElementById("runs-count-label");
 
     function toggleTeacherPanel(forceShow) {
-      if (typeof forceShow === "boolean") teacherPanel.classList.toggle("hidden", !forceShow);
-      else teacherPanel.classList.toggle("hidden");
+      const show = typeof forceShow === "boolean" ? forceShow : teacherPanel.classList.contains("hidden");
+      teacherPanel.classList.toggle("hidden", !show);
+      if (show) renderTeacherRuns();
+    }
+
+    function renderTeacherRuns() {
+      const runs = loadRuns();
+      runsCountLabel.textContent = `Mentett végigjátszások ezen az eszközön: ${runs.length} / ${MAX_LOCAL_RUNS}`;
+      if (runs.length === 0) {
+        runsListEl.innerHTML = "Még nincs befejezett végigjátszás ezen az eszközön.";
+        return;
+      }
+      runsListEl.innerHTML = runs.slice(0, 60).map((r, i) => `
+        <div class="run-entry">
+          <strong>#${runs.length - i} • ${escapeHtml(r.t)} • ${escapeHtml(r.n)}</strong> (${escapeHtml(r.b)})<br>
+          <span>${r.ok ? "✅" : "⚠️"} ${escapeHtml(r.r)} | ${escapeHtml(r.s || "")}</span>
+          ${r.it ? `<div style="opacity:0.82;">🎒 ${escapeHtml(r.it)}</div>` : ""}
+        </div>
+      `).join("");
     }
 
     function initTeacherPanel() {
@@ -3261,6 +3097,7 @@
             state.sceneId = j.sid;
             state.screen = "scene";
             state.failId = null;
+            state.runRecorded = false;
             if (state.hp <= 0) state.hp = 4;
           }
           render();
@@ -3269,10 +3106,42 @@
       });
     }
 
-    document.getElementById("btn-teacher-toggle").addEventListener("click", () => toggleTeacherPanel());
+    let secretClicks = 0;
+    let secretResetTimer = null;
+    document.getElementById("secret-teacher-trigger").addEventListener("click", () => {
+      secretClicks += 1;
+      clearTimeout(secretResetTimer);
+      if (secretClicks >= 5) {
+        secretClicks = 0;
+        toggleTeacherPanel();
+        showToast("Tanári panel megnyitva.");
+      } else {
+        secretResetTimer = setTimeout(() => { secretClicks = 0; }, 3500);
+      }
+    });
+
     document.getElementById("btn-teacher-close").addEventListener("click", () => toggleTeacherPanel(false));
 
-    window.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("btn-export-runs").addEventListener("click", () => {
+      const runs = loadRuns();
+      if (runs.length === 0) {
+        showToast("Nincs mit másolni.");
+        return;
+      }
+      const header = "Időpont\tJáték\tNév\tÁg\tEredmény\tSiker?\tÁllapot\tTárgyak és társak\tDöntések";
+      const rows = runs.map(r =>
+        [r.t, r.g || "1241: Tatárjárás", r.n, r.b, r.r, r.ok ? "Siker" : "Bukás", r.s || "", r.it || "", r.d || ""].join("\t")
+      );
+      copyToClipboard([header, ...rows].join("\n"));
+    });
+
+    document.getElementById("btn-clear-runs").addEventListener("click", () => {
+      try { localStorage.removeItem(RUNS_KEY); } catch (e) {}
+      renderTeacherRuns();
+      showToast("Helyi napló törölve.");
+    });
+
+    function initApp() {
       try {
         if (localStorage.getItem(SNI_KEY) === "1") setSniMode(true);
       } catch (e) {}
@@ -3284,7 +3153,13 @@
       }
 
       render();
-    });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
