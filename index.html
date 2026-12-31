@@ -37,7 +37,7 @@
     }
 
     /* ==========================================================================
-       2. OLVASÁSBARÁT (SNI) MÓD – Magas kontraszt, talpatlan betű, tágas sorköz
+       2. OLVASÁSBARÁT (SNI) MÓD
        ========================================================================== */
     body.sni-mode {
       --bg-page: #f4f6f8;
@@ -91,7 +91,7 @@
 
     .app-shell {
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
       min-height: 100vh;
       margin: 0 auto;
       background-color: var(--bg-card);
@@ -101,7 +101,7 @@
       overflow-x: hidden;
     }
 
-    @media (min-width: 680px) {
+    @media (min-width: 720px) {
       body { padding: 20px 14px; }
       .app-shell {
         min-height: calc(100vh - 40px);
@@ -139,7 +139,7 @@
     .brand-tag {
       font-family: var(--font-heading);
       font-weight: 700;
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       color: var(--accent);
       display: inline-flex;
       align-items: center;
@@ -189,7 +189,7 @@
       border: 1.5px solid var(--border-soft);
       border-left: 5px solid var(--gold);
       border-radius: 0 var(--radius-md) var(--radius-md) 0;
-      padding: 16px;
+      padding: 15px 16px;
     }
 
     .grade-badge {
@@ -207,14 +207,14 @@
     }
 
     .hero-title {
-      font-size: 1.48rem;
+      font-size: 1.44rem;
       color: var(--accent);
       margin-bottom: 6px;
     }
 
     .hero-sub {
       color: var(--text-muted);
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       margin-bottom: 0;
     }
 
@@ -234,7 +234,6 @@
 
     .teacher-banner.hidden { display: none; }
 
-    /* Játékkártyák rácsa (mobilon 1, nagyobb képernyőn 2 oszlop) */
     .games-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -265,7 +264,7 @@
 
     .card-illus {
       width: 100%;
-      height: 124px;
+      height: 120px;
       background-color: var(--bg-panel);
       border-bottom: 1.5px solid var(--border-soft);
       overflow: hidden;
@@ -324,20 +323,20 @@
     }
 
     .card-title {
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       color: var(--accent);
       margin-bottom: 6px;
     }
 
     .card-desc {
-      font-size: 0.92rem;
+      font-size: 0.91rem;
       color: var(--text-main);
       margin-bottom: 12px;
       flex: 1;
     }
 
     .card-stats-preview {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text-muted);
       background-color: var(--bg-panel);
       border-radius: var(--radius-sm);
@@ -351,27 +350,22 @@
       justify-content: center;
       gap: 6px;
       width: 100%;
-      min-height: 50px;
+      min-height: 48px;
       background-color: var(--accent);
       color: #ffffff;
       text-decoration: none;
       border-radius: var(--radius-sm);
-      padding: 12px 14px;
+      padding: 11px 14px;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       transition: background-color 0.15s, transform 0.1s;
     }
 
-    .play-link:hover {
-      background-color: var(--accent-dark);
-    }
-
-    .play-link:active {
-      transform: scale(0.985);
-    }
+    .play-link:hover { background-color: var(--accent-dark); }
+    .play-link:active { transform: scale(0.985); }
 
     /* ==========================================================================
-       5. LÁBLÉC ÉS MODÁLIS TÁJÉKOZTATÓ (ELŐNÉZETI MÓDHOZ)
+       5. LÁBLÉC ÉS MODÁLIS ABLAK (ELŐNÉZETHEZ)
        ========================================================================== */
     .footer-bar {
       padding: 12px 16px;
@@ -451,35 +445,34 @@
     <!-- FŐ TARTALOM -->
     <main class="main-area">
       <section class="hero-box">
-        <span class="grade-badge">5. osztály • Döntésalapú játékok</span>
+        <span class="grade-badge">5. osztály • Történelmi játékok</span>
         <h1 class="hero-title">Válassz történelmi kalandot!</h1>
         <p class="hero-sub">
-          Lépj egy nép vagy város vezetőjének helyébe! Minden döntésed alakítja a történetet.
-          A játék végén a böngésző Vissza gombjával bármikor visszatérhetsz erre az oldalra.
+          Minden döntésed alakítja a történetet. A játék végén a böngésző Vissza gombjával bármikor visszatérhetsz ide.
         </p>
       </section>
 
       <!-- TANÁRI MÓD JELZŐSÁV -->
       <div id="teacher-banner" class="teacher-banner hidden">
-        <span>👩‍🏫 <strong>Tanári mód aktív:</strong> a játékok fejezetugró sávval nyílnak meg.</span>
+        <span><strong>Tanári mód aktív:</strong> a játékok ugrósávval nyílnak meg.</span>
         <button type="button" id="btn-teacher-off" class="pill-btn" style="min-height:34px; padding:4px 10px;">Kikapcsolás</button>
       </div>
 
-      <!-- JÁTÉKKÁRTYÁK HELYE -->
+      <!-- JÁTÉKKÁRTYÁK -->
       <section id="games-grid" class="games-grid" aria-label="Választható történelmi játékok"></section>
     </main>
 
     <!-- LÁBLÉC -->
     <footer class="footer-bar">
-      <span>Tipp: a haladásod automatikusan mentődik ezen az eszközön.</span>
+      <span>A haladásod automatikusan mentődik ezen az eszközön.</span>
       <button type="button" id="btn-teacher-toggle" class="teacher-link-btn">Tanári mód</button>
     </footer>
   </div>
 
-  <!-- ELŐNÉZETI TÁJÉKOZTATÓ ABLAK (csak akkor jelenik meg, ha elszigetelt Preview-ban kattintasz) -->
+  <!-- ELŐNÉZETI TÁJÉKOZTATÓ ABLAK (elszigetelt Preview esetén) -->
   <div id="preview-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
     <div class="modal-card">
-      <h3 id="preview-modal-title" style="color: var(--accent); margin-bottom: 8px;">Átirányítás a játékra</h3>
+      <h3 id="preview-modal-title" style="color: var(--accent); margin-bottom: 8px;">Játék megnyitása</h3>
       <p id="preview-modal-text" style="margin-bottom: 16px;"></p>
       <button type="button" id="preview-modal-close" class="modal-btn">Rendben</button>
     </div>
@@ -487,94 +480,104 @@
 
   <script>
     /* ==========================================================================
-       1. JÁTÉKOK LISTÁJA – Új játék hozzáadásához elég ide beszúrni egy új elemet!
-          Mindkét meglévő játék teljesen érintetlenül, saját fájlban fut.
+       1. JÁTÉKOK LISTÁJA
+          Ha egy játék fájlját még nem töltötted fel GitHubra, állítsd át
+          a sorában a `ready: true` értéket `ready: false`-ra, és elrejti a kártyát.
        ========================================================================== */
     const GAMES = [
       {
         id: "honfoglalas",
+        ready: true,
         era: "Magyar őstörténet",
         title: "Út az Új Hazába – Honfoglaló Törzsfő",
         file: "honfoglalas-jatek.html",
-        desc: "Válassz egyet a 7 magyar törzs közül, és vezesd el népedet Magna Hungaria vidékéről egészen a Kárpát-medencéig!",
-        statsInfo: "Erőforrások: 🐎 Nyáj • 🏹 Harcosok • 🤝 Összetartás",
+        desc: "Válassz egyet a 7 magyar törzs közül, és vezesd el népedet Magna Hungaria vidékéről a Kárpát-medencéig.",
+        statsInfo: "Stratégia: 🐎 Nyáj • 🏹 Harcosok • 🤝 Összetartás",
         saveKey: "honfoglalas_v5_state",
         sniKey: "honfoglalas_v5_sni",
         totalChapters: 8,
-        illus: `<svg viewBox="0 0 400 135" fill="none" role="img" aria-label="Honfoglalás illusztráció"><rect width="400" height="135" fill="#EFE6D4"/><path d="M0 95 Q100 78 200 94 T400 88 V135 H0 Z" fill="#C9B382"/><path d="M0 108 Q160 92 400 110 V135 H0 Z" fill="#8C9E6E"/><circle cx="335" cy="34" r="18" fill="#E6B655"/><path d="M72 98 L112 58 L152 98 Z" fill="#F8F3E8" stroke="#8B1E24" stroke-width="2.5"/><path d="M102 98 V78 H122 V98" fill="#8B1E24"/><path d="M210 100 L242 70 L274 100 Z" fill="#F8F3E8" stroke="#5C493D" stroke-width="2"/><ellipse cx="180" cy="108" rx="10" ry="6" fill="#FFFFFF" stroke="#5C493D" stroke-width="1.5"/><ellipse cx="305" cy="106" rx="11" ry="6" fill="#8C5A32"/></svg>`
+        illus: `<svg viewBox="0 0 400 135" fill="none" role="img" aria-label="Honfoglalás"><rect width="400" height="135" fill="#EFE6D4"/><path d="M0 95 Q100 78 200 94 T400 88 V135 H0 Z" fill="#C9B382"/><path d="M0 108 Q160 92 400 110 V135 H0 Z" fill="#8C9E6E"/><circle cx="335" cy="34" r="18" fill="#E6B655"/><path d="M72 98 L112 58 L152 98 Z" fill="#F8F3E8" stroke="#8B1E24" stroke-width="2.5"/><path d="M102 98 V78 H122 V98" fill="#8B1E24"/><path d="M210 100 L242 70 L274 100 Z" fill="#F8F3E8" stroke="#5C493D" stroke-width="2"/><ellipse cx="180" cy="108" rx="10" ry="6" fill="#FFFFFF" stroke="#5C493D" stroke-width="1.5"/><ellipse cx="305" cy="106" rx="11" ry="6" fill="#8C5A32"/></svg>`
       },
       {
         id: "roma",
+        ready: true,
         era: "Ókori Róma",
         title: "Róma sorsa a kezedben",
         file: "roma-jatek.html",
-        desc: "Irányítsd Rómát a királyság végétől a pun háborúkon és Julius Caesaron át a császárságig! Tartsd egyensúlyban a hatalmat!",
-        statsInfo: "Erőforrások: ⚔️ Légiók • 🏛️ Szenátus • 👥 Köznép",
+        desc: "Irányítsd Rómát a királyság végétől a pun háborúkon és Julius Caesaron át a császárságig.",
+        statsInfo: "Stratégia: ⚔️ Légiók • 🏛️ Szenátus • 👥 Köznép",
         saveKey: "roma_jatek_v2_state",
         sniKey: "roma_jatek_v2_sni",
         totalChapters: 8,
-        illus: `<svg viewBox="0 0 400 135" fill="none" role="img" aria-label="Ókori Róma illusztráció"><rect width="400" height="135" fill="#F1E9DA"/><path d="M0 98 Q130 82 260 95 T400 90 V135 H0 Z" fill="#C9B794"/><rect x="85" y="46" width="230" height="54" fill="#FAF6EE" stroke="#7C1D26" stroke-width="2.5"/><polygon points="72,46 200,14 328,46" fill="#E6DAC4" stroke="#7C1D26" stroke-width="2.5"/><rect x="108" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="158" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="228" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="278" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><text x="200" y="39" text-anchor="middle" font-size="11" font-weight="700" fill="#7C1D26">SPQR</text><rect x="75" y="100" width="250" height="10" fill="#D4C4A8" stroke="#7C1D26" stroke-width="1.5"/></svg>`
+        illus: `<svg viewBox="0 0 400 135" fill="none" role="img" aria-label="Ókori Róma"><rect width="400" height="135" fill="#F1E9DA"/><path d="M0 98 Q130 82 260 95 T400 90 V135 H0 Z" fill="#C9B794"/><rect x="85" y="46" width="230" height="54" fill="#FAF6EE" stroke="#7C1D26" stroke-width="2.5"/><polygon points="72,46 200,14 328,46" fill="#E6DAC4" stroke="#7C1D26" stroke-width="2.5"/><rect x="108" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="158" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="228" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="278" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><text x="200" y="39" text-anchor="middle" font-size="11" font-weight="700" fill="#7C1D26">SPQR</text><rect x="75" y="100" width="250" height="10" fill="#D4C4A8" stroke="#7C1D26" stroke-width="1.5"/></svg>`
+      },
+      {
+        id: "kozepkor",
+        ready: true,
+        era: "Középkor és Iszlám",
+        title: "A Vándor Jobbágy",
+        file: "kozepkor-jatek.html",
+        desc: "Indulj el jobbágyként a lovagváron, kolostoron, városon és Velencén át egészen a Szentföldig.",
+        statsInfo: "Kaland-RPG: ❤️ Erő • 🪙 Ezüst • 🎒 Tarisznya • Piramis",
+        saveKey: "kozepkor_jatek_v1_state",
+        sniKey: "kozepkor_jatek_v1_sni",
+        totalChapters: 9,
+        illus: `<svg viewBox="0 0 400 135" fill="none" role="img" aria-label="Középkor"><rect width="400" height="135" fill="#E6DFC8"/><path d="M0 95 Q120 76 240 92 T400 86 V135 H0 Z" fill="#8C9E69"/><rect x="42" y="68" width="54" height="32" fill="#D9C8A9" stroke="#4A3A28" stroke-width="2"/><polygon points="34,68 69,42 104,68" fill="#9E7012" stroke="#4A3A28" stroke-width="2"/><rect x="172" y="38" width="38" height="58" fill="#C9C0B1" stroke="#2C4364" stroke-width="2"/><rect x="166" y="30" width="50" height="10" fill="#B5AA99" stroke="#2C4364" stroke-width="2"/><path d="M292 92 V46 L314 18 L336 46 V92 Z" fill="#E8E1D1" stroke="#2C4364" stroke-width="2"/><circle cx="314" cy="52" r="8" fill="#8A2424" opacity="0.75"/></svg>`
+      },
+      {
+        id: "arpadkor",
+        ready: true,
+        era: "Árpád-kor (997–1301)",
+        title: "Az Árpádok Tanácsa",
+        file: "arpadkor-jatek.html",
+        desc: "Irányítsd a magyar államot 300 éven át! István vagy Koppány? Nyugati, bizánci, sztyeppei vagy mongol ág 1301-ig.",
+        statsInfo: "Elágazó krónika: ✝️/☦️/🏹 Államrend • 🗺️ Helyzetábrák",
+        saveKey: "arpadkor_jatek_v1_state",
+        sniKey: "arpadkor_jatek_v1_sni",
+        totalChapters: 7,
+        illus: `<svg viewBox="0 0 400 135" fill="none" role="img" aria-label="Árpád-kor"><rect width="400" height="135" fill="#EDE4CE"/><path d="M0 98 Q120 80 240 96 T400 88 V135 H0 Z" fill="#7E945D"/><rect x="46" y="68" width="76" height="36" fill="#E6DAC2" stroke="#5A3E26" stroke-width="2"/><polygon points="38,68 84,42 130,68" fill="#821D23" stroke="#5A3E26" stroke-width="2"/><circle cx="200" cy="54" r="28" fill="#FCF4DF" stroke="#A37414" stroke-width="2.5"/><path d="M178 62 L183 42 L193 52 L200 37 L207 52 L217 42 L222 62 Z" fill="#D4A22A" stroke="#821D23" stroke-width="2"/><rect x="178" y="62" width="44" height="7" rx="2" fill="#821D23"/><rect x="284" y="46" width="32" height="58" fill="#CFC6B7" stroke="#26466B" stroke-width="2"/><rect x="316" y="62" width="46" height="42" fill="#DED6C6" stroke="#26466B" stroke-width="2"/><polygon points="280,46 300,26 320,46" fill="#821D23" stroke="#26466B" stroke-width="2"/></svg>`
+      },
+      {
+        id: "tatarjaras",
+        ready: true,
+        era: "Tatárjárás (1240–1245)",
+        title: "1241: Túlélés a tatárjárásban",
+        file: "tatarjaras-jatek.html",
+        desc: "Királyi várkatonaként éld túl a muhi csatát és a kemény telet, áss el kincset, fogadj be társakat és találd meg a helyed 1242 után.",
+        statsInfo: "Túlélő RPG: ❤️ Erő • 🥖 Élelem • 🪙 Ezüst • 👥 Társak",
+        saveKey: "tatarjaras_jatek_v1_state",
+        sniKey: "tatarjaras_jatek_v1_sni",
+        totalChapters: 9,
+        illus: `<svg viewBox="0 0 400 135" fill="none" role="img" aria-label="Tatárjárás"><rect width="400" height="135" fill="#4C5866"/><path d="M0 90 Q140 76 280 92 T400 84 V135 H0 Z" fill="#5E4D3E"/><rect x="270" y="44" width="38" height="52" fill="#A69C8D" stroke="#241C16" stroke-width="2"/><rect x="308" y="58" width="52" height="38" fill="#B8AE9E" stroke="#241C16" stroke-width="2"/><polygon points="266,44 289,22 312,44" fill="#7F2020" stroke="#241C16" stroke-width="2"/><path d="M48 98 L72 74 L96 98 Z" fill="#7A5A3E" stroke="#241C16" stroke-width="1.8"/><path d="M68 74 Q76 54 88 60 Q98 44 106 58" stroke="#E06336" stroke-width="4.5" stroke-linecap="round"/></svg>`
       }
+      /* --- SABLON 6. JÁTÉK HOZZÁADÁSÁHOZ (vedd ki a megjegyzésből és töltsd ki) ---
+      ,{
+        id: "uj_jatek",
+        ready: true,
+        era: "Témakör",
+        title: "6. játék címe",
+        file: "uj-jatek.html",
+        desc: "Rövid leírás a kártyára.",
+        statsInfo: "Játékmód röviden",
+        saveKey: "uj_jatek_v1_state",
+        sniKey: "uj_jatek_v1_sni",
+        totalChapters: 8,
+        illus: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#EFE6D4"/></svg>`
+      }
+      */
     ];
 
     /* ==========================================================================
-       2. ÁLLAPOT, OLVASÁSBARÁT MÓD SZINKRONIZÁLÁSA ÉS TANÁRI MÓD
+       2. ÁLLAPOT, SNI SZINKRONIZÁLÁS ÉS TANÁRI MÓD
        ========================================================================== */
-    const HUB_SNI_KEY = "tori_jatektar_sni";
+    const HUB_SNI_KEY = "tortenelem_jatektar_sni";
     let teacherMode = window.location.search.includes("tanar=1");
 
-    const btnSni = document.getElementById("btn-sni");
     const gamesGrid = document.getElementById("games-grid");
+    const btnSni = document.getElementById("btn-sni");
     const teacherBanner = document.getElementById("teacher-banner");
     const previewModal = document.getElementById("preview-modal");
     const previewModalText = document.getElementById("preview-modal-text");
-
-    /**
-     * Az Olvasásbarát módot egyszerre menti a főoldalhoz ÉS minden játék saját kulcsához,
-     * így bármelyik játékra kattint a diák, ott is rögtön Olvasásbarát módban indul!
-     */
-    function setSniMode(enabled) {
-      document.body.classList.toggle("sni-mode", enabled);
-      btnSni.classList.toggle("active", enabled);
-      btnSni.setAttribute("aria-pressed", String(enabled));
-      btnSni.textContent = enabled ? "✓ Olvasásbarát" : "Olvasásbarát";
-      try {
-        const val = enabled ? "1" : "0";
-        localStorage.setItem(HUB_SNI_KEY, val);
-        GAMES.forEach(g => {
-          if (g.sniKey) localStorage.setItem(g.sniKey, val);
-        });
-      } catch (e) {}
-    }
-
-    /**
-     * Kiolvassa az adott játék elmentett állását (anélkül, hogy bármit módosítana benne),
-     * hogy a diák lássa, hol tart.
-     */
-    function readGameStatus(game) {
-      try {
-        const raw = localStorage.getItem(game.saveKey);
-        if (!raw) return { label: "Új kaland", cls: "status-new", btnText: "Játék indítása →" };
-        const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.screen || parsed.screen === "start") {
-          return { label: "Új kaland", cls: "status-new", btnText: "Játék indítása →" };
-        }
-        if (parsed.screen === "victory") {
-          return { label: "🏆 Teljesítve", cls: "status-progress", btnText: "Megnyitás / Újrajátszás →" };
-        }
-        if (parsed.screen === "deadend" || parsed.screen === "fail") {
-          return { label: "📜 Befejeződött", cls: "status-new", btnText: "Megnyitás / Újrajátszás →" };
-        }
-        const chNum = Math.min((parsed.chapterIndex || 0) + 1, game.totalChapters);
-        return {
-          label: `▶ ${chNum}. / ${game.totalChapters}. fejezet`,
-          cls: "status-progress",
-          btnText: "Játék folytatása →"
-        };
-      } catch (e) {
-        return { label: "Új kaland", cls: "status-new", btnText: "Játék indítása →" };
-      }
-    }
 
     function escapeHtml(str) {
       return String(str)
@@ -584,34 +587,59 @@
         .replace(/"/g, "&quot;");
     }
 
-    /**
-     * Ellenőrzi, hogy elszigetelt előnézetben (about: / blob: / data:) fut-e az oldal,
-     * ahol a többi HTML-fájl még nincs mellette. GitHub Pages-en (https:) ez mindig false.
-     */
+    function getSavedProgress(game) {
+      try {
+        const raw = localStorage.getItem(game.saveKey);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || parsed.screen === "start") return null;
+        if (parsed.screen === "victory") {
+          return { label: "Teljesítve ✓", btnText: "Eredmény / Új játék →", done: true };
+        }
+        if (parsed.screen === "fail" || parsed.screen === "deadend") {
+          return { label: "Lezárult", btnText: "Eredmény / Új játék →", done: true };
+        }
+        const step = Math.min((parsed.chapterIndex || 0) + 1, game.totalChapters);
+        return {
+          label: `Folyamatban (${step}/${game.totalChapters})`,
+          btnText: `Folytatás (${step}/${game.totalChapters}) →`,
+          done: false
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
     function isIsolatedPreview() {
-      const p = window.location.protocol;
-      return p === "about:" || p === "blob:" || p === "data:";
+      const proto = window.location.protocol;
+      return proto === "about:" || proto === "blob:" || proto === "data:";
     }
 
     function renderGames() {
       teacherBanner.classList.toggle("hidden", !teacherMode);
 
-      gamesGrid.innerHTML = GAMES.map(game => {
-        const status = readGameStatus(game);
-        const href = teacherMode ? `${game.file}?tanar=1` : game.file;
+      const visibleGames = GAMES.filter(g => g.ready !== false);
+
+      gamesGrid.innerHTML = visibleGames.map(g => {
+        const prog = getSavedProgress(g);
+        const statusCls = prog ? "status-progress" : "status-new";
+        const statusText = prog ? prog.label : "Kezdhető";
+        const btnText = prog ? prog.btnText : "Játék indítása →";
+        const href = teacherMode ? `${g.file}?tanar=1` : g.file;
+
         return `
           <article class="game-card">
-            <div class="card-illus decor-only">${game.illus}</div>
+            <div class="card-illus decor-only">${g.illus}</div>
             <div class="card-body">
               <div class="card-meta-row">
-                <span class="era-pill">${escapeHtml(game.era)}</span>
-                <span class="status-pill ${status.cls}">${escapeHtml(status.label)}</span>
+                <span class="era-pill">${escapeHtml(g.era)}</span>
+                <span class="status-pill ${statusCls}">${escapeHtml(statusText)}</span>
               </div>
-              <h2 class="card-title">${escapeHtml(game.title)}</h2>
-              <p class="card-desc">${escapeHtml(game.desc)}</p>
-              <div class="card-stats-preview">${escapeHtml(game.statsInfo)}</div>
-              <a class="play-link" href="${escapeHtml(href)}" data-game-file="${escapeHtml(href)}" data-game-title="${escapeHtml(game.title)}">
-                ${escapeHtml(status.btnText)}
+              <h2 class="card-title">${escapeHtml(g.title)}</h2>
+              <p class="card-desc">${escapeHtml(g.desc)}</p>
+              <div class="card-stats-preview">${escapeHtml(g.statsInfo)}</div>
+              <a class="play-link" href="${escapeHtml(href)}" data-game-file="${escapeHtml(g.file)}" data-game-title="${escapeHtml(g.title)}">
+                ${escapeHtml(btnText)}
               </a>
             </div>
           </article>
@@ -622,19 +650,29 @@
         link.addEventListener("click", (e) => {
           if (isIsolatedPreview()) {
             e.preventDefault();
-            const targetFile = link.getAttribute("data-game-file");
-            const targetTitle = link.getAttribute("data-game-title");
-            previewModalText.innerHTML =
-              `Amikor feltöltöd a fájlokat GitHubra (vagy egy közös mappába teszed őket a gépeden), ez a gomb közvetlenül megnyitja a <strong>${escapeHtml(targetTitle)}</strong> játékot (<code>${escapeHtml(targetFile)}</code>).`;
+            const file = link.getAttribute("data-game-file");
+            const title = link.getAttribute("data-game-title");
+            previewModalText.textContent =
+              `Az éles GitHub Pages oldalon ez a gomb a(z) „${title}” játékot (${file}) nyitja meg. Előnézeti módban csak az egyes fájlok külön-külön futtathatók.`;
             previewModal.classList.remove("hidden");
           }
         });
       });
     }
 
-    /* ==========================================================================
-       3. ESEMÉNYKEZELŐK ÉS INDÍTÁS
-       ========================================================================== */
+    function setSniMode(enabled) {
+      document.body.classList.toggle("sni-mode", enabled);
+      btnSni.classList.toggle("active", enabled);
+      btnSni.setAttribute("aria-pressed", String(enabled));
+      btnSni.textContent = enabled ? "✓ Olvasásbarát" : "Olvasásbarát";
+      try {
+        localStorage.setItem(HUB_SNI_KEY, enabled ? "1" : "0");
+        GAMES.forEach(g => {
+          if (g.sniKey) localStorage.setItem(g.sniKey, enabled ? "1" : "0");
+        });
+      } catch (e) {}
+    }
+
     btnSni.addEventListener("click", () => {
       setSniMode(!document.body.classList.contains("sni-mode"));
     });
@@ -663,16 +701,11 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       try {
-        const sniSaved =
-          localStorage.getItem(HUB_SNI_KEY) === "1" ||
-          GAMES.some(g => g.sniKey && localStorage.getItem(g.sniKey) === "1");
-        if (sniSaved) setSniMode(true);
+        if (localStorage.getItem(HUB_SNI_KEY) === "1") setSniMode(true);
       } catch (e) {}
-
       renderGames();
     });
 
-    // Ha a diák a böngésző Vissza gombjával tér vissza a játékból, frissüljenek az állapotjelzők
     window.addEventListener("pageshow", () => {
       renderGames();
     });
