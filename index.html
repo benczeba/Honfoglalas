@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Történelem Játéktár – 5. osztály</title>
+  <title>Történelem Játéktár – 5–6. osztály</title>
   <style>
     /* ==========================================================================
        1. ALAP DESIGN TOKENEK (Meleg pergamen, múzeumi arany, bordó, olajzöld)
@@ -234,6 +234,76 @@
 
     .teacher-banner.hidden { display: none; }
 
+    /* Osztályszűrő sáv és évfolyam-szekciók */
+    .grade-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      background-color: var(--bg-panel);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: var(--font-body);
+      cursor: pointer;
+      min-height: 40px;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .filter-pill:hover {
+      background-color: var(--bg-panel-hover);
+      border-color: var(--accent);
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .grade-sections-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .grade-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .grade-section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 7px;
+      border-bottom: 2px solid var(--border-soft);
+    }
+
+    .grade-section-title {
+      font-size: 1.18rem;
+      color: var(--accent);
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .grade-section-sub {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
     .games-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -264,7 +334,7 @@
 
     .card-illus {
       width: 100%;
-      height: 120px;
+      height: 142px;
       background-color: var(--bg-panel);
       border-bottom: 1.5px solid var(--border-soft);
       overflow: hidden;
@@ -373,28 +443,17 @@
       background-color: var(--bg-panel);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      justify-content: center;
+      text-align: center;
       font-size: 0.82rem;
       color: var(--text-muted);
+      user-select: none;
     }
 
-    .teacher-link-btn {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-family: var(--font-body);
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 6px 8px;
-      border-radius: 8px;
-    }
-
-    .teacher-link-btn:hover {
-      background-color: var(--bg-panel-hover);
-      color: var(--text-main);
+    .secret-footer-trigger {
+      cursor: default;
+      display: inline-block;
+      padding: 2px 6px;
     }
 
     .modal-backdrop {
@@ -445,10 +504,10 @@
     <!-- FŐ TARTALOM -->
     <main class="main-area">
       <section class="hero-box">
-        <span class="grade-badge">5. osztály • Történelmi játékok</span>
+        <span class="grade-badge">5–6. osztály • Történelmi játékok</span>
         <h1 class="hero-title">Válassz történelmi kalandot!</h1>
         <p class="hero-sub">
-          Minden döntésed alakítja a történetet. A játék végén a böngésző Vissza gombjával bármikor visszatérhetsz ide.
+          A játékok évfolyam szerint szétválasztva, időrendi sorrendben találhatók. A játék végén a böngésző Vissza gombjával bármikor visszatérhetsz ide.
         </p>
       </section>
 
@@ -458,14 +517,21 @@
         <button type="button" id="btn-teacher-off" class="pill-btn" style="min-height:34px; padding:4px 10px;">Kikapcsolás</button>
       </div>
 
-      <!-- JÁTÉKKÁRTYÁK -->
-      <section id="games-grid" class="games-grid" aria-label="Választható történelmi játékok"></section>
+      <!-- OSZTÁLYSZŰRŐ -->
+      <nav id="grade-filter-bar" class="grade-filter-bar" aria-label="Szűrés osztály szerint">
+        <button type="button" class="filter-pill active" data-grade-filter="all" aria-pressed="true">Összes osztály (6)</button>
+        <button type="button" class="filter-pill" data-grade-filter="5" aria-pressed="false">5. osztály (5)</button>
+        <button type="button" class="filter-pill" data-grade-filter="6" aria-pressed="false">6. osztály (1)</button>
+      </nav>
+
+      <!-- ÉVFOLYAMONKÉNTI JÁTÉKKÁRTYÁK -->
+      <div id="games-sections" class="grade-sections-wrap" aria-label="Választható történelmi játékok"></div>
     </main>
 
     <!-- LÁBLÉC -->
+    <!-- LÁBLÉC (Rejtett 5 kattintásos tanári mód belépő) -->
     <footer class="footer-bar">
-      <span>A haladásod automatikusan mentődik ezen az eszközön.</span>
-      <button type="button" id="btn-teacher-toggle" class="teacher-link-btn">Tanári mód</button>
+      <span id="secret-teacher-trigger" class="secret-footer-trigger">A haladásod automatikusan mentődik ezen az eszközön.</span>
     </footer>
   </div>
 
@@ -480,41 +546,44 @@
 
   <script>
     /* ==========================================================================
-       1. JÁTÉKOK LISTÁJA
-          Ha egy játék fájlját még nem töltötted fel GitHubra, állítsd át
-          a sorában a `ready: true` értéket `ready: false`-ra, és elrejti a kártyát.
+       1. ÉVFOLYAMOK ÉS JÁTÉKOK LISTÁJA (IDŐRENDI SORRENDBEN, ÚJÍTOTT ELŐKÉPEKKEL)
        ========================================================================== */
-    const GAMES = [
+    const GRADE_SECTIONS = [
       {
-        id: "honfoglalas",
-        ready: true,
-        era: "Magyar őstörténet",
-        title: "Út az Új Hazába – Honfoglaló Törzsfő",
-        file: "honfoglalas-jatek.html",
-        desc: "Válassz egyet a 7 magyar törzs közül, és vezesd el népedet Magna Hungaria vidékéről a Kárpát-medencéig.",
-        statsInfo: "Stratégia: 🐎 Nyáj • 🏹 Harcosok • 🤝 Összetartás",
-        saveKey: "honfoglalas_v5_state",
-        sniKey: "honfoglalas_v5_sni",
-        totalChapters: 8,
-        illus: `<svg viewBox="0 0 400 135" fill="none" role="img" aria-label="Honfoglalás"><rect width="400" height="135" fill="#EFE6D4"/><path d="M0 95 Q100 78 200 94 T400 88 V135 H0 Z" fill="#C9B382"/><path d="M0 108 Q160 92 400 110 V135 H0 Z" fill="#8C9E6E"/><circle cx="335" cy="34" r="18" fill="#E6B655"/><path d="M72 98 L112 58 L152 98 Z" fill="#F8F3E8" stroke="#8B1E24" stroke-width="2.5"/><path d="M102 98 V78 H122 V98" fill="#8B1E24"/><path d="M210 100 L242 70 L274 100 Z" fill="#F8F3E8" stroke="#5C493D" stroke-width="2"/><ellipse cx="180" cy="108" rx="10" ry="6" fill="#FFFFFF" stroke="#5C493D" stroke-width="1.5"/><ellipse cx="305" cy="106" rx="11" ry="6" fill="#8C5A32"/></svg>`
+        grade: 5,
+        title: "📘 5. osztály",
+        subtitle: "Ókor, középkor és az Árpád-kor (időrendben)"
       },
       {
+        grade: 6,
+        title: "🧭 6. osztály",
+        subtitle: "A nagy földrajzi felfedezések és a korai újkor"
+      }
+    ];
+
+    const GAMES = [
+      /* ------------------- 5. OSZTÁLY (IDŐRENDBEN) ------------------- */
+      {
         id: "roma",
+        grade: 5,
+        order: 1,
         ready: true,
-        era: "Ókori Róma",
+        era: "Ókori Róma • Kr. e. 509 – Kr. u. 2. sz.",
         title: "Róma sorsa a kezedben",
         file: "roma-jatek.html",
-        desc: "Irányítsd Rómát a királyság végétől a pun háborúkon és Julius Caesaron át a császárságig.",
+        desc: "Irányítsd Rómát a királyság végétől a pun háborúkon és Julius Caesaron át egészen a császárság fénykoráig.",
         statsInfo: "Stratégia: ⚔️ Légiók • 🏛️ Szenátus • 👥 Köznép",
         saveKey: "roma_jatek_v2_state",
         sniKey: "roma_jatek_v2_sni",
         totalChapters: 8,
-        illus: `<svg viewBox="0 0 400 135" fill="none" role="img" aria-label="Ókori Róma"><rect width="400" height="135" fill="#F1E9DA"/><path d="M0 98 Q130 82 260 95 T400 90 V135 H0 Z" fill="#C9B794"/><rect x="85" y="46" width="230" height="54" fill="#FAF6EE" stroke="#7C1D26" stroke-width="2.5"/><polygon points="72,46 200,14 328,46" fill="#E6DAC4" stroke="#7C1D26" stroke-width="2.5"/><rect x="108" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="158" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="228" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="278" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><text x="200" y="39" text-anchor="middle" font-size="11" font-weight="700" fill="#7C1D26">SPQR</text><rect x="75" y="100" width="250" height="10" fill="#D4C4A8" stroke="#7C1D26" stroke-width="1.5"/></svg>`
+        illus: `<svg viewBox="0 0 480 172" preserveAspectRatio="xMidYMid slice" fill="none" role="img" aria-label="Ókori Róma"><defs><linearGradient id="idx-rm-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9DC0DA"/><stop offset="65%" stop-color="#F2E6CC"/><stop offset="100%" stop-color="#E5C891"/></linearGradient><linearGradient id="idx-rm-mrb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FCF9F2"/><stop offset="100%" stop-color="#E2D6BE"/></linearGradient></defs><rect width="480" height="172" fill="url(#idx-rm-sky)"/><circle cx="404" cy="36" r="22" fill="#F5CB62"/><circle cx="404" cy="36" r="34" fill="#F5CB62" opacity="0.22"/><path d="M0 124 Q140 96 280 120 T480 112 V172 H0 Z" fill="#92A16D"/><rect x="110" y="64" width="260" height="68" fill="url(#idx-rm-mrb)" stroke="#7E1B24" stroke-width="2.4"/><polygon points="94,64 240,22 386,64" fill="#EAE0CA" stroke="#7E1B24" stroke-width="2.4"/><rect x="134" y="64" width="16" height="68" fill="#EFE6D2" stroke="#AD946B" stroke-width="1.6"/><rect x="184" y="64" width="16" height="68" fill="#EFE6D2" stroke="#AD946B" stroke-width="1.6"/><rect x="280" y="64" width="16" height="68" fill="#EFE6D2" stroke="#AD946B" stroke-width="1.6"/><rect x="330" y="64" width="16" height="68" fill="#EFE6D2" stroke="#AD946B" stroke-width="1.6"/><rect x="220" y="88" width="40" height="44" fill="#5A1118"/><text x="240" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#7E1B24" letter-spacing="2">S·P·Q·R</text><rect x="96" y="132" width="288" height="12" fill="#D5C4A6" stroke="#7E1B24" stroke-width="1.8"/><rect x="86" y="144" width="308" height="10" fill="#C4B190" stroke="#7E1B24" stroke-width="1.6"/></svg>`
       },
       {
         id: "kozepkor",
+        grade: 5,
+        order: 2,
         ready: true,
-        era: "Középkor és Iszlám",
+        era: "Középkor és Iszlám • 7–13. század",
         title: "A Vándor Jobbágy",
         file: "kozepkor-jatek.html",
         desc: "Indulj el jobbágyként a lovagváron, kolostoron, városon és Velencén át egészen a Szentföldig.",
@@ -522,12 +591,29 @@
         saveKey: "kozepkor_jatek_v1_state",
         sniKey: "kozepkor_jatek_v1_sni",
         totalChapters: 9,
-        illus: `<svg viewBox="0 0 400 135" fill="none" role="img" aria-label="Középkor"><rect width="400" height="135" fill="#E6DFC8"/><path d="M0 95 Q120 76 240 92 T400 86 V135 H0 Z" fill="#8C9E69"/><rect x="42" y="68" width="54" height="32" fill="#D9C8A9" stroke="#4A3A28" stroke-width="2"/><polygon points="34,68 69,42 104,68" fill="#9E7012" stroke="#4A3A28" stroke-width="2"/><rect x="172" y="38" width="38" height="58" fill="#C9C0B1" stroke="#2C4364" stroke-width="2"/><rect x="166" y="30" width="50" height="10" fill="#B5AA99" stroke="#2C4364" stroke-width="2"/><path d="M292 92 V46 L314 18 L336 46 V92 Z" fill="#E8E1D1" stroke="#2C4364" stroke-width="2"/><circle cx="314" cy="52" r="8" fill="#8A2424" opacity="0.75"/></svg>`
+        illus: `<svg viewBox="0 0 480 176" preserveAspectRatio="xMidYMid slice" fill="none" role="img" aria-label="Középkor és Iszlám"><defs><linearGradient id="idx-kz-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C9D6DF"/><stop offset="65%" stop-color="#EFE4C8"/><stop offset="100%" stop-color="#E7C891"/></linearGradient><linearGradient id="idx-kz-hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8A9C67"/><stop offset="100%" stop-color="#586B3E"/></linearGradient></defs><rect width="480" height="176" fill="url(#idx-kz-sky)"/><circle cx="386" cy="42" r="24" fill="#F4CC6A" opacity="0.9"/><circle cx="386" cy="42" r="36" fill="#F4CC6A" opacity="0.22"/><path d="M0 118 Q110 84 220 112 T480 102 V176 H0 Z" fill="#A9B388"/><path d="M0 132 Q160 106 320 130 T480 120 V176 H0 Z" fill="url(#idx-kz-hill)"/><path d="M180 176 Q226 144 252 126 Q268 116 290 112 L298 114 Q266 132 246 176 Z" fill="#CBB58A"/><rect x="44" y="102" width="56" height="32" fill="#E3D2B4" stroke="#473625" stroke-width="2"/><polygon points="36,102 72,72 108,102" fill="#9E6E24" stroke="#473625" stroke-width="2"/><rect x="65" y="114" width="14" height="20" fill="#5A3E26"/><rect x="192" y="64" width="44" height="62" fill="#C8BFB0" stroke="#2C4364" stroke-width="2"/><rect x="186" y="54" width="56" height="12" fill="#B5AB9A" stroke="#2C4364" stroke-width="2"/><rect x="194" y="48" width="8" height="8" fill="#B5AB9A" stroke="#2C4364" stroke-width="1.5"/><rect x="210" y="48" width="8" height="8" fill="#B5AB9A" stroke="#2C4364" stroke-width="1.5"/><rect x="226" y="48" width="8" height="8" fill="#B5AB9A" stroke="#2C4364" stroke-width="1.5"/><line x1="214" y1="48" x2="214" y2="32" stroke="#8A2424" stroke-width="2"/><polygon points="214,32 234,37 214,42" fill="#8A2424"/><path d="M324 126 V70 L352 34 L380 70 V126 Z" fill="#EFE8D8" stroke="#2C4364" stroke-width="2"/><circle cx="352" cy="76" r="11" fill="#2C4364" stroke="#9E7012" stroke-width="2"/><circle cx="352" cy="76" r="4" fill="#F4CC6A"/><path d="M398 124 V92 A18 18 0 0 1 434 92 V124 Z" fill="#E8D8B9" stroke="#7E5629" stroke-width="1.8"/></svg>`
+      },
+      {
+        id: "honfoglalas",
+        grade: 5,
+        order: 3,
+        ready: true,
+        era: "Magyar őstörténet • 895–907",
+        title: "Út az Új Hazába – Honfoglaló Törzsfő",
+        file: "honfoglalas-jatek.html",
+        desc: "Válassz egyet a 7 magyar törzs közül, és vezesd el népedet Magna Hungaria vidékéről a Kárpát-medencéig.",
+        statsInfo: "Stratégia: 🐎 Nyáj • 🏹 Harcosok • 🤝 Összetartás",
+        saveKey: "honfoglalas_v5_state",
+        sniKey: "honfoglalas_v5_sni",
+        totalChapters: 8,
+        illus: `<svg viewBox="0 0 480 172" preserveAspectRatio="xMidYMid slice" fill="none" role="img" aria-label="Honfoglalás"><defs><linearGradient id="idx-hf-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#A8C7DF"/><stop offset="65%" stop-color="#F2E4C8"/><stop offset="100%" stop-color="#E7C27E"/></linearGradient><linearGradient id="idx-hf-st" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#96A86E"/><stop offset="100%" stop-color="#607844"/></linearGradient></defs><rect width="480" height="172" fill="url(#idx-hf-sky)"/><circle cx="404" cy="38" r="22" fill="#F4C75B"/><circle cx="404" cy="38" r="34" fill="#F4C75B" opacity="0.22"/><path d="M0 118 Q130 92 260 116 T480 104 V172 H0 Z" fill="#C4AF7E"/><path d="M0 132 Q190 114 480 134 V172 H0 Z" fill="url(#idx-hf-st)"/><path d="M74 132 V102 Q132 62 190 102 V132 Z" fill="#FBF6EA" stroke="#8B1E24" stroke-width="2.4"/><path d="M74 104 H190" stroke="#B07F12" stroke-width="3"/><rect x="120" y="106" width="24" height="26" rx="3" fill="#8B1E24"/><path d="M236 130 V108 Q276 80 316 108 V130 Z" fill="#F4ECE0" stroke="#5C493D" stroke-width="2"/><rect x="268" y="112" width="16" height="18" rx="2" fill="#5C493D"/><ellipse cx="212" cy="144" rx="11" ry="6" fill="#FFF" stroke="#5C493D" stroke-width="1.4"/><ellipse cx="348" cy="142" rx="13" ry="7" fill="#7D4F2D"/><ellipse cx="380" cy="146" rx="11" ry="6" fill="#FFF" stroke="#5C493D" stroke-width="1.4"/><line x1="60" y1="68" x2="60" y2="132" stroke="#4F3524" stroke-width="3"/><polygon points="60,68 96,76 60,86" fill="#8B1E24"/></svg>`
       },
       {
         id: "arpadkor",
+        grade: 5,
+        order: 4,
         ready: true,
-        era: "Árpád-kor (997–1301)",
+        era: "Árpád-kor • 997–1301",
         title: "Az Árpádok Tanácsa",
         file: "arpadkor-jatek.html",
         desc: "Irányítsd a magyar államot 300 éven át! István vagy Koppány? Nyugati, bizánci, sztyeppei vagy mongol ág 1301-ig.",
@@ -535,12 +621,14 @@
         saveKey: "arpadkor_jatek_v1_state",
         sniKey: "arpadkor_jatek_v1_sni",
         totalChapters: 7,
-        illus: `<svg viewBox="0 0 400 135" fill="none" role="img" aria-label="Árpád-kor"><rect width="400" height="135" fill="#EDE4CE"/><path d="M0 98 Q120 80 240 96 T400 88 V135 H0 Z" fill="#7E945D"/><rect x="46" y="68" width="76" height="36" fill="#E6DAC2" stroke="#5A3E26" stroke-width="2"/><polygon points="38,68 84,42 130,68" fill="#821D23" stroke="#5A3E26" stroke-width="2"/><circle cx="200" cy="54" r="28" fill="#FCF4DF" stroke="#A37414" stroke-width="2.5"/><path d="M178 62 L183 42 L193 52 L200 37 L207 52 L217 42 L222 62 Z" fill="#D4A22A" stroke="#821D23" stroke-width="2"/><rect x="178" y="62" width="44" height="7" rx="2" fill="#821D23"/><rect x="284" y="46" width="32" height="58" fill="#CFC6B7" stroke="#26466B" stroke-width="2"/><rect x="316" y="62" width="46" height="42" fill="#DED6C6" stroke="#26466B" stroke-width="2"/><polygon points="280,46 300,26 320,46" fill="#821D23" stroke="#26466B" stroke-width="2"/></svg>`
+        illus: `<svg viewBox="0 0 480 178" preserveAspectRatio="xMidYMid slice" fill="none" role="img" aria-label="Árpád-kor"><defs><linearGradient id="idx-ak-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D7E2E8"/><stop offset="65%" stop-color="#EFE7D4"/><stop offset="100%" stop-color="#E6D2A8"/></linearGradient><linearGradient id="idx-ak-hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#899E67"/><stop offset="100%" stop-color="#5C7141"/></linearGradient></defs><rect width="480" height="178" fill="url(#idx-ak-sky)"/><path d="M0 132 Q130 108 260 128 T480 118 V178 H0 Z" fill="url(#idx-ak-hill)"/><rect x="34" y="84" width="84" height="48" fill="#E6DAC2" stroke="#5A3E26" stroke-width="2"/><polygon points="26,84 76,50 126,84" fill="#821D23" stroke="#5A3E26" stroke-width="2"/><text x="76" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAF6EC">997</text><circle cx="240" cy="70" r="34" fill="#FCF4DF" stroke="#A37414" stroke-width="2.5"/><path d="M214 80 L220 56 L232 68 L240 50 L248 68 L260 56 L266 80 Z" fill="#D4A22A" stroke="#821D23" stroke-width="2"/><rect x="214" y="80" width="52" height="8" rx="2" fill="#821D23"/><text x="240" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAF6EC">Királyi tanács</text><rect x="352" y="54" width="38" height="78" fill="#CFC6B7" stroke="#26466B" stroke-width="2"/><rect x="390" y="74" width="54" height="58" fill="#DED6C6" stroke="#26466B" stroke-width="2"/><polygon points="348,54 371,28 394,54" fill="#821D23" stroke="#26466B" stroke-width="2"/><text x="396" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAF6EC">1301</text></svg>`
       },
       {
         id: "tatarjaras",
+        grade: 5,
+        order: 5,
         ready: true,
-        era: "Tatárjárás (1240–1245)",
+        era: "Tatárjárás • 1240–1245",
         title: "1241: Túlélés a tatárjárásban",
         file: "tatarjaras-jatek.html",
         desc: "Királyi várkatonaként éld túl a muhi csatát és a kemény telet, áss el kincset, fogadj be társakat és találd meg a helyed 1242 után.",
@@ -548,32 +636,35 @@
         saveKey: "tatarjaras_jatek_v1_state",
         sniKey: "tatarjaras_jatek_v1_sni",
         totalChapters: 9,
-        illus: `<svg viewBox="0 0 400 135" fill="none" role="img" aria-label="Tatárjárás"><rect width="400" height="135" fill="#4C5866"/><path d="M0 90 Q140 76 280 92 T400 84 V135 H0 Z" fill="#5E4D3E"/><rect x="270" y="44" width="38" height="52" fill="#A69C8D" stroke="#241C16" stroke-width="2"/><rect x="308" y="58" width="52" height="38" fill="#B8AE9E" stroke="#241C16" stroke-width="2"/><polygon points="266,44 289,22 312,44" fill="#7F2020" stroke="#241C16" stroke-width="2"/><path d="M48 98 L72 74 L96 98 Z" fill="#7A5A3E" stroke="#241C16" stroke-width="1.8"/><path d="M68 74 Q76 54 88 60 Q98 44 106 58" stroke="#E06336" stroke-width="4.5" stroke-linecap="round"/></svg>`
-      }
-      /* --- SABLON 6. JÁTÉK HOZZÁADÁSÁHOZ (vedd ki a megjegyzésből és töltsd ki) ---
-      ,{
-        id: "uj_jatek",
+        illus: `<svg viewBox="0 0 480 172" preserveAspectRatio="xMidYMid slice" fill="none" role="img" aria-label="Tatárjárás 1241"><defs><linearGradient id="idx-tt-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#273645"/><stop offset="60%" stop-color="#6B443B"/><stop offset="100%" stop-color="#D98A4E"/></linearGradient><linearGradient id="idx-tt-hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#685746"/><stop offset="100%" stop-color="#3E3228"/></linearGradient></defs><rect width="480" height="172" fill="url(#idx-tt-sky)"/><path d="M0 116 Q130 88 260 114 T480 96 V172 H0 Z" fill="#52463B"/><path d="M0 130 Q180 112 480 128 V172 H0 Z" fill="url(#idx-tt-hill)"/><path d="M168 172 Q226 144 268 128 L294 132 Q256 150 226 172 Z" fill="#3B6882"/><rect x="306" y="48" width="44" height="72" fill="#B6AC9D" stroke="#241C16" stroke-width="2.2"/><rect x="350" y="68" width="66" height="52" fill="#C9C0B0" stroke="#241C16" stroke-width="2.2"/><rect x="412" y="54" width="32" height="66" fill="#A89E8E" stroke="#241C16" stroke-width="2"/><polygon points="300,48 328,20 356,48" fill="#7F2020" stroke="#241C16" stroke-width="2"/><polygon points="408,54 428,32 448,54" fill="#7F2020" stroke="#241C16" stroke-width="2"/><path d="M46 130 L84 94 L122 130 Z" fill="#8A6748" stroke="#241C16" stroke-width="2"/><path d="M74 96 Q84 62 98 72 Q110 46 122 68 Q134 54 140 74" stroke="#F27A35" stroke-width="5.5" stroke-linecap="round"/><path d="M84 94 Q92 72 104 80 Q112 62 120 78" stroke="#F9C75E" stroke-width="3" stroke-linecap="round"/><circle cx="102" cy="40" r="3" fill="#F9C75E" opacity="0.85"/><circle cx="132" cy="34" r="2.5" fill="#F27A35" opacity="0.85"/><circle cx="72" cy="48" r="2.5" fill="#F9C75E" opacity="0.75"/></svg>`
+      },
+
+      /* ------------------- 6. OSZTÁLY (IDŐRENDBEN) ------------------- */
+      {
+        id: "felfedezesek",
+        grade: 6,
+        order: 6,
         ready: true,
-        era: "Témakör",
-        title: "6. játék címe",
-        file: "uj-jatek.html",
-        desc: "Rövid leírás a kártyára.",
-        statsInfo: "Játékmód röviden",
-        saveKey: "uj_jatek_v1_state",
-        sniKey: "uj_jatek_v1_sni",
+        era: "Földrajzi felfedezések • 16. század",
+        title: "Ismeretlen Vizeken",
+        file: "felfedezesek-jatek.html",
+        desc: "Indulj matrózként keletre a fűszerekért, nyugatra az Újvilágba vagy a karibi kalózok közé – és állj helyt az árforradalom Európájában!",
+        statsInfo: "Matróz-RPG: ❤️ Erő • 🥖 Élelem • 🪙 Tallér • 🎒 Tárgyak",
+        saveKey: "felfedezesek_jatek_v1_state",
+        sniKey: "felfedezesek_jatek_v1_sni",
         totalChapters: 8,
-        illus: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#EFE6D4"/></svg>`
+        illus: `<svg viewBox="0 0 480 170" preserveAspectRatio="xMidYMid slice" fill="none" role="img" aria-label="Földrajzi felfedezések"><defs><linearGradient id="idx-fz-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#224C6B"/><stop offset="65%" stop-color="#5C8AA6"/><stop offset="100%" stop-color="#F2C97D"/></linearGradient><linearGradient id="idx-fz-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E4F6E"/><stop offset="100%" stop-color="#0E2A3D"/></linearGradient></defs><rect width="480" height="170" fill="url(#idx-fz-sky)"/><circle cx="386" cy="56" r="24" fill="#F8DA7E"/><circle cx="386" cy="56" r="36" fill="#F8DA7E" opacity="0.22"/><rect y="100" width="480" height="70" fill="url(#idx-fz-sea)"/><path d="M0 116 Q45 108 90 116 T180 116 T270 116 T360 116 T480 116" stroke="#75A9C7" stroke-width="2" opacity="0.65"/><path d="M142 106 H298 L274 132 H166 Z" fill="#6E3E1F" stroke="#18120E" stroke-width="2.2"/><rect x="218" y="24" width="7" height="82" fill="#3D2211"/><path d="M225 30 Q290 54 225 90 Z" fill="#FBF5E6" stroke="#8C2323" stroke-width="2"/><path d="M236 56 H256 M246 46 V66" stroke="#8C2323" stroke-width="3"/><path d="M218 38 Q174 56 218 82 Z" fill="#EDE3CE" stroke="#1B4965" stroke-width="1.8"/><circle cx="62" cy="52" r="24" fill="#FCF4DE" stroke="#A16F17" stroke-width="2.5"/><polygon points="62,33 67,52 62,71 57,52" fill="#8C2323"/><circle cx="62" cy="52" r="3.5" fill="#1D242B"/></svg>`
       }
-      */
     ];
 
     /* ==========================================================================
-       2. ÁLLAPOT, SNI SZINKRONIZÁLÁS ÉS TANÁRI MÓD
+       2. ÁLLAPOT, SNI SZINKRONIZÁLÁS, OSZTÁLYSZŰRŐ ÉS TANÁRI MÓD
        ========================================================================== */
     const HUB_SNI_KEY = "tortenelem_jatektar_sni";
     let teacherMode = window.location.search.includes("tanar=1");
+    let activeGradeFilter = "all";
 
-    const gamesGrid = document.getElementById("games-grid");
+    const gamesSectionsEl = document.getElementById("games-sections");
     const btnSni = document.getElementById("btn-sni");
     const teacherBanner = document.getElementById("teacher-banner");
     const previewModal = document.getElementById("preview-modal");
@@ -615,34 +706,56 @@
       return proto === "about:" || proto === "blob:" || proto === "data:";
     }
 
+    function renderCardHtml(g) {
+      const prog = getSavedProgress(g);
+      const statusCls = prog ? "status-progress" : "status-new";
+      const statusText = prog ? prog.label : "Kezdhető";
+      const btnText = prog ? prog.btnText : "Játék indítása →";
+      const href = teacherMode ? `${g.file}?tanar=1` : g.file;
+
+      return `
+        <article class="game-card">
+          <div class="card-illus decor-only">${g.illus}</div>
+          <div class="card-body">
+            <div class="card-meta-row">
+              <span class="era-pill">${escapeHtml(g.era)}</span>
+              <span class="status-pill ${statusCls}">${escapeHtml(statusText)}</span>
+            </div>
+            <h3 class="card-title">${escapeHtml(g.title)}</h3>
+            <p class="card-desc">${escapeHtml(g.desc)}</p>
+            <div class="card-stats-preview">${escapeHtml(g.statsInfo)}</div>
+            <a class="play-link" href="${escapeHtml(href)}" data-game-file="${escapeHtml(g.file)}" data-game-title="${escapeHtml(g.title)}">
+              ${escapeHtml(btnText)}
+            </a>
+          </div>
+        </article>
+      `;
+    }
+
     function renderGames() {
       teacherBanner.classList.toggle("hidden", !teacherMode);
 
-      const visibleGames = GAMES.filter(g => g.ready !== false);
+      const sectionsToShow = GRADE_SECTIONS.filter(sec =>
+        activeGradeFilter === "all" || String(sec.grade) === String(activeGradeFilter)
+      );
 
-      gamesGrid.innerHTML = visibleGames.map(g => {
-        const prog = getSavedProgress(g);
-        const statusCls = prog ? "status-progress" : "status-new";
-        const statusText = prog ? prog.label : "Kezdhető";
-        const btnText = prog ? prog.btnText : "Játék indítása →";
-        const href = teacherMode ? `${g.file}?tanar=1` : g.file;
+      gamesSectionsEl.innerHTML = sectionsToShow.map(sec => {
+        const gradeGames = GAMES
+          .filter(g => g.ready !== false && g.grade === sec.grade)
+          .sort((a, b) => a.order - b.order);
+
+        if (gradeGames.length === 0) return "";
 
         return `
-          <article class="game-card">
-            <div class="card-illus decor-only">${g.illus}</div>
-            <div class="card-body">
-              <div class="card-meta-row">
-                <span class="era-pill">${escapeHtml(g.era)}</span>
-                <span class="status-pill ${statusCls}">${escapeHtml(statusText)}</span>
-              </div>
-              <h2 class="card-title">${escapeHtml(g.title)}</h2>
-              <p class="card-desc">${escapeHtml(g.desc)}</p>
-              <div class="card-stats-preview">${escapeHtml(g.statsInfo)}</div>
-              <a class="play-link" href="${escapeHtml(href)}" data-game-file="${escapeHtml(g.file)}" data-game-title="${escapeHtml(g.title)}">
-                ${escapeHtml(btnText)}
-              </a>
+          <section class="grade-section" aria-label="${escapeHtml(sec.title)}">
+            <div class="grade-section-header">
+              <h2 class="grade-section-title">${escapeHtml(sec.title)}</h2>
+              <span class="grade-section-sub">${escapeHtml(sec.subtitle)}</span>
             </div>
-          </article>
+            <div class="games-grid">
+              ${gradeGames.map(renderCardHtml).join("")}
+            </div>
+          </section>
         `;
       }).join("");
 
@@ -659,6 +772,18 @@
         });
       });
     }
+
+    document.querySelectorAll("[data-grade-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeGradeFilter = btn.getAttribute("data-grade-filter");
+        document.querySelectorAll("[data-grade-filter]").forEach(b => {
+          const isActive = b === btn;
+          b.classList.toggle("active", isActive);
+          b.setAttribute("aria-pressed", String(isActive));
+        });
+        renderGames();
+      });
+    });
 
     function setSniMode(enabled) {
       document.body.classList.toggle("sni-mode", enabled);
@@ -677,9 +802,18 @@
       setSniMode(!document.body.classList.contains("sni-mode"));
     });
 
-    document.getElementById("btn-teacher-toggle").addEventListener("click", () => {
-      teacherMode = !teacherMode;
-      renderGames();
+    let secretClicks = 0;
+    let secretResetTimer = null;
+    document.getElementById("secret-teacher-trigger").addEventListener("click", () => {
+      secretClicks += 1;
+      clearTimeout(secretResetTimer);
+      if (secretClicks >= 5) {
+        secretClicks = 0;
+        teacherMode = !teacherMode;
+        renderGames();
+      } else {
+        secretResetTimer = setTimeout(() => { secretClicks = 0; }, 3500);
+      }
     });
 
     document.getElementById("btn-teacher-off").addEventListener("click", () => {
