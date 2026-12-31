@@ -705,26 +705,25 @@
     }
 
     .footer-bar {
-      padding: 10px 14px;
+      padding: 11px 14px;
       text-align: center;
       border-top: 1px solid var(--border-soft);
       background-color: var(--bg-panel);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      user-select: none;
     }
 
-    .teacher-toggle-link {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 8px;
+    .secret-footer-trigger {
+      cursor: default;
+      display: inline-block;
+      padding: 2px 6px;
     }
 
     .teacher-panel {
       background-color: #232323;
       color: #ffffff;
-      padding: 10px 12px;
+      padding: 12px;
       border-top: 3px solid var(--gold);
     }
 
@@ -734,7 +733,8 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 6px;
+      margin-top: 8px;
+      margin-bottom: 10px;
     }
 
     .teacher-btn {
@@ -749,6 +749,25 @@
     }
 
     .teacher-btn:hover { background-color: var(--gold); color: #111; }
+
+    .runs-list {
+      max-height: 220px;
+      overflow-y: auto;
+      background-color: #161616;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    .run-entry {
+      padding: 6px 4px;
+      border-bottom: 1px solid #303030;
+    }
+
+    .run-entry:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
@@ -767,17 +786,27 @@
     <!-- FŐ TARTALOM -->
     <main id="main-area" class="main-area"></main>
 
-    <!-- LÁBLÉC ÉS TANÁRI UGRÓSÁV -->
+    <!-- LÁBLÉC (Rejtett 5 kattintásos tanári mód belépő) -->
     <footer class="footer-bar">
-      <button type="button" id="btn-teacher-toggle" class="teacher-toggle-link">Tanári mód</button>
+      <span id="secret-teacher-trigger" class="secret-footer-trigger">👑 Az Árpádok Tanácsa • 997–1301</span>
     </footer>
 
     <div id="teacher-panel" class="teacher-panel hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-weight:700;">
-        <span>Tanári ugrósáv</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.82rem; font-weight:700;">
+        <span>🔐 Tanári panel (ugrósáv és futásnapló)</span>
         <button type="button" id="btn-teacher-close" class="teacher-btn">Bezárás ✕</button>
       </div>
       <div class="teacher-btns" id="teacher-btns"></div>
+      <div style="border-top:1px solid #444; padding-top:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; font-size:0.8rem;">
+          <strong id="runs-count-label">Mentett végigjátszások: 0</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btn-export-runs" class="teacher-btn">📋 Napló másolása (Táblázat)</button>
+            <button type="button" id="btn-clear-runs" class="teacher-btn">🗑️ Napló törlése</button>
+          </div>
+        </div>
+        <div id="runs-list" class="runs-list">Még nincs befejezett végigjátszás ezen az eszközön.</div>
+      </div>
     </div>
   </div>
 
@@ -806,6 +835,12 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
+    /* ==========================================================================
+       0. KÖZPONTI GOOGLE TÁBLÁZAT NAPLÓZÁS (Beépített Webalkalmazás URL)
+       ========================================================================== */
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxZ9bZvklajyxjxOLZpxjhYXT6iy50PIYzJOybGogD9A8B1Vs8i8Qj_S5R8ZB3p0zue/exec";
+    const MAX_LOCAL_RUNS = 1000;
+
     /* ==========================================================================
        1. SZÓSZEDET (34–39. LECKE KULCSFOGALMAI)
        ========================================================================== */
@@ -2648,6 +2683,7 @@
        ========================================================================== */
     const SAVE_KEY = "arpadkor_jatek_v1_state";
     const SNI_KEY = "arpadkor_jatek_v1_sni";
+    const RUNS_KEY = "arpadkor_jatek_v1_runs";
 
     function shuffleArray(arr) {
       const copy = arr.slice();
@@ -2674,7 +2710,8 @@
         log: [],
         optionOrders: {},
         lastFeedback: null,
-        collapseId: null
+        collapseId: null,
+        runRecorded: false
       };
     }
 
@@ -2696,10 +2733,66 @@
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (parsed && parsed.version === 3 && parsed.traits && Array.isArray(parsed.log)) {
+          if (typeof parsed.runRecorded !== "boolean") parsed.runRecorded = false;
           return parsed;
         }
       } catch (e) {}
       return null;
+    }
+
+    function loadRuns() {
+      try {
+        const raw = localStorage.getItem(RUNS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordRun(isCollapse, resultTitle, branchInfo) {
+      if (state.runRecorded) return;
+      state.runRecorded = true;
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      const fInfo = TRAIT_DISPLAY.faith[state.traits.faith] || { text: "" };
+      const pInfo = TRAIT_DISPLAY.power[state.traits.power] || { text: "" };
+      const dInfo = TRAIT_DISPLAY.defense[state.traits.defense] || { text: "" };
+      const histCount = state.log.filter(x => x.historical).length;
+
+      const entry = {
+        t: timestamp,
+        g: "Az Árpádok Tanácsa",
+        n: state.playerName || "Királyi Tanácsos",
+        b: branchInfo || "997–1301",
+        r: resultTitle,
+        ok: !isCollapse,
+        s: `Történelmi: ${histCount} | Alternatív: ${state.log.length - histCount}`,
+        it: [fInfo.text, pInfo.text, dInfo.text].filter(Boolean).join(" | "),
+        d: state.log.map(x => `${x.era}: ${x.choiceLabel.slice(0, 28)}`).join(" → ")
+      };
+
+      try {
+        const runs = loadRuns();
+        runs.unshift(entry);
+        if (runs.length > MAX_LOCAL_RUNS) runs.length = MAX_LOCAL_RUNS;
+        localStorage.setItem(RUNS_KEY, JSON.stringify(runs));
+      } catch (e) {}
+
+      if (GOOGLE_SHEET_WEBHOOK_URL) {
+        try {
+          fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(entry)
+          }).catch(() => {});
+        } catch (e) {}
+      }
     }
 
     function escapeHtml(str) {
@@ -2794,9 +2887,10 @@
         ${continueHtml}
 
         <label for="player-name-input" style="font-weight:700; font-size:0.9rem; display:block; margin-bottom:5px;">
-          Neved a krónikához (nem kötelező):
+          Neved a krónikához (kötelező):
         </label>
-        <input id="player-name-input" class="input-box" type="text" maxlength="24" placeholder="Pl. Levente vagy Bogi" value="${state.playerName === "Királyi Tanácsos" ? "" : escapeHtml(state.playerName)}" />
+        <input id="player-name-input" class="input-box" type="text" maxlength="24" required placeholder="Írd be a neved (pl. Levente vagy Bogi)" value="${state.playerName === "Királyi Tanácsos" ? "" : escapeHtml(state.playerName)}" />
+        <p id="name-error" style="display:none; color:var(--danger); font-size:0.86rem; font-weight:700; margin:-8px 0 12px;">⚠️ Az induláshoz kérlek, add meg a neved!</p>
 
         <button type="button" id="btn-start" class="btn-primary">Ülésezik a tanács (997) →</button>
       `;
@@ -2809,11 +2903,30 @@
         });
       }
 
+      const nameInputEl = document.getElementById("player-name-input");
+      const nameErrorEl = document.getElementById("name-error");
+
+      // Hibaüzenet eltüntetése, amint a diák gépelni kezd
+      nameInputEl.addEventListener("input", () => {
+        if (nameInputEl.value.trim()) {
+          nameErrorEl.style.display = "none";
+          nameInputEl.style.borderColor = "";
+        }
+      });
+
       document.getElementById("btn-start").addEventListener("click", () => {
+        const nameInput = nameInputEl.value.trim();
+        if (!nameInput) {
+          playTone("bad");
+          nameErrorEl.style.display = "block";
+          nameInputEl.style.borderColor = "var(--danger)";
+          nameInputEl.focus();
+          showToast("Kérlek, add meg a neved az induláshoz!");
+          return;
+        }
         playTone("good");
-        const nameInput = document.getElementById("player-name-input").value.trim();
         state = createFreshState();
-        state.playerName = nameInput || "Királyi Tanácsos";
+        state.playerName = nameInput;
         state.screen = "scene";
         state.sceneId = "orokles_997";
         state.chapterIndex = 0;
@@ -2985,6 +3098,10 @@
         story = v.story;
         relics = v.relics;
       }
+
+      recordRun(isCollapse, title, subtitle);
+      saveState();
+      if (!teacherPanel.classList.contains("hidden")) renderTeacherRuns();
 
       const rowsHtml = state.log.map(entry => {
         const badge = entry.historical
@@ -3187,10 +3304,29 @@
 
     const teacherPanel = document.getElementById("teacher-panel");
     const teacherBtnsWrap = document.getElementById("teacher-btns");
+    const runsListEl = document.getElementById("runs-list");
+    const runsCountLabel = document.getElementById("runs-count-label");
 
     function toggleTeacherPanel(forceShow) {
-      if (typeof forceShow === "boolean") teacherPanel.classList.toggle("hidden", !forceShow);
-      else teacherPanel.classList.toggle("hidden");
+      const show = typeof forceShow === "boolean" ? forceShow : teacherPanel.classList.contains("hidden");
+      teacherPanel.classList.toggle("hidden", !show);
+      if (show) renderTeacherRuns();
+    }
+
+    function renderTeacherRuns() {
+      const runs = loadRuns();
+      runsCountLabel.textContent = `Mentett végigjátszások ezen az eszközön: ${runs.length} / ${MAX_LOCAL_RUNS}`;
+      if (runs.length === 0) {
+        runsListEl.innerHTML = "Még nincs befejezett végigjátszás ezen az eszközön.";
+        return;
+      }
+      runsListEl.innerHTML = runs.slice(0, 60).map((r, i) => `
+        <div class="run-entry">
+          <strong>#${runs.length - i} • ${escapeHtml(r.t)} • ${escapeHtml(r.n)}</strong><br>
+          <span>${r.ok ? "✅" : "⚠️"} ${escapeHtml(r.r)} | ${escapeHtml(r.s || "")}</span>
+          ${r.it ? `<div style="opacity:0.82;">🏛️ ${escapeHtml(r.it)}</div>` : ""}
+        </div>
+      `).join("");
     }
 
     function initTeacherPanel() {
@@ -3228,6 +3364,7 @@
             state.chapterIndex = SCENES[j.sid] ? SCENES[j.sid].eraIdx : 0;
             state.screen = "scene";
             state.collapseId = null;
+            state.runRecorded = false;
           }
           render();
         });
@@ -3235,8 +3372,40 @@
       });
     }
 
-    document.getElementById("btn-teacher-toggle").addEventListener("click", () => toggleTeacherPanel());
+    let secretClicks = 0;
+    let secretResetTimer = null;
+    document.getElementById("secret-teacher-trigger").addEventListener("click", () => {
+      secretClicks += 1;
+      clearTimeout(secretResetTimer);
+      if (secretClicks >= 5) {
+        secretClicks = 0;
+        toggleTeacherPanel();
+        showToast("Tanári panel megnyitva.");
+      } else {
+        secretResetTimer = setTimeout(() => { secretClicks = 0; }, 3500);
+      }
+    });
+
     document.getElementById("btn-teacher-close").addEventListener("click", () => toggleTeacherPanel(false));
+
+    document.getElementById("btn-export-runs").addEventListener("click", () => {
+      const runs = loadRuns();
+      if (runs.length === 0) {
+        showToast("Nincs mit másolni.");
+        return;
+      }
+      const header = "Időpont\tJáték\tNév\tÁg\tEredmény\tSiker?\tÁllapot\tOrszág arculata\tDöntések";
+      const rows = runs.map(r =>
+        [r.t, r.g || "Az Árpádok Tanácsa", r.n, r.b, r.r, r.ok ? "Siker" : "Bukás", r.s || "", r.it || "", r.d || ""].join("\t")
+      );
+      copyToClipboard([header, ...rows].join("\n"));
+    });
+
+    document.getElementById("btn-clear-runs").addEventListener("click", () => {
+      try { localStorage.removeItem(RUNS_KEY); } catch (e) {}
+      renderTeacherRuns();
+      showToast("Helyi napló törölve.");
+    });
 
     window.addEventListener("DOMContentLoaded", () => {
       try {
