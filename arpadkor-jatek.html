@@ -1,0 +1,3256 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Az Árpádok Tanácsa – 997–1301</title>
+  <style>
+    /* ==========================================================================
+       1. ALAP DESIGN TOKENEK (Árpád-sávos bordó, pergamen, királyi arany, palazöld)
+       ========================================================================== */
+    :root {
+      --bg-page: #e8e0ce;
+      --bg-card: #faf6ec;
+      --bg-panel: #f0e7d5;
+      --bg-panel-hover: #e5d8bf;
+      --text-main: #231a14;
+      --text-muted: #5a4a3f;
+      --border-soft: #d3c2a4;
+      --border-strong: #a78f68;
+
+      --royal: #821d23;
+      --royal-dark: #5f1217;
+      --gold: #a37414;
+      --gold-bg: #fcf4df;
+      --green: #29593b;
+      --green-bg: #e1f1e6;
+      --blue: #26466b;
+      --blue-bg: #e3ecf5;
+      --danger: #a31b1b;
+      --danger-bg: #fce3e3;
+      --glossary-color: #821d23;
+      --glossary-hover-bg: rgba(130, 29, 35, 0.1);
+
+      --font-heading: "Georgia", "Palatino Linotype", serif;
+      --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --base-size: 16px;
+      --line-height: 1.56;
+      --letter-spacing: 0;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(35, 26, 20, 0.12);
+    }
+
+    /* ==========================================================================
+       2. OLVASÁSBARÁT (SNI) MÓD
+       ========================================================================== */
+    body.sni-mode {
+      --bg-page: #f4f6f8;
+      --bg-card: #ffffff;
+      --bg-panel: #f4f6f8;
+      --bg-panel-hover: #e7ecf0;
+      --text-main: #000000;
+      --text-muted: #1f2933;
+      --border-soft: #7b8794;
+      --border-strong: #1f2933;
+
+      --royal: #0b4f8c;
+      --royal-dark: #073863;
+      --gold: #7a5200;
+      --gold-bg: #fff9e6;
+      --green: #14532d;
+      --green-bg: #e6f7ec;
+      --blue: #0b4f8c;
+      --blue-bg: #e8f1fa;
+      --danger: #991b1b;
+      --danger-bg: #fee2e2;
+      --glossary-color: #0b4f8c;
+      --glossary-hover-bg: rgba(11, 79, 140, 0.12);
+
+      --font-heading: Verdana, Arial, sans-serif;
+      --font-body: Verdana, Arial, sans-serif;
+      --base-size: 18.5px;
+      --line-height: 1.8;
+      --letter-spacing: 0.02em;
+      --shadow: none;
+      background-image: none !important;
+    }
+
+    body.sni-mode .decor-only {
+      display: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(circle at 50% 0%, #f5eedd 0%, #dacdb2 100%);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: var(--base-size);
+      line-height: var(--line-height);
+      letter-spacing: var(--letter-spacing);
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 640px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-card);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 640px) {
+      body { padding: 18px 12px; }
+      .app-shell {
+        min-height: calc(100vh - 36px);
+        border-radius: 18px;
+        border: 2px solid var(--border-soft);
+      }
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-heading);
+      margin: 0 0 0.5rem 0;
+      line-height: 1.3;
+      color: var(--text-main);
+    }
+
+    p { margin: 0 0 0.85rem 0; }
+
+    /* ==========================================================================
+       3. FELSŐ ESZKÖZTÁR, IDŐVONAL ÉS AZ ORSZÁG ARCULATA (ERŐFORRÁSCSÍKOK NÉLKÜL)
+       ========================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-panel);
+      border-bottom: 2px solid var(--border-soft);
+      padding: 8px 12px;
+    }
+
+    .control-btns {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: var(--font-body);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 38px;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .pill-btn:hover, .pill-btn:active {
+      background-color: var(--bg-panel-hover);
+    }
+
+    .pill-btn.active {
+      background-color: var(--green);
+      color: #ffffff;
+      border-color: var(--green);
+    }
+
+    .realm-hud {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .traits-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .trait-chip {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .trait-chip.trait-west {
+      background-color: var(--green-bg);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .trait-chip.trait-east {
+      background-color: var(--blue-bg);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .trait-chip.trait-pagan {
+      background-color: var(--gold-bg);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .trait-chip.trait-warn {
+      background-color: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* 300 éves idővonal */
+    .timeline-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border-soft);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .time-node {
+      flex: 1;
+      text-align: center;
+      padding: 3px 2px;
+      border-radius: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .time-node.done {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .time-node.current {
+      background-color: var(--royal);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       4. FŐ TARTALOM, ILLUSZTRÁCIÓ, KONTEXTUS ÉS SZÓSZEDET
+       ========================================================================== */
+    .main-area {
+      flex: 1;
+      padding: 14px 15px 24px;
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .scene-illus {
+      width: 100%;
+      background-color: var(--bg-panel);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .visual-aid-header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--royal);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .visual-aid-body {
+      width: 100%;
+      height: 178px;
+      position: relative;
+    }
+
+    .visual-aid-body svg,
+    .visual-aid-body img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .era-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--royal);
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .scene-title {
+      font-size: 1.3rem;
+      color: var(--royal);
+      margin-bottom: 10px;
+    }
+
+    .story-card {
+      background-color: var(--bg-panel);
+      border-left: 4px solid var(--gold);
+      border-top: 1px solid var(--border-soft);
+      border-right: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+
+    .story-card p:last-child { margin-bottom: 0; }
+
+    .council-note {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-left: 4px solid var(--royal);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+
+    .council-speaker {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--royal);
+      margin-bottom: 3px;
+    }
+
+    .glossary-tip {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .glossary-term {
+      background: transparent;
+      border: none;
+      text-decoration: none;
+      padding: 1px 3px;
+      margin: 0 -2px;
+      font: inherit;
+      font-weight: 700;
+      color: var(--glossary-color);
+      cursor: pointer;
+      display: inline;
+      border-radius: 4px;
+      transition: background-color 0.15s;
+    }
+
+    .glossary-term:hover,
+    .glossary-term:active,
+    .glossary-term:focus-visible {
+      background-color: var(--glossary-hover-bg);
+      outline: none;
+    }
+
+    /* ==========================================================================
+       5. DÖNTÉSI GOMBOK ÉS VEZÉRLŐK
+       ========================================================================== */
+    .choices-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      min-height: 54px;
+      text-align: left;
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      font-weight: 400;
+      line-height: 1.48;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      transition: transform 0.1s, border-color 0.15s, background-color 0.15s;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--royal);
+      background-color: var(--bg-panel);
+    }
+
+    .choice-btn:active { transform: scale(0.985); }
+
+    .choice-letter {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: var(--bg-panel);
+      border: 1.5px solid var(--royal);
+      color: var(--royal);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .choice-body { flex: 1; }
+
+    .opt-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--blue);
+      background-color: var(--blue-bg);
+      border: 1px solid var(--blue);
+      border-radius: 999px;
+      padding: 1px 8px;
+      margin-bottom: 4px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 54px;
+      background-color: var(--royal);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover { background-color: var(--royal-dark); }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 52px;
+      background-color: var(--green);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      width: 100%;
+      min-height: 52px;
+      background-color: transparent;
+      color: var(--royal);
+      border: 2px solid var(--royal);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .input-box {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 14px;
+      font-size: 1rem;
+      font-family: var(--font-body);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    /* ==========================================================================
+       6. VISSZAJELZÉS, KRÓNIKA, EMLÉKEK ÉS ZÁRÓKÁRTYA
+       ========================================================================== */
+    .impact-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .impact-pill {
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--gold);
+      background-color: var(--gold-bg);
+      color: var(--text-main);
+    }
+
+    .fact-box {
+      background-color: var(--gold-bg);
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 16px;
+    }
+
+    .fact-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+
+    .screenshot-card {
+      background-color: var(--bg-panel);
+      border: 3px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .screenshot-card.collapse-card {
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+    }
+
+    .screenshot-hint {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 15px;
+    }
+
+    .ending-story-box {
+      background-color: var(--gold-bg);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 15px;
+    }
+
+    .ending-story-box.collapse-box {
+      background-color: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .relics-box {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-left: 4px solid var(--blue);
+      border-radius: var(--radius-sm);
+      padding: 12px 13px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .path-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .path-hist {
+      background-color: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+
+    .path-alt {
+      background-color: var(--gold-bg);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 18px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background-color: var(--bg-card);
+    }
+
+    .compare-table th {
+      background-color: var(--bg-panel);
+      color: var(--royal);
+      text-align: left;
+      padding: 8px;
+      border-bottom: 2px solid var(--border-soft);
+    }
+
+    .compare-table td {
+      padding: 8px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    .compare-table tr:last-child td { border-bottom: none; }
+
+    /* ==========================================================================
+       7. MODÁLIS ABLAKOK, TOAST ÉS TANÁRI UGRÓSÁV
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background-color: var(--bg-card);
+      border: 2.5px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background-color: #1f1f1f;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-bar {
+      padding: 10px 14px;
+      text-align: center;
+      border-top: 1px solid var(--border-soft);
+      background-color: var(--bg-panel);
+    }
+
+    .teacher-toggle-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .teacher-panel {
+      background-color: #232323;
+      color: #ffffff;
+      padding: 10px 12px;
+      border-top: 3px solid var(--gold);
+    }
+
+    .teacher-panel.hidden { display: none; }
+
+    .teacher-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .teacher-btn {
+      background-color: #3d3d3d;
+      color: #ffffff;
+      border: 1px solid #666;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .teacher-btn:hover { background-color: var(--gold); color: #111; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- FELSŐ ESZKÖZTÁR -->
+    <header class="top-bar">
+      <div class="control-btns">
+        <button type="button" id="btn-sni" class="pill-btn" aria-pressed="false">Olvasásbarát</button>
+        <button type="button" id="btn-sound" class="pill-btn" aria-pressed="false">🔇 Hang: Ki</button>
+        <button type="button" id="btn-restart-top" class="pill-btn">🔄 Újrakezdés</button>
+      </div>
+      <!-- Állapotcímkék és 300 éves idővonal -->
+      <div id="hud-game-part" style="display: none;"></div>
+    </header>
+
+    <!-- FŐ TARTALOM -->
+    <main id="main-area" class="main-area"></main>
+
+    <!-- LÁBLÉC ÉS TANÁRI UGRÓSÁV -->
+    <footer class="footer-bar">
+      <button type="button" id="btn-teacher-toggle" class="teacher-toggle-link">Tanári mód</button>
+    </footer>
+
+    <div id="teacher-panel" class="teacher-panel hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-weight:700;">
+        <span>Tanári ugrósáv</span>
+        <button type="button" id="btn-teacher-close" class="teacher-btn">Bezárás ✕</button>
+      </div>
+      <div class="teacher-btns" id="teacher-btns"></div>
+    </div>
+  </div>
+
+  <!-- SZÓSZEDET MODAL -->
+  <div id="glossary-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+    <div class="modal-card">
+      <h3 id="glossary-title" style="color: var(--royal); margin-bottom: 8px;">Fogalom</h3>
+      <p id="glossary-desc" style="margin-bottom: 18px;"></p>
+      <button type="button" id="glossary-close" class="btn-primary">Bezárás</button>
+    </div>
+  </div>
+
+  <!-- ÚJRAKEZDÉS MEGERŐSÍTŐ MODAL -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 style="color: var(--royal); margin-bottom: 8px;">Újrakezded a 300 évet?</h3>
+      <p style="margin-bottom: 16px;">Az eddigi döntéseid és a krónikád törlődnek, és visszatérsz 997-be.</p>
+      <div class="choices-col">
+        <button type="button" id="confirm-yes" class="btn-primary">Igen, újrakezdem</button>
+        <button type="button" id="confirm-no" class="btn-outline">Mégse, maradok</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       1. SZÓSZEDET (34–39. LECKE KULCSFOGALMAI)
+       ========================================================================== */
+    const GLOSSARY = {
+      "geza": "Magyar fejedelem, István apja; házasságkötésekkel és a kereszténység bevezetésével készítette elő az államalapítást.",
+      "istvan": "I. (Szent) István (1000–1038), az első magyar keresztény király, a Magyar Királyság alapítója.",
+      "gizella": "Német hercegnő, István felesége; kíséretével papok és lovagok érkeztek az országba.",
+      "koppany": "Géza idősebb férfirokona, aki az ősi öröklési szokásra hivatkozva követelte a fejedelmi hatalmat Istvántól.",
+      "varmegye": "István király által létrehozott területi közigazgatási egység, amelyben az ispán képviselte a királyt és bíráskodott.",
+      "varispansag": "A királyi várakhoz tartozó birtokok és az ott élő várnépek gazdasági-katonai szervezete.",
+      "ispan": "A vármegye és a várispánság élén álló királyi tisztségviselő, aki adót szedett, bíráskodott és a hadat vezette.",
+      "tized": "A termény tizedik része, amelyet István törvénye szerint az egyház fenntartására kellett fizetni.",
+      "esztergom": "Az önálló magyar érsekség székhelye; megalapításával a magyar egyház nem került idegen (német) irányítás alá.",
+      "vazul": "István unokatestvére, akit Imre herceg halála után megvakíttatott, fiait (Andrást és Bélát) pedig száműzte.",
+      "vata": "Az 1046-os pogánylázadás vezére; követői templomokat romboltak és megölték Gellért püspököt.",
+      "gellert": "Velencei származású szerzetes, Imre herceg nevelője és csanádi püspök, aki az 1046-os pogánylázadásban halt meg.",
+      "korona_kard": "A Képes krónika híres története: I. András próba elé állította öccsét, Bélát a királyi korona és a hercegi kard között.",
+      "laszlo": "I. (Szent) László (1077–1095), a lovagkirály; szigorú törvényekkel teremtett rendet és meghódította Horvátországot.",
+      "kalman": "Könyves Kálmán (1095–1116), rendkívül művelt király; enyhített László szigorán és meghódította Dalmáciát.",
+      "iii_bela": "III. Béla (1172–1196), Bizáncban nevelkedett király; megszervezte az oklevélkiadást és megerősítette a kincstárat.",
+      "regale": "Az uralkodót megillető királyi pénzbevételek (pénzverés, vámok, sómonopólium).",
+      "oklevel": "Írásba foglalt, pecséttel hitelesített hivatalos irat (például birtokadományról vagy kiváltságról).",
+      "anonymus": "„Névtelen” történetíró, valószínűleg III. Béla jegyzője, aki latin nyelven megírta a magyarok honfoglalását.",
+      "aranybulla": "II. András által 1222-ben kiadott aranypecsétes oklevél, amely rögzítette a nemesek és szerviensek jogait.",
+      "szerviensek": "A király közvetlen szolgálatában álló, kisebb birtokú szabad katonák, a későbbi kisnemesek ősei.",
+      "iv_bela": "IV. Béla (1235–1270), a „második honalapító”; a tatárjárás után kővárakkal és városokkal építette újjá az országot.",
+      "julianus": "Domonkos szerzetes, aki 1235-ben a Volga mellett megtalálta a keleti magyarokat és elhozta a tatár támadás hírét.",
+      "kunok": "Kelet felől érkező, nomád lovas nép, akiket IV. Béla a tatárok elleni védekezéshez fogadott be.",
+      "batu_kan": "Dzsingisz kán unokája, az 1241-es Európa elleni mongol (tatár) hadjárat vezére.",
+      "muhi": "A Sajó folyó melletti település, ahol 1241 áprilisában a magyar sereg súlyos vereséget szenvedett a tatároktól.",
+      "iii_andras": "III. András (1290–1301), az Árpád-ház utolsó férfi uralkodója („az utolsó aranyágacska”)."
+    };
+
+    /* ==========================================================================
+       2. VIZUÁLIS DÖNTÉSSEGÍTŐ ÁBRÁK ÉS TÉRKÉPEK (MINDEN JELENETHEZ SAJÁT)
+       ========================================================================== */
+    const SCENE_IMAGES = {};
+
+    const VISUAL_AIDS = {
+      start: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#EFE7D4"/>
+        <path d="M0 132 Q130 108 260 128 T480 118 V178 H0 Z" fill="#899E67"/>
+        <rect x="34" y="84" width="84" height="48" fill="#E6DAC2" stroke="#5A3E26" stroke-width="2"/>
+        <polygon points="26,84 76,50 126,84" fill="#821D23" stroke="#5A3E26" stroke-width="2"/>
+        <text x="76" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#231A14">997</text>
+        <circle cx="240" cy="70" r="34" fill="#FCF4DF" stroke="#A37414" stroke-width="2.5"/>
+        <path d="M214 80 L220 56 L232 68 L240 50 L248 68 L260 56 L266 80 Z" fill="#D4A22A" stroke="#821D23" stroke-width="2"/>
+        <rect x="214" y="80" width="52" height="8" rx="2" fill="#821D23"/>
+        <text x="240" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#231A14">Királyi tanács</text>
+        <rect x="352" y="54" width="38" height="78" fill="#CFC6B7" stroke="#26466B" stroke-width="2"/>
+        <rect x="390" y="74" width="54" height="58" fill="#DED6C6" stroke="#26466B" stroke-width="2"/>
+        <polygon points="348,54 371,28 394,54" fill="#821D23" stroke="#26466B" stroke-width="2"/>
+        <text x="396" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#231A14">1301</text>
+      </svg>`,
+
+      orokles_997: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#F2EBD9"/>
+        <rect x="176" y="12" width="128" height="28" rx="7" fill="#E6DAC2" stroke="#5A4230" stroke-width="1.8"/>
+        <text x="240" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#231A14">Taksony fejedelem</text>
+        <line x1="240" y1="40" x2="122" y2="62" stroke="#5A4230" stroke-width="2"/>
+        <line x1="240" y1="40" x2="358" y2="62" stroke="#5A4230" stroke-width="2"/>
+        <rect x="36" y="62" width="172" height="100" rx="10" fill="#E1F1E6" stroke="#29593B" stroke-width="2"/>
+        <text x="122" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#29593B">✝️ István (Géza fia)</text>
+        <text x="122" y="102" text-anchor="middle" font-size="10.5" fill="#231A14">Nyugati öröklés (apa → fiú)</text>
+        <text x="122" y="120" text-anchor="middle" font-size="10.5" fill="#231A14">Gizella + német lovagok</text>
+        <text x="122" y="142" text-anchor="middle" font-size="10" font-weight="700" fill="#29593B">Cél: keresztény királyság</text>
+        <rect x="272" y="62" width="172" height="100" rx="10" fill="#FCF4DF" stroke="#A37414" stroke-width="2"/>
+        <text x="358" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#821D23">🏹 Koppány (idősebb rokon)</text>
+        <text x="358" y="102" text-anchor="middle" font-size="10.5" fill="#231A14">Ősi szokás (legidősebb férfi)</text>
+        <text x="358" y="120" text-anchor="middle" font-size="10.5" fill="#231A14">Régi hit + törzsi támogatás</text>
+        <text x="358" y="142" text-anchor="middle" font-size="10" font-weight="700" fill="#821D23">Cél: régi fejedelemség</text>
+        <text x="240" y="116" text-anchor="middle" font-size="13" font-weight="700" fill="#821D23">VS</text>
+      </svg>`,
+
+      istvan_szervezes: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#F2EBD9"/>
+        <rect x="16" y="16" width="214" height="146" rx="10" fill="#FAF6EC" stroke="#26466B" stroke-width="2"/>
+        <text x="123" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#26466B">Állam és egyház (1000–1038)</text>
+        <rect x="32" y="48" width="182" height="28" rx="6" fill="#E3ECF5" stroke="#26466B" stroke-width="1.3"/>
+        <text x="123" y="66" text-anchor="middle" font-size="10.5" font-weight="700" fill="#231A14">👑 Király (Fehérvár)</text>
+        <line x1="80" y1="76" x2="80" y2="96" stroke="#26466B" stroke-width="1.8"/>
+        <line x1="166" y1="76" x2="166" y2="96" stroke="#26466B" stroke-width="1.8"/>
+        <rect x="26" y="96" width="94" height="52" rx="6" fill="#E1F1E6" stroke="#29593B" stroke-width="1.4"/>
+        <text x="73" y="115" text-anchor="middle" font-size="10" font-weight="700" fill="#29593B">Vármegyék</text>
+        <text x="73" y="130" text-anchor="middle" font-size="9.5" fill="#231A14">Ispánok,</text>
+        <text x="73" y="142" text-anchor="middle" font-size="9.5" fill="#231A14">bíráskodás</text>
+        <rect x="126" y="96" width="94" height="52" rx="6" fill="#FCF4DF" stroke="#A37414" stroke-width="1.4"/>
+        <text x="173" y="115" text-anchor="middle" font-size="10" font-weight="700" fill="#821D23">Érsekség</text>
+        <text x="173" y="130" text-anchor="middle" font-size="9.5" fill="#231A14">Önálló (Esztergom)</text>
+        <text x="173" y="142" text-anchor="middle" font-size="9.5" fill="#231A14">vagy német?</text>
+        <rect x="246" y="16" width="218" height="146" rx="10" fill="#FAF6EC" stroke="#821D23" stroke-width="2"/>
+        <text x="355" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#821D23">Trónutódlás Imre halála után</text>
+        <rect x="262" y="48" width="186" height="24" rx="5" fill="#FCE3E3" stroke="#A31B1B" stroke-width="1.2"/>
+        <text x="355" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#A31B1B">Imre herceg elhunyt (1031)</text>
+        <rect x="262" y="82" width="88" height="66" rx="6" fill="#E3ECF5" stroke="#26466B" stroke-width="1.3"/>
+        <text x="306" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#26466B">Orseolo Péter</text>
+        <text x="306" y="118" text-anchor="middle" font-size="9.5" fill="#231A14">Velencei rokon,</text>
+        <text x="306" y="131" text-anchor="middle" font-size="9.5" fill="#231A14">nyugati nevelés</text>
+        <rect x="360" y="82" width="88" height="66" rx="6" fill="#FCF4DF" stroke="#A37414" stroke-width="1.3"/>
+        <text x="404" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#821D23">Vazul fiai</text>
+        <text x="404" y="118" text-anchor="middle" font-size="9.5" fill="#231A14">András, Béla</text>
+        <text x="404" y="131" text-anchor="middle" font-size="9.5" fill="#231A14">(Árpád férfiág)</text>
+      </svg>`,
+
+      tronharc_1046: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#E6EEF2"/>
+        <path d="M126 32 Q240 16 354 36 Q388 94 342 146 Q240 166 138 144 Q98 92 126 32 Z" fill="#D5DEC0" stroke="#5A6E44" stroke-width="2"/>
+        <text x="240" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#231A14">Magyar Királyság (1046)</text>
+        <rect x="14" y="56" width="114" height="58" rx="8" fill="#FCE3E3" stroke="#A31B1B" stroke-width="1.8"/>
+        <text x="71" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#A31B1B">Német császár</text>
+        <text x="71" y="92" text-anchor="middle" font-size="9.5" fill="#231A14">Péter támogatója</text>
+        <text x="71" y="105" text-anchor="middle" font-size="9.5" fill="#231A14">→ hűbéri igény</text>
+        <line x1="128" y1="85" x2="168" y2="85" stroke="#A31B1B" stroke-width="3.5"/>
+        <polygon points="174,85 162,79 162,91" fill="#A31B1B"/>
+        <rect x="184" y="72" width="112" height="46" rx="8" fill="#FCF4DF" stroke="#A37414" stroke-width="1.8"/>
+        <text x="240" y="92" text-anchor="middle" font-size="10.5" font-weight="700" fill="#821D23">🔥 Vata lázadása</text>
+        <text x="240" y="107" text-anchor="middle" font-size="9.5" fill="#231A14">Támadás a papok ellen</text>
+        <rect x="352" y="56" width="114" height="58" rx="8" fill="#E1F1E6" stroke="#29593B" stroke-width="1.8"/>
+        <text x="409" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#29593B">Vazul fiai</text>
+        <text x="409" y="92" text-anchor="middle" font-size="9.5" fill="#231A14">András és Béla</text>
+        <text x="409" y="105" text-anchor="middle" font-size="9.5" fill="#231A14">← hazatérésre vár</text>
+        <line x1="352" y1="85" x2="312" y2="85" stroke="#29593B" stroke-width="3.5"/>
+        <polygon points="306,85 318,79 318,91" fill="#29593B"/>
+        <text x="240" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="#5A4A3F">Kérdés: külső védelem, hazahívott hercegek vagy régi hit?</text>
+      </svg>`,
+
+      nemet_fuggoseg_1070: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#F2EBD9"/>
+        <rect x="18" y="20" width="134" height="62" rx="8" fill="#FCE3E3" stroke="#A31B1B" stroke-width="1.8"/>
+        <text x="85" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#A31B1B">Német császár</text>
+        <text x="85" y="59" text-anchor="middle" font-size="9.5" fill="#231A14">Lekötve nyugaton</text>
+        <text x="85" y="72" text-anchor="middle" font-size="9.5" fill="#231A14">(harc a pápával)</text>
+        <rect x="18" y="100" width="134" height="58" rx="8" fill="#E1F1E6" stroke="#29593B" stroke-width="1.8"/>
+        <text x="85" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#29593B">✝️ A Pápa (Róma)</text>
+        <text x="85" y="139" text-anchor="middle" font-size="9.5" fill="#231A14">Önálló királyokat</text>
+        <text x="85" y="151" text-anchor="middle" font-size="9.5" fill="#231A14">támogat</text>
+        <line x1="85" y1="82" x2="85" y2="100" stroke="#821D23" stroke-width="2.5" stroke-dasharray="3 2"/>
+        <rect x="182" y="52" width="126" height="72" rx="10" fill="#FAF6EC" stroke="#821D23" stroke-width="2.2"/>
+        <text x="245" y="78" text-anchor="middle" font-size="11.5" font-weight="700" fill="#821D23">Magyarország</text>
+        <text x="245" y="96" text-anchor="middle" font-size="10" fill="#231A14">Adófizető hűbéres</text>
+        <text x="245" y="112" text-anchor="middle" font-size="10" font-weight="700" fill="#5A4A3F">1075 körül</text>
+        <rect x="336" y="52" width="126" height="72" rx="8" fill="#E3ECF5" stroke="#26466B" stroke-width="1.8"/>
+        <text x="399" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#26466B">☦️ Bizánc</text>
+        <text x="399" y="94" text-anchor="middle" font-size="9.5" fill="#231A14">Erős déli szomszéd,</text>
+        <text x="399" y="108" text-anchor="middle" font-size="9.5" fill="#231A14">koronát is ajánlhat</text>
+        <line x1="152" y1="62" x2="182" y2="76" stroke="#A31B1B" stroke-width="2"/>
+        <line x1="152" y1="126" x2="182" y2="104" stroke="#29593B" stroke-width="2"/>
+        <line x1="336" y1="88" x2="308" y2="88" stroke="#26466B" stroke-width="2"/>
+      </svg>`,
+
+      koppany_fejedelemseg: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#EFE7D4"/>
+        <ellipse cx="240" cy="86" rx="86" ry="52" fill="#E4D2A4" stroke="#821D23" stroke-width="2.2"/>
+        <text x="240" y="79" text-anchor="middle" font-size="11.5" font-weight="700" fill="#821D23">Koppány országa</text>
+        <text x="240" y="96" text-anchor="middle" font-size="10" fill="#231A14">Ősi hit • Törzsek</text>
+        <rect x="14" y="48" width="114" height="64" rx="8" fill="#FCE3E3" stroke="#A31B1B" stroke-width="1.8"/>
+        <text x="71" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#A31B1B">Nyugat (Német)</text>
+        <text x="71" y="84" text-anchor="middle" font-size="9.5" fill="#231A14">Páncélos lovagok,</text>
+        <text x="71" y="97" text-anchor="middle" font-size="9.5" fill="#231A14">ellenséges viszony</text>
+        <rect x="352" y="48" width="114" height="64" rx="8" fill="#FCF4DF" stroke="#A37414" stroke-width="1.8"/>
+        <text x="409" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#821D23">Kelet (Besenyők)</text>
+        <text x="409" y="84" text-anchor="middle" font-size="9.5" fill="#231A14">Nomád portyák,</text>
+        <text x="409" y="97" text-anchor="middle" font-size="9.5" fill="#231A14">hasonló életmód</text>
+        <rect x="166" y="138" width="148" height="32" rx="8" fill="#E3ECF5" stroke="#26466B" stroke-width="1.8"/>
+        <text x="240" y="158" text-anchor="middle" font-size="10.5" font-weight="700" fill="#26466B">☦️ Dél: Bizánci Birodalom</text>
+        <line x1="128" y1="80" x2="152" y2="80" stroke="#A31B1B" stroke-width="3"/>
+        <line x1="352" y1="80" x2="328" y2="80" stroke="#A37414" stroke-width="3"/>
+        <line x1="240" y1="138" x2="240" y2="122" stroke="#26466B" stroke-width="2.5"/>
+      </svg>`,
+
+      megosztott_997: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#EFE7D4"/>
+        <rect x="40" y="24" width="186" height="128" rx="10" fill="#E1F1E6" stroke="#29593B" stroke-width="2"/>
+        <text x="133" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#29593B">Nyugat (Dunántúl)</text>
+        <text x="133" y="72" text-anchor="middle" font-size="10.5" fill="#231A14">✝️ Keresztény püspökségek</text>
+        <text x="133" y="92" text-anchor="middle" font-size="10.5" fill="#231A14">Vármegyék, királyi várak</text>
+        <text x="133" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="#A31B1B">← Német nyomás</text>
+        <rect x="254" y="24" width="186" height="128" rx="10" fill="#FCF4DF" stroke="#A37414" stroke-width="2"/>
+        <text x="347" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#821D23">Kelet (Alföld, Erdély)</text>
+        <text x="347" y="72" text-anchor="middle" font-size="10.5" fill="#231A14">🏹 Törzsfők hatalma</text>
+        <text x="347" y="92" text-anchor="middle" font-size="10.5" fill="#231A14">Bizánci és sztyeppei szálak</text>
+        <text x="347" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="#A37414">Besenyő betörések →</text>
+        <path d="M240 12 Q248 90 236 166" stroke="#3C7699" stroke-width="7" fill="none"/>
+        <text x="240" y="172" text-anchor="middle" font-size="9.5" font-weight="700" fill="#26466B">Duna (határvonal)</text>
+      </svg>`,
+
+      nemet_tamadas_pogany: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#EFE4D2"/>
+        <rect x="16" y="26" width="146" height="122" rx="10" fill="#FCE3E3" stroke="#A31B1B" stroke-width="2"/>
+        <text x="89" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="#A31B1B">Német hadjárat</text>
+        <text x="89" y="74" text-anchor="middle" font-size="10" fill="#231A14">Nehézpáncélos lovagok</text>
+        <text x="89" y="92" text-anchor="middle" font-size="10" fill="#231A14">Cél: hódítás és</text>
+        <text x="89" y="106" text-anchor="middle" font-size="10" fill="#231A14">térítés fegyverrel</text>
+        <line x1="162" y1="88" x2="212" y2="88" stroke="#A31B1B" stroke-width="4.5"/>
+        <polygon points="222,88 206,79 206,97" fill="#A31B1B"/>
+        <rect x="228" y="42" width="106" height="90" rx="10" fill="#FAF6EC" stroke="#821D23" stroke-width="2"/>
+        <text x="281" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#821D23">Magyar had</text>
+        <text x="281" y="90" text-anchor="middle" font-size="9.5" fill="#231A14">Gyors lovasok,</text>
+        <text x="281" y="104" text-anchor="middle" font-size="9.5" fill="#231A14">kevés kővár,</text>
+        <text x="281" y="118" text-anchor="middle" font-size="9.5" fill="#A31B1B">kisebb létszám</text>
+        <rect x="352" y="26" width="114" height="122" rx="10" fill="#FCF4DF" stroke="#A37414" stroke-width="1.8"/>
+        <text x="409" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#821D23">Keleti sztyeppe</text>
+        <text x="409" y="74" text-anchor="middle" font-size="10" fill="#231A14">Besenyők, kunok</text>
+        <text x="409" y="92" text-anchor="middle" font-size="10" fill="#231A14">Lehetséges</text>
+        <text x="409" y="106" text-anchor="middle" font-size="10" fill="#231A14">lovas szövetség</text>
+      </svg>`,
+
+      laszlo_kalman: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#DCEAF2"/>
+        <path d="M90 18 Q245 8 395 26 Q425 84 366 116 Q260 124 148 112 Q84 78 90 18 Z" fill="#C9D8B0" stroke="#29593B" stroke-width="2"/>
+        <text x="248" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#29593B">Magyar Királyság</text>
+        <text x="248" y="76" text-anchor="middle" font-size="10" fill="#231A14">László és Kálmán törvényei</text>
+        <path d="M118 112 L212 114 L188 158 L106 144 Z" fill="#E9D39E" stroke="#A37414" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="156" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="#821D23">Horvátország</text>
+        <text x="156" y="151" text-anchor="middle" font-size="9.5" fill="#231A14">és Dalmácia</text>
+        <text x="64" y="160" text-anchor="middle" font-size="10" font-weight="700" fill="#26466B">Adriai-tenger</text>
+        <line x1="210" y1="88" x2="168" y2="118" stroke="#821D23" stroke-width="3"/>
+        <polygon points="163,122 175,121 168,111" fill="#821D23"/>
+        <rect x="278" y="128" width="186" height="38" rx="8" fill="#FAF6EC" stroke="#26466B" stroke-width="1.6"/>
+        <text x="371" y="145" text-anchor="middle" font-size="10" font-weight="700" fill="#26466B">Tengeri kikötők = kereskedelem</text>
+        <text x="371" y="159" text-anchor="middle" font-size="9.5" fill="#5A4A3F">De Velence és Bizánc is figyeli!</text>
+      </svg>`,
+
+      bizanci_magyarorszag: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#E4EEF4"/>
+        <rect x="16" y="34" width="122" height="106" rx="10" fill="#FCE3E3" stroke="#A31B1B" stroke-width="1.8"/>
+        <text x="77" y="60" text-anchor="middle" font-size="10.5" font-weight="700" fill="#A31B1B">Német-római</text>
+        <text x="77" y="75" text-anchor="middle" font-size="10.5" font-weight="700" fill="#A31B1B">Császárság</text>
+        <text x="77" y="102" text-anchor="middle" font-size="9.5" fill="#231A14">Erősödő nyugati</text>
+        <text x="77" y="116" text-anchor="middle" font-size="9.5" fill="#231A14">szomszéd</text>
+        <rect x="166" y="24" width="148" height="126" rx="10" fill="#FAF6EC" stroke="#26466B" stroke-width="2.2"/>
+        <text x="240" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#26466B">☦️ Magyar Királyság</text>
+        <text x="240" y="70" text-anchor="middle" font-size="10" fill="#231A14">Keleti rítus és írás</text>
+        <text x="240" y="90" text-anchor="middle" font-size="10" fill="#231A14">Gazdag só- és vámjövedelem</text>
+        <text x="240" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#821D23">Dilemma (12. század):</text>
+        <text x="240" y="130" text-anchor="middle" font-size="9.5" fill="#231A14">Önállóság vagy unió?</text>
+        <rect x="342" y="34" width="122" height="106" rx="10" fill="#FCF4DF" stroke="#A37414" stroke-width="1.8"/>
+        <text x="403" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#821D23">Bizánci Birodalom</text>
+        <text x="403" y="84" text-anchor="middle" font-size="9.5" fill="#231A14">Régi szövetséges,</text>
+        <text x="403" y="99" text-anchor="middle" font-size="9.5" fill="#A31B1B">de belső válságban!</text>
+        <text x="403" y="118" text-anchor="middle" font-size="9.5" fill="#231A14">1204 felé gyengül</text>
+      </svg>`,
+
+      sztyeppei_ut_12sz: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#EFE6D2"/>
+        <rect x="18" y="34" width="152" height="110" rx="10" fill="#E4D4A7" stroke="#821D23" stroke-width="2"/>
+        <text x="94" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#821D23">Sztyeppei Szövetség</text>
+        <text x="94" y="79" text-anchor="middle" font-size="10" fill="#231A14">Magyar + besenyő + kun</text>
+        <text x="94" y="98" text-anchor="middle" font-size="10" fill="#231A14">🐎 Gyors lovashad</text>
+        <text x="94" y="117" text-anchor="middle" font-size="10" fill="#A31B1B">⚠️ Alig van kővár</text>
+        <path d="M196 24 Q216 90 194 154" stroke="#5A4A3F" stroke-width="7" stroke-dasharray="4 4" fill="none"/>
+        <text x="204" y="169" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5A4A3F">Kárpátok</text>
+        <rect x="242" y="22" width="222" height="132" rx="10" fill="#FCE3E3" stroke="#A31B1B" stroke-width="2"/>
+        <text x="353" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#A31B1B">Mongol Birodalom (Batu kán)</text>
+        <text x="353" y="68" text-anchor="middle" font-size="10.5" fill="#231A14">Volga menti rokonok legyőzve</text>
+        <text x="353" y="88" text-anchor="middle" font-size="10.5" fill="#231A14">Többszörös lovas túlerő</text>
+        <text x="353" y="108" text-anchor="middle" font-size="10" font-weight="700" fill="#821D23">A kán üzenete: „Hódoljatok be,</text>
+        <text x="353" y="124" text-anchor="middle" font-size="10" font-weight="700" fill="#821D23">vagy harcoljatok!”</text>
+        <line x1="242" y1="88" x2="180" y2="88" stroke="#A31B1B" stroke-width="4.5"/>
+        <polygon points="170,88 186,80 186,96" fill="#A31B1B"/>
+      </svg>`,
+
+      ket_birodalom_12sz: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#F2EBD9"/>
+        <text x="240" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#26466B">III. Béla királyi jövedelmei (ezüstben – tankönyvi adat)</text>
+        <rect x="26" y="38" width="428" height="28" rx="6" fill="#E3ECF5" stroke="#26466B" stroke-width="1.5"/>
+        <rect x="26" y="38" width="284" height="28" rx="6" fill="#26466B"/>
+        <text x="168" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">Regálé (pénzverés, vám, só): 19 800 kg ezüst</text>
+        <text x="382" y="56" text-anchor="middle" font-size="9" font-weight="700" fill="#26466B">Királyi birtok: 8 400 kg</text>
+        <rect x="26" y="82" width="136" height="78" rx="8" fill="#E1F1E6" stroke="#29593B" stroke-width="1.6"/>
+        <text x="94" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#29593B">📜 Oklevélkiadás</text>
+        <text x="94" y="120" text-anchor="middle" font-size="9.5" fill="#231A14">Írásos bizonyíték,</text>
+        <text x="94" y="134" text-anchor="middle" font-size="9.5" fill="#231A14">kevesebb birtokvita</text>
+        <rect x="172" y="82" width="136" height="78" rx="8" fill="#FCF4DF" stroke="#A37414" stroke-width="1.6"/>
+        <text x="240" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#821D23">🏰 Birtokadomány</text>
+        <text x="240" y="120" text-anchor="middle" font-size="9.5" fill="#231A14">Gyors főúri hűség,</text>
+        <text x="240" y="134" text-anchor="middle" font-size="9.5" fill="#A31B1B">de fogy a királyi föld</text>
+        <rect x="318" y="82" width="136" height="78" rx="8" fill="#FAF6EC" stroke="#5A4A3F" stroke-width="1.6"/>
+        <text x="386" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5A4A3F">⚖️ Régi szokás</text>
+        <text x="386" y="120" text-anchor="middle" font-size="9.5" fill="#231A14">Szóbeli egyezségek,</text>
+        <text x="386" y="134" text-anchor="middle" font-size="9.5" fill="#231A14">kevesebb hivatalnok</text>
+      </svg>`,
+
+      aranybulla_1222: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#EFE7D4"/>
+        <rect x="176" y="14" width="128" height="36" rx="8" fill="#FAF6EC" stroke="#821D23" stroke-width="2"/>
+        <text x="240" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#821D23">👑 II. András (pénzzavar)</text>
+        <line x1="210" y1="50" x2="112" y2="78" stroke="#5A4A3F" stroke-width="2"/>
+        <line x1="270" y1="50" x2="368" y2="78" stroke="#5A4A3F" stroke-width="2"/>
+        <rect x="20" y="78" width="194" height="84" rx="10" fill="#FCF4DF" stroke="#A37414" stroke-width="2"/>
+        <text x="117" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="#821D23">🏰 Nagybirtokos főurak</text>
+        <text x="117" y="118" text-anchor="middle" font-size="10" fill="#231A14">Hatalmas adománybirtokok</text>
+        <text x="117" y="135" text-anchor="middle" font-size="10" fill="#231A14">Elégedetlenek a külföldiekkel</text>
+        <rect x="266" y="78" width="194" height="84" rx="10" fill="#E3ECF5" stroke="#26466B" stroke-width="2"/>
+        <text x="363" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="#26466B">⚔️ Királyi szerviensek</text>
+        <text x="363" y="118" text-anchor="middle" font-size="10" fill="#231A14">Kisebb birtokú szabad katonák</text>
+        <text x="363" y="135" text-anchor="middle" font-size="10" fill="#26466B">Félnek a főurak hatalmától</text>
+        <circle cx="240" cy="120" r="22" fill="#E0AF36" stroke="#8F630E" stroke-width="2.2"/>
+        <text x="240" y="124" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5A3706">1222</text>
+      </svg>`,
+
+      julianus_kunok_1235: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#EFE7D4"/>
+        <rect x="16" y="26" width="138" height="126" rx="10" fill="#E1F1E6" stroke="#29593B" stroke-width="2"/>
+        <text x="85" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#29593B">Magyar Királyság</text>
+        <text x="85" y="70" text-anchor="middle" font-size="9.5" fill="#231A14">IV. Béla vs. főurak</text>
+        <text x="85" y="88" text-anchor="middle" font-size="9.5" fill="#231A14">(birtokok kérdése)</text>
+        <text x="85" y="114" text-anchor="middle" font-size="9.5" font-weight="700" fill="#29593B">Kb. 30 kővár</text>
+        <text x="85" y="130" text-anchor="middle" font-size="9.5" fill="#231A14">az egész országban</text>
+        <rect x="176" y="44" width="124" height="90" rx="10" fill="#FCF4DF" stroke="#A37414" stroke-width="2"/>
+        <text x="238" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#821D23">🐎 Kunok (40 ezer)</text>
+        <text x="238" y="85" text-anchor="middle" font-size="9.5" fill="#231A14">Harcedzett lovasok,</text>
+        <text x="238" y="100" text-anchor="middle" font-size="9.5" fill="#231A14">de nomád életmódjuk</text>
+        <text x="238" y="115" text-anchor="middle" font-size="9.5" fill="#A31B1B">vitát szít a falvakban</text>
+        <rect x="322" y="26" width="142" height="126" rx="10" fill="#FCE3E3" stroke="#A31B1B" stroke-width="2"/>
+        <text x="393" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#A31B1B">Julianus híre (Volga)</text>
+        <text x="393" y="70" text-anchor="middle" font-size="9.5" fill="#231A14">Batu kán mongoljai</text>
+        <text x="393" y="85" text-anchor="middle" font-size="9.5" fill="#231A14">Európa felé tartanak</text>
+        <text x="393" y="112" text-anchor="middle" font-size="9.5" font-weight="700" fill="#821D23">„Erős várat nem</text>
+        <text x="393" y="126" text-anchor="middle" font-size="9.5" font-weight="700" fill="#821D23">ostromolnak!”</text>
+        <line x1="322" y1="90" x2="302" y2="90" stroke="#A31B1B" stroke-width="3.5"/>
+        <line x1="176" y1="90" x2="156" y2="90" stroke="#A37414" stroke-width="3.5"/>
+      </svg>`,
+
+      tatarjaras_1241: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#E8E4CC"/>
+        <path d="M236 0 Q268 62 246 112 Q226 146 254 178 H286 Q256 144 276 110 Q298 60 266 0 Z" fill="#528BB0"/>
+        <text x="262" y="166" text-anchor="middle" font-size="10" font-weight="700" fill="#1C4B69">Sajó folyó</text>
+        <rect x="236" y="76" width="44" height="12" fill="#8A5E35" stroke="#3D2612" stroke-width="1.5"/>
+        <text x="258" y="71" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3D2612">Híd</text>
+        <ellipse cx="268" cy="24" rx="18" ry="6" fill="#9BC3DC" stroke="#26466B" stroke-dasharray="2 2"/>
+        <text x="268" y="15" text-anchor="middle" font-size="9" font-weight="700" fill="#26466B">Északi gázló</text>
+        <ellipse cx="256" cy="134" rx="18" ry="6" fill="#9BC3DC" stroke="#26466B" stroke-dasharray="2 2"/>
+        <text x="200" y="140" text-anchor="middle" font-size="9" font-weight="700" fill="#26466B">Déli gázló</text>
+        <ellipse cx="136" cy="84" rx="58" ry="38" fill="#FCE3E3" stroke="#821D23" stroke-width="2.2"/>
+        <text x="136" y="78" text-anchor="middle" font-size="10.5" font-weight="700" fill="#821D23">Magyar tábor</text>
+        <text x="136" y="94" text-anchor="middle" font-size="9.5" fill="#231A14">~30 ezer harcos</text>
+        <text x="136" y="107" text-anchor="middle" font-size="9" fill="#5A4A3F">(Muhi mellett)</text>
+        <rect x="322" y="48" width="142" height="72" rx="10" fill="#26466B" stroke="#162C45" stroke-width="2"/>
+        <text x="393" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Batu kán serege</text>
+        <text x="393" y="90" text-anchor="middle" font-size="10" fill="#DCE8F4">~60 ezer mongol</text>
+        <text x="393" y="106" text-anchor="middle" font-size="9.5" fill="#F2C85B">Átkarolás a gázlókon!</text>
+        <path d="M342 48 Q298 22 212 46" stroke="#26466B" stroke-width="2.8" stroke-dasharray="5 3" fill="none"/>
+        <polygon points="204,49 217,51 213,40" fill="#26466B"/>
+        <path d="M342 120 Q296 144 206 116" stroke="#26466B" stroke-width="2.8" stroke-dasharray="5 3" fill="none"/>
+        <polygon points="198,113 207,123 211,112" fill="#26466B"/>
+      </svg>`,
+
+      mongol_tartomany_1250: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#EFE4CE"/>
+        <rect x="18" y="34" width="148" height="110" rx="10" fill="#FCF4DF" stroke="#821D23" stroke-width="2.2"/>
+        <text x="92" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#821D23">Magyar tartomány</text>
+        <text x="92" y="78" text-anchor="middle" font-size="9.5" fill="#231A14">Megmaradt falvak,</text>
+        <text x="92" y="93" text-anchor="middle" font-size="9.5" fill="#231A14">helyi királyi vezetés,</text>
+        <text x="92" y="112" text-anchor="middle" font-size="9.5" font-weight="700" fill="#A31B1B">Adó + katona a kánnak</text>
+        <rect x="218" y="20" width="246" height="138" rx="12" fill="#E3C7C7" stroke="#7A2630" stroke-width="2.2"/>
+        <text x="341" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#5E151E">Egységes Mongol Birodalom</text>
+        <text x="341" y="66" text-anchor="middle" font-size="10" fill="#231A14">A Duna mentétől Kínáig (1250)</text>
+        <rect x="238" y="80" width="206" height="28" rx="6" fill="#FAF6EC" stroke="#7A2630" stroke-width="1.2"/>
+        <text x="341" y="98" text-anchor="middle" font-size="10" font-weight="700" fill="#5E151E">Hatalmas túlerő – egységes nagykán</text>
+        <rect x="238" y="116" width="206" height="28" rx="6" fill="#FCF4DF" stroke="#A37414" stroke-width="1.2"/>
+        <text x="341" y="134" text-anchor="middle" font-size="10" fill="#231A14">Élénk keleti kereskedelmi utak</text>
+        <line x1="166" y1="88" x2="210" y2="88" stroke="#821D23" stroke-width="3.5"/>
+        <polygon points="218,88 205,82 205,94" fill="#821D23"/>
+      </svg>`,
+
+      mongol_szeteses_1290: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#EFE7D4"/>
+        <text x="240" y="20" text-anchor="middle" font-size="11.5" font-weight="700" fill="#821D23">A Mongol Birodalom felbomlása (1270–1301)</text>
+        <rect x="18" y="38" width="142" height="118" rx="10" fill="#E1F1E6" stroke="#29593B" stroke-width="2.2"/>
+        <text x="89" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#29593B">Magyarország</text>
+        <text x="89" y="84" text-anchor="middle" font-size="9.5" fill="#231A14">Szabadulási esély</text>
+        <text x="89" y="102" text-anchor="middle" font-size="9.5" fill="#231A14">Nyugati szomszédok</text>
+        <text x="89" y="118" text-anchor="middle" font-size="9.5" fill="#231A14">vagy keleti piacok?</text>
+        <rect x="184" y="36" width="132" height="54" rx="8" fill="#FCE3E3" stroke="#A31B1B" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <text x="250" y="57" text-anchor="middle" font-size="10.5" font-weight="700" fill="#A31B1B">Nyugati kánság</text>
+        <text x="250" y="74" text-anchor="middle" font-size="9.5" fill="#231A14">Belső trónharcok!</text>
+        <rect x="334" y="36" width="130" height="54" rx="8" fill="#E9D6D6" stroke="#7A2630" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="399" y="57" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5E151E">Keleti kánságok</text>
+        <text x="399" y="74" text-anchor="middle" font-size="9.5" fill="#231A14">Egymással harcolnak</text>
+        <rect x="210" y="106" width="234" height="50" rx="8" fill="#FCF4DF" stroke="#A37414" stroke-width="1.6"/>
+        <text x="327" y="127" text-anchor="middle" font-size="10.5" font-weight="700" fill="#821D23">A nagy birodalom utódállamokra szakadt</text>
+        <text x="327" y="144" text-anchor="middle" font-size="9.5" fill="#231A14">Már nincs közös hadseregük ellened</text>
+      </svg>`,
+
+      ujjaepites_1242: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#F2EBD9"/>
+        <text x="240" y="21" text-anchor="middle" font-size="11.5" font-weight="700" fill="#26466B">Kővárak száma a tatárjárás előtt és után (tankönyvi adat)</text>
+        <rect x="28" y="42" width="128" height="114" rx="8" fill="#FCE3E3" stroke="#A31B1B" stroke-width="1.6"/>
+        <text x="92" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#A31B1B">1241 előtt</text>
+        <text x="92" y="102" text-anchor="middle" font-size="24" font-weight="700" fill="#A31B1B">~30</text>
+        <text x="92" y="124" text-anchor="middle" font-size="9.5" fill="#231A14">korszerű kővár</text>
+        <text x="92" y="140" text-anchor="middle" font-size="9.5" fill="#231A14">(Esztergom, Fehérvár)</text>
+        <rect x="176" y="42" width="276" height="114" rx="8" fill="#FAF6EC" stroke="#26466B" stroke-width="1.8"/>
+        <text x="314" y="63" text-anchor="middle" font-size="10.5" font-weight="700" fill="#26466B">Újjáépítés lehetőségei (1242 után)</text>
+        <rect x="190" y="74" width="248" height="22" rx="4" fill="#FCF4DF" stroke="#A37414" stroke-width="1.2"/>
+        <text x="314" y="89" text-anchor="middle" font-size="9.8" font-weight="700" fill="#821D23">🏰 Főúri kővárak: gyors védelem, erős főurak</text>
+        <rect x="190" y="101" width="248" height="22" rx="4" fill="#E3ECF5" stroke="#26466B" stroke-width="1.2"/>
+        <text x="314" y="116" text-anchor="middle" font-size="9.8" font-weight="700" fill="#26466B">🏙️ Királyi városok: lassabb, de erősebb király</text>
+        <rect x="190" y="128" width="248" height="22" rx="4" fill="#E1F1E6" stroke="#29593B" stroke-width="1.2"/>
+        <text x="314" y="143" text-anchor="middle" font-size="9.8" font-weight="700" fill="#29593B">🌾 Nyitott falvak: olcsó, de védtelen marad</text>
+      </svg>`,
+
+      utolso_arpadok_1301: `<svg viewBox="0 0 480 178" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="178" fill="#EFE7D4"/>
+        <circle cx="240" cy="88" r="40" fill="#FCF4DF" stroke="#821D23" stroke-width="2.5"/>
+        <text x="240" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#821D23">1301</text>
+        <text x="240" y="100" text-anchor="middle" font-size="9.5" font-weight="700" fill="#231A14">III. András</text>
+        <text x="240" y="112" text-anchor="middle" font-size="8.5" fill="#5A4A3F">(nincs fiú utód)</text>
+        <rect x="16" y="18" width="146" height="58" rx="8" fill="#FCE3E3" stroke="#A31B1B" stroke-width="1.6"/>
+        <text x="89" y="40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#A31B1B">🏰 Nagybirtokosok</text>
+        <text x="89" y="57" text-anchor="middle" font-size="9.5" fill="#231A14">Saját várak és seregek</text>
+        <rect x="318" y="18" width="146" height="58" rx="8" fill="#E1F1E6" stroke="#29593B" stroke-width="1.6"/>
+        <text x="391" y="40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#29593B">💍 Európai udvarok</text>
+        <text x="391" y="57" text-anchor="middle" font-size="9.5" fill="#231A14">Házassági szövetségek</text>
+        <rect x="16" y="104" width="146" height="58" rx="8" fill="#E3ECF5" stroke="#26466B" stroke-width="1.6"/>
+        <text x="89" y="126" text-anchor="middle" font-size="10.5" font-weight="700" fill="#26466B">⚔️ Kisnemesek</text>
+        <text x="89" y="143" text-anchor="middle" font-size="9.5" fill="#231A14">Törvényes királyt akarnak</text>
+        <rect x="318" y="104" width="146" height="58" rx="8" fill="#FCF4DF" stroke="#A37414" stroke-width="1.6"/>
+        <text x="391" y="126" text-anchor="middle" font-size="10.5" font-weight="700" fill="#821D23">🏙️ Szabad városok</text>
+        <text x="391" y="143" text-anchor="middle" font-size="9.5" fill="#231A14">Kereskedelem és adó</text>
+        <line x1="162" y1="54" x2="204" y2="72" stroke="#A31B1B" stroke-width="2"/>
+        <line x1="318" y1="54" x2="276" y2="72" stroke="#29593B" stroke-width="2"/>
+        <line x1="162" y1="124" x2="204" y2="104" stroke="#26466B" stroke-width="2"/>
+        <line x1="318" y1="124" x2="276" y2="104" stroke="#A37414" stroke-width="2"/>
+      </svg>`
+    };
+
+    function renderVisualAidHtml(key, caption) {
+      const svg = VISUAL_AIDS[key] || VISUAL_AIDS.start;
+      const url = SCENE_IMAGES[key];
+      const inner = url
+        ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(caption || "")}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><div style="display:none; width:100%; height:100%;">${svg}</div>`
+        : svg;
+      return `
+        <div class="scene-illus">
+          ${caption ? `<div class="visual-aid-header"><span>🗺️ ${escapeHtml(caption)}</span></div>` : ""}
+          <div class="visual-aid-body">${inner}</div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       3. IDŐVONAL ÉS ÁLLAPOTCÍMKÉK
+       ========================================================================== */
+    const TIMELINE_ERAS = [
+      { short: "997", label: "Államalapítás" },
+      { short: "1046", label: "11. század" },
+      { short: "1095", label: "Rendteremtés" },
+      { short: "1196", label: "12. század" },
+      { short: "1222", label: "Aranybulla" },
+      { short: "1241", label: "Tatárjárás" },
+      { short: "1301", label: "Örökség" }
+    ];
+
+    const TRAIT_DISPLAY = {
+      faith: {
+        nyugati: { text: "✝️ Nyugati keresztény", cls: "trait-west" },
+        bizanci: { text: "☦️ Bizánci keresztény", cls: "trait-east" },
+        pogany:  { text: "🏹 Ősi pogány hit", cls: "trait-pagan" },
+        megosztott: { text: "⚖️ Kettős irány", cls: "trait-pagan" }
+      },
+      power: {
+        eros_kiraly: { text: "👑 Erős központ", cls: "trait-west" },
+        rendi_egyensuly: { text: "📜 Oklevelek és rend", cls: "trait-east" },
+        fouri_tulsuly: { text: "🏰 Főurak túlsúlya", cls: "trait-warn" },
+        torzsi: { text: "⛺ Törzsi szövetség", cls: "trait-pagan" },
+        fuggoseg: { text: "⛓️ Adófizető tartomány", cls: "trait-warn" }
+      },
+      defense: {
+        kovarak: { text: "🛡️ Kővárak és városok", cls: "trait-west" },
+        lovas: { text: "🐎 Könnyűlovas had", cls: "trait-pagan" },
+        gyenge: { text: "⚠️ Gyenge védelem", cls: "trait-warn" },
+        rendezett: { text: "⚔️ Királyi sereg", cls: "" }
+      }
+    };
+
+    /* ==========================================================================
+       4. 18 JELENET – TÖMÖR, NEM ELŐRE KISZÁMÍTHATÓ OPCIÓKKAL + MONGOL ÁGGAL
+       ========================================================================== */
+    const SCENES = {
+      orokles_997: {
+        id: "orokles_997",
+        eraIdx: 0,
+        badge: "997 • Trónutódlás",
+        title: "István vagy Koppány?",
+        visualKey: "orokles_997",
+        visualCaption: "Családi viszonyok és a két öröklési rend (997)",
+        historyTruth: "István német lovagokkal legyőzte Koppányt, és 1000-ben keresztény király lett.",
+        getStory: () =>
+          "[[Géza fejedelem|geza]] meghalt. Fia, [[István|istvan]] [[Gizella|gizella]] német lovagjaival nyugati királyságot építene. Az ősi szokás szerint viszont az idősebb rokon, [[Koppány|koppany]] követné Gézát.",
+        speaker: "A királyi tanács",
+        dialogue: "„Ki vezesse tovább a magyarokat?”",
+        getOptions: () => [
+          {
+            id: "opt_istvan",
+            label: "Istvánt támogatjuk: koronát kérünk a pápától és keresztény királyságot építünk.",
+            historical: true,
+            apply: () => ({
+              setTraits: { faith: "nyugati", power: "eros_kiraly", defense: "rendezett" },
+              setFlags: { origin: "istvan" },
+              impacts: ["✝️ Nyugati királyság (1000)"],
+              outcome: "István legyőzte Koppányt, és 1000-ben a pápa koronájával keresztény királlyá koronázták.",
+              fact: "Géza halála után 997-ben István győzött, 1000-ben koronát és áldást kapott a pápától, és Fehérvárt tette központtá.",
+              next: "istvan_szervezes"
+            })
+          },
+          {
+            id: "opt_koppany",
+            label: "Koppány mellé állunk: megőrizzük a régi törzsi szokásokat és az ősi hitet.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "pogany", power: "torzsi", defense: "lovas" },
+              setFlags: { origin: "koppany" },
+              impacts: ["🏹 Koppány fejedelemsége"],
+              outcome: "Koppány győzött. A német lovagok elhagyták az országot, és a törzsfők a régi rend szerint kormányoznak tovább.",
+              fact: "A valóságban István győzött; ha Koppány nyert volna, a keresztény Európa pogány szomszédként tekintett volna az országra.",
+              next: "koppany_fejedelemseg"
+            })
+          },
+          {
+            id: "opt_split_997",
+            label: "Békésen kettéosztjuk az országot a Dunánál István és Koppány között.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "megosztott", power: "torzsi", defense: "gyenge" },
+              setFlags: { origin: "megosztott" },
+              impacts: ["⚖️ Kettéosztott ország"],
+              outcome: "Elmaradt a véres csata, de nyugaton keresztény templomok épülnek, keleten pedig a törzsi rend maradt fenn.",
+              fact: "István a valóságban egységes országot akart: Koppány után az erdélyi Gyulát és a Maros vidékét is meghódoltatta.",
+              next: "megosztott_997"
+            })
+          }
+        ]
+      },
+
+      istvan_szervezes: {
+        id: "istvan_szervezes",
+        eraIdx: 1,
+        badge: "1000–1038 • Államszervezés",
+        title: "Egyház és trónutódlás",
+        visualKey: "istvan_szervezes",
+        visualCaption: "Vármegyék, egyházszervezet és trónutódlás",
+        historyTruth: "Önálló esztergomi érsekséget alapított; Imre halála után Vazul helyett Pétert jelölte örökösnek.",
+        getStory: () =>
+          "[[István|istvan]] [[vármegyéket|varmegye]] és [[várispánságokat|varispansag]] szervezett az [[ispánokkal|ispan]], és bevezette a [[tizedet|tized]]. Egyetlen fia, Imre herceg azonban meghalt vadászaton. Ki örökölje a trónt, és kihez tartozzon a magyar egyház?",
+        speaker: "Az esztergomi főpap",
+        dialogue: "„A korona jövője és az egyház függetlensége egyszerre múlik rajtunk.”",
+        getOptions: () => [
+          {
+            id: "ist_hist",
+            label: "Önálló esztergomi érsekséget alapítunk, örökösnek pedig a nyugati nevelésű Orseolo Pétert jelöljük.",
+            historical: true,
+            apply: () => ({
+              setTraits: { faith: "nyugati", power: "eros_kiraly" },
+              setFlags: { istvan_utod: "peter" },
+              impacts: ["✝️ Önálló esztergomi érsekség", "⚠️ Trónviszály 1038 után"],
+              outcome: "A magyar egyház független maradt, de [[Vazul|vazul]] kizárása és Péter uralma 1038 után trónharcokat indított el.",
+              fact: "István létrehozta az önálló [[esztergomi érsekséget|esztergom]], Imre halála után viszont megvakíttatta Vazult és fiait száműzte.",
+              next: "tronharc_1046"
+            })
+          },
+          {
+            id: "ist_vazul_sons",
+            label: "Önálló érsekséget alapítunk, és még István életében megkereszteltetjük Vazul fiait örökösnek.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "nyugati", power: "eros_kiraly", defense: "rendezett" },
+              setFlags: { istvan_utod: "vazul_beke" },
+              impacts: ["✝️ Önálló érsekség", "👑 Békés öröklés"],
+              outcome: "Mivel a korona az Árpád-ház férfiágán maradt, 1038 után elmaradt a nagy pogánylázadás, és nyugodtabban indult a 11. század közepe.",
+              fact: "A valóságban István nem bízott Vazulban, ezért kizárta az öröklésből – végül 1046-ban mégis Vazul fiai (András és Béla) kerültek trónra.",
+              next: "laszlo_kalman"
+            })
+          },
+          {
+            id: "ist_german_church",
+            label: "A német császár érseke alá csatlakozunk, hogy erős nyugati haderő védje az ifjú királyságot.",
+            historical: false,
+            apply: () => ({
+              collapseId: "bukas_nemet_huberes",
+              impacts: ["⚠️ Idegen irányítás az egyházban"],
+              outcome: "A nyugati védelem ára túl nagy volt: a német érsek és a császár hamarosan a magyar ispánokat és a trónt is irányította.",
+              fact: "Az önálló [[esztergomi érsekség|esztergom]] biztosította, hogy a magyar püspökségek ne kerüljenek idegen (pl. német) irányítás alá.",
+              next: "COLLAPSE"
+            })
+          }
+        ]
+      },
+
+      tronharc_1046: {
+        id: "tronharc_1046",
+        eraIdx: 1,
+        badge: "1046 • Pogánylázadás",
+        title: "Vata lázadása és a trónharc",
+        visualKey: "tronharc_1046",
+        visualCaption: "1046-os erőviszonyok a Kárpát-medencében",
+        historyTruth: "Vazul fiai (I. András, majd I. Béla) leverték a lázadást, és Vértesnél visszaverték a németeket.",
+        getStory: () =>
+          "István halála után Orseolo Péter és Aba Sámuel harcoltak a trónért. 1046-ban [[Vata|vata]] pogánylázadása során megölték [[Gellért püspököt|gellert]]. Nyugaton a császár, keleten [[Vazul|vazul]] fiai várnak.",
+        speaker: "Miklós, a palota őre",
+        dialogue: "„Három erő feszül egymásnak – kire bízzuk az ország sorsát?”",
+        getOptions: () => [
+          {
+            id: "tr_andras_bela",
+            label: "Hazahívjuk Vazul fiait (Andrást és Bélát), hogy védjék meg a keresztény királyságot.",
+            historical: true,
+            apply: () => ({
+              setTraits: { faith: "nyugati", power: "eros_kiraly", defense: "rendezett" },
+              setFlags: { tronharc: "andras_bela" },
+              impacts: ["⚔️ Vértesi győzelem", "👑 Önálló királyság"],
+              outcome: "I. András és Béla visszaverték a németeket Vértesnél, majd a „[[Korona és kard|korona_kard]]” után Béla fiai (Géza, László) erősítették meg a trónt.",
+              fact: "Vata lázadása után I. András, majd I. Béla mentette meg az országot; I. Géza Bizáncból kaphatta a Szent Korona alsó részét.",
+              next: "laszlo_kalman"
+            })
+          },
+          {
+            id: "tr_vassal",
+            label: "Orseolo Péterrel a német császár segítségét kérjük a lázadás gyors leverésére.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "nyugati", power: "fuggoseg", defense: "gyenge" },
+              setFlags: { tronharc: "csaszari_segitseg" },
+              impacts: ["⛓️ Császári függés", "⚔️ Lázadás leverve"],
+              outcome: "A német sereg gyorsan rendet tett, de a császár hűbéri adót követelt és beleszólt a magyar ügyekbe.",
+              fact: "A valóságban Orseolo Péter valóban a német császár segítségével tért vissza 1044-ben, de ez erős ellenállást szült az országban.",
+              next: "nemet_fuggoseg_1070"
+            })
+          },
+          {
+            id: "tr_vata",
+            label: "Megegyezünk Vatával: visszatérünk az ősi hithez a belső béke kedvéért.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "pogany", power: "torzsi", defense: "lovas" },
+              setFlags: { tronharc: "vata_nyert" },
+              impacts: ["🏹 Ősi hit visszatérése", "⚠️ Német hadjárat"],
+              outcome: "A belső harc elült, de a templomok bezárása miatt a német császár nagy hadjáratot indított a határon.",
+              fact: "A 11. században egy pogány állam elveszítette európai szövetségeseit, és a nyugati hódítók célpontjává vált.",
+              next: "nemet_tamadas_pogany"
+            })
+          }
+        ]
+      },
+
+      nemet_fuggoseg_1070: {
+        id: "nemet_fuggoseg_1070",
+        eraIdx: 2,
+        badge: "1050–1077 • Császári befolyás alatt",
+        title: "Hűbéri függés vagy szakítás?",
+        visualKey: "nemet_fuggoseg_1070",
+        visualCaption: "Hatalmi egyensúly a császár és a pápa vitája idején",
+        historyTruth: "A valóságban Magyarország már I. András alatt, a vértesi csatával lerázta a német függést.",
+        getStory: () =>
+          "Magyarország két évtizede a német császár hűbérese. 1075 körül azonban a császár súlyos vitába keveredik a pápával (a Canossa-járás kora). A magyar urak mozgásba lendülnek.",
+        speaker: "Egy magyar főúr",
+        dialogue: "„A császárt most leköti a nyugati háború. Milyen irányba lépjünk?”",
+        getOptions: () => [
+          {
+            id: "nf_pope",
+            label: "A pápával szövetkezve lerázzuk a függést, és önálló királyt (Lászlót) koronázunk.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "nyugati", power: "eros_kiraly", defense: "rendezett" },
+              setFlags: { path: "nyugati_felszabadulas" },
+              impacts: ["✝️ Pápai támogatás", "👑 Visszaszerzett függetlenség"],
+              outcome: "A császár nem tudott két helyen harcolni! A pápa elismerte az önálló magyar királyt, így az ország visszanyerte szabadságát.",
+              fact: "A 11. század végén a német-római császár és VII. Gergely pápa harca valóban nagy mozgásteret adott a magyar királyoknak.",
+              next: "laszlo_kalman"
+            })
+          },
+          {
+            id: "nf_bizanc",
+            label: "Délen a Bizánci Birodalomtól kérünk segítséget és koronát a németek ellen.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "bizanci", power: "eros_kiraly", defense: "rendezett" },
+              setFlags: { path: "bizanci_ag" },
+              impacts: ["☦️ Bizánci szövetség", "⚔️ Kiűzött német őrségek"],
+              outcome: "Bizánci segítséggel kiszorítottátok a német helyőrségeket. Az ország független lett, de ettől kezdve a keleti egyházhoz kötődik.",
+              fact: "A valóságban I. Géza király is jó viszonyt ápolt a bizánci császárral, akitől a Szent Korona alsó részét kaphatta.",
+              next: "bizanci_magyarorszag"
+            })
+          },
+          {
+            id: "nf_stay",
+            label: "Hűek maradunk a császárhoz, cserébe békét és tartományi hercegi címet kapunk.",
+            historical: false,
+            apply: () => ({
+              collapseId: "bukas_vazallus",
+              impacts: ["⚠️ Beolvadás a császárságba"],
+              outcome: "Az évtizedek során a magyar királyság önálló intézményei elhaltak, és a terület a Német-római Birodalom egyik hercegségévé vált.",
+              fact: "A valóságban a magyar királyok minden kísérletet visszavertek, amely az országot császári tartománnyá tette volna.",
+              next: "COLLAPSE"
+            })
+          }
+        ]
+      },
+
+      koppany_fejedelemseg: {
+        id: "koppany_fejedelemseg",
+        eraIdx: 1,
+        badge: "997–1040 • Koppány fejedelemsége",
+        title: "Szomszédok gyűrűjében",
+        visualKey: "koppany_fejedelemseg",
+        visualCaption: "A pogány fejedelemség szomszédai",
+        historyTruth: "István nyugati keresztény államot alapított; Koppány útja új szövetségi kényszert hozott volna.",
+        getStory: () =>
+          "[[Koppány|koppany]] és a törzsfők irányítják az országot. Nyugatról a német császár, keletről a besenyők portyái fenyegetnek, délen pedig a gazdag Bizánci Birodalom határos veletek.",
+        speaker: "Gyula, az erdélyi törzsfő",
+        dialogue: "„Egyedül nehéz megtartani a medencét. Melyik utat válassza a tanács?”",
+        getOptions: () => [
+          {
+            id: "kop_byz",
+            label: "Felvesszük a bizánci kereszténységet, és a keleti birodalom szövetségese leszünk.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "bizanci", power: "eros_kiraly", defense: "rendezett" },
+              setFlags: { path: "bizanci_ag" },
+              impacts: ["☦️ Bizánci keresztény út"],
+              outcome: "Bizánci papok és építészek érkeznek. Magyarország kupolás templomokkal és görög írással keleti keresztény királysággá alakul.",
+              fact: "Az erdélyi Gyula a 10. században valóban Bizáncban keresztelkedett meg.",
+              next: "bizanci_magyarorszag"
+            })
+          },
+          {
+            id: "kop_pagan",
+            label: "Megtartjuk az ősi hitet, és gyors lovas támadásokkal tartjuk távol a nyugatiakat.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "pogany", power: "torzsi", defense: "lovas" },
+              setFlags: { path: "pogany_ag" },
+              impacts: ["🏹 Nyílt háború Nyugattal"],
+              outcome: "A nyugati páncélos seregek felkészülten várták a portyákat, és a császár ellentámadást indított a Kárpát-medence ellen.",
+              fact: "A kalandozások a 10. század közepén azért értek véget, mert a nyugati országok megerősödtek.",
+              next: "nemet_tamadas_pogany"
+            })
+          },
+          {
+            id: "kop_split",
+            label: "Minden törzsfő önállóan védi és kormányozza a saját szállásterületét.",
+            historical: false,
+            apply: () => ({
+              collapseId: "bukas_torzsi_szeteses",
+              impacts: ["⚠️ Szétesett vezetés"],
+              outcome: "Közös hadsereg nélkül a különálló törzseket egyenként legyőzték a szomszédos nagyhatalmak.",
+              fact: "A korábbi sztyeppei népek (hunok, avarok) is egységes államszervezet híján tűntek el a Kárpát-medencéből.",
+              next: "COLLAPSE"
+            })
+          }
+        ]
+      },
+
+      megosztott_997: {
+        id: "megosztott_997",
+        eraIdx: 1,
+        badge: "1000–1060 • Kettéosztott ország",
+        title: "Két félország a Duna mentén",
+        visualKey: "megosztott_997",
+        visualCaption: "A Dunánál kettévált Kárpát-medence",
+        historyTruth: "István egyesítette az egész medencét, így tudta megvédeni a határokat.",
+        getStory: () =>
+          "A Dunántúlon nyugati püspökségek állnak, keleten a törzsfők uralkodnak. A 11. század közepén a németek és a besenyők is próbára teszik a gyenge határokat.",
+        speaker: "A két országrész követei",
+        dialogue: "„Megosztva mindkét fél sebezhető. Hogyan lépjünk tovább?”",
+        getOptions: () => [
+          {
+            id: "meg_bizanc",
+            label: "Bizánc közvetítésével keleti keresztény királyságban egyesítjük a két részt.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "bizanci", power: "eros_kiraly", defense: "rendezett" },
+              setFlags: { path: "bizanci_ag" },
+              impacts: ["☦️ Bizánci egyesülés"],
+              outcome: "A keleti törzsfők elfogadták a bizánci rítust, így békésen újraegyesült az ország.",
+              fact: "1054-ben a keleti és nyugati egyház kettészakadt; Magyarország a valóságban Rómához tartozott, de Bizánccal is élénk kapcsolatot tartott.",
+              next: "bizanci_magyarorszag"
+            })
+          },
+          {
+            id: "meg_west_late",
+            label: "A nyugati királyi sereg egyesíti a keleti országrészt és bevezeti a vármegyéket.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "nyugati", power: "eros_kiraly", defense: "gyenge" },
+              setFlags: { path: "kesoi_nyugat" },
+              impacts: ["✝️ Késői nyugati egyesülés"],
+              outcome: "Kemény belső harcok árán végül egységes lett a nyugati királyság, bár sok időt és erőt veszítettetek.",
+              fact: "István a valóságban már a 11. század elején egyesítette az országot, elkerülve a tartós megosztottságot.",
+              next: "laszlo_kalman"
+            })
+          },
+          {
+            id: "meg_stay_split",
+            label: "Megtartjuk a két önálló fejedelemséget, és csak védelmi szerződést kötünk.",
+            historical: false,
+            apply: () => ({
+              collapseId: "bukas_kettesszakadt",
+              impacts: ["⚠️ Két gyenge állam"],
+              outcome: "A döntő támadásnál a két fél nem ért oda időben egymás segítségére: a szomszédos birodalmak felosztották a medencét.",
+              fact: "A Német-római Császárság és Bizánc között csak egy egységes királyság maradhatott fenn.",
+              next: "COLLAPSE"
+            })
+          }
+        ]
+      },
+
+      nemet_tamadas_pogany: {
+        id: "nemet_tamadas_pogany",
+        eraIdx: 2,
+        badge: "1045–1085 • Nyugati támadás",
+        title: "Páncélos had a határon",
+        visualKey: "nemet_tamadas_pogany",
+        visualCaption: "Erőviszonyok a nyugati hadjárat idején",
+        historyTruth: "Az 1000-es koronázás miatt Magyarország keresztény királyságként védhette meg magát.",
+        getStory: () =>
+          "A német császár páncélos hada átlépte a nyugati határt a pogány állam ellen. Nyugati szövetségesetek nincs, kőváraitok alig állnak – keleten viszont a besenyők és kunok lovasai táboroznak.",
+        speaker: "A haditanács vezére",
+        dialogue: "„Hogyan álljuk útját a páncélos seregnek?”",
+        getOptions: () => [
+          {
+            id: "pog_late_christ",
+            label: "Békét kérünk: felvesszük a kereszténységet, és kisebb határsáv feladásával királyságot alapítunk.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "nyugati", power: "rendi_egyensuly", defense: "gyenge" },
+              setFlags: { path: "kesoi_nyugat", gyenge_alap: true },
+              impacts: ["✝️ Késői keresztény királyság"],
+              outcome: "Területi veszteséggel, de megmenekült az állam. Keresztény királyságként próbáltok megerősödni a 12. századra.",
+              fact: "István 1000-es koronázása azért volt bölcs, mert békében, teljes területtel csatlakozott Európához.",
+              next: "ket_birodalom_12sz"
+            })
+          },
+          {
+            id: "pog_steppe",
+            label: "Szövetséget kötünk a besenyőkkel és kunokkal, és az Alföldön védjük a lovas fejedelemséget.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "pogany", power: "torzsi", defense: "lovas" },
+              setFlags: { path: "sztyeppei_ag" },
+              impacts: ["🐎 Sztyeppei lovas szövetség"],
+              outcome: "A közös könnyűlovasság megállította a németeket az Alföld szélén! A medence keleti sztyeppei állam maradt.",
+              fact: "A keleti nomád népek (besenyők, kunok) szabadon éltek egy ideig, de később a mongol támadással találták szembe magukat.",
+              next: "sztyeppei_ut_12sz"
+            })
+          },
+          {
+            id: "pog_fight_alone",
+            label: "Nem kötünk alkut sem Nyugattal, sem Kelettel: a saját seregünkkel vállaljuk a döntő csatát.",
+            historical: false,
+            apply: () => ({
+              collapseId: "bukas_pogany_vereseg",
+              impacts: ["⚠️ Vereség a páncélos seregtől"],
+              outcome: "Az elszigetelt magyar lovasság nem bírta a nehézpáncélos túlerőt; a királyság előtti pogány állam elbukott.",
+              fact: "A 11. századra a szomszédos népek mind keresztény államok lettek – elszigetelve nem lehetett fennmaradni köztük.",
+              next: "COLLAPSE"
+            })
+          }
+        ]
+      },
+
+      laszlo_kalman: {
+        id: "laszlo_kalman",
+        eraIdx: 2,
+        badge: "1077–1116 • László és Kálmán",
+        title: "Törvények és az Adriai-tenger",
+        visualKey: "laszlo_kalman",
+        visualCaption: "Belső rendteremtés és kijárat a tengerhez",
+        historyTruth: "Szent László szigorú törvényekkel rendet tett és elfoglalta Horvátországot; Könyves Kálmán enyhített és megszerezte Dalmáciát.",
+        getStory: () =>
+          "A belső zavarok után sok elszegényedett szabad kóborol és lop. [[I. László|laszlo]] és utóda, [[Könyves Kálmán|kalman]] idején rendet kell tenni, miközben délen megnyílt az út Horvátország és Dalmácia felé.",
+        speaker: "A törvényhozó gyűlés",
+        dialogue: "„Mennyire szigorúak legyenek a törvények, és induljunk-e a tengerpartért?”",
+        getOptions: () => [
+          {
+            id: "lk_hist",
+            label: "Szigorú törvényekkel (László), majd művelt enyhítéssel (Kálmán) rendet teszünk, és megszerezzük Horvátországot meg Dalmáciát.",
+            historical: true,
+            apply: () => ({
+              setTraits: { power: "eros_kiraly", defense: "rendezett" },
+              setFlags: { lk: "eros_rend" },
+              impacts: ["⚖️ Szilárd rend", "🌊 Kijárat az Adriához"],
+              outcome: "László rendet teremtett és szentté avattatta Istvánt, Kálmán pedig kijelentette, hogy „boszorkányok nincsenek”. Az ország elért a tengerig!",
+              fact: "[[Szent László|laszlo]] (1077–1095) és [[Könyves Kálmán|kalman]] (1095–1116) tették Európa egyik erős államává Magyarországot.",
+              next: "ket_birodalom_12sz"
+            })
+          },
+          {
+            id: "lk_passive",
+            label: "Enyhe törvényekkel őrizzük a nyugalmat, és nem terjeszkedünk délre, hogy ne sértsük Velencét és Bizáncot.",
+            historical: false,
+            apply: () => ({
+              setTraits: { power: "fouri_tulsuly", defense: "gyenge" },
+              setFlags: { lk: "gyenge_rend" },
+              impacts: ["🕊️ Béke délen", "⚠️ Gyengébb királyi tekintély"],
+              outcome: "Elkerültétek a déli háborúkat, de a közbiztonság lassan romlott, és a gazdag tengeri kikötők is idegen kézen maradtak.",
+              fact: "A valóságban László szigorú törvényei állították meg a kóborlást, a tengerpart pedig komoly erőt adott az országnak.",
+              next: "ket_birodalom_12sz"
+            })
+          },
+          {
+            id: "lk_twofront",
+            label: "A megerősödött sereggel egyszerre támadunk területekért nyugat és dél (Bizánc) felé is.",
+            historical: false,
+            apply: () => ({
+              collapseId: "bukas_ket_tuz_11sz",
+              impacts: ["⚠️ Két császárság ellentámadása"],
+              outcome: "A Német-római Császárság és Bizánc összehangolt ellentámadása két oldalról felőrölte a magyar haderőt.",
+              fact: "Magyarország okos külpolitikával kerülte el, hogy egyszerre harcoljon a két szomszédos császársággal.",
+              next: "COLLAPSE"
+            })
+          }
+        ]
+      },
+
+      bizanci_magyarorszag: {
+        id: "bizanci_magyarorszag",
+        eraIdx: 3,
+        badge: "1060–1196 • Bizánci-magyar út",
+        title: "A keleti szövetséges meggyengülése",
+        visualKey: "bizanci_magyarorszag",
+        visualCaption: "A keleti rítusú Magyarország két nagyhatalom között",
+        historyTruth: "III. Béla Bizáncban nevelkedett, de önálló magyar királyként szervezett oklevélkiadó hivatalt és erős kincstárat.",
+        getStory: () =>
+          "Magyarország gazdag, keleti keresztény királyság görög és magyar írnokokkal. A 12. század végén azonban Bizánc belső válságba kerül, miközben nyugatról a német császár erősödik.",
+        speaker: "A királyi kancellár",
+        dialogue: "„Bizánc már nem a régi – hogyan biztosítsuk a királyság jövőjét?”",
+        getOptions: () => [
+          {
+            id: "bz_indep",
+            label: "Önálló oklevélkiadó hivatalt és regálé-kincstárat építünk, és békés egyensúlyt tartunk nyugattal.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "bizanci", power: "eros_kiraly", defense: "rendezett" },
+              setFlags: { kincstar: "eros", path: "bizanci_ag" },
+              impacts: ["📜 Önálló hivatal", "☦️ Erős hídország"],
+              outcome: "Megmaradt a keleti kultúra és gazdagság, miközben a királyság teljesen önállóan, erősen lépett a 13. századba.",
+              fact: "[[III. Béla|iii_bela]] a valóságban is a [[regálé|regale]] jövedelmekkel és az önálló [[oklevélkiadó|oklevel]] hivatallal tette gazdaggá az országot.",
+              next: "aranybulla_1222"
+            })
+          },
+          {
+            id: "bz_nobles",
+            label: "Királyi birtokokat adunk a főuraknak a határokon, hogy saját sereggel védjék az országot.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "bizanci", power: "fouri_tulsuly", defense: "rendezett" },
+              setFlags: { kincstar: "ures", path: "bizanci_ag" },
+              impacts: ["🏰 Erősödő főurak", "⚠️ Apadó királyi birtok"],
+              outcome: "A határvédő urak megerősödtek, de a király bevételei gyorsan megcsappantak.",
+              fact: "A királyi birtokok eladományozása a valóságban II. András alatt okozott súlyos pénzzavart.",
+              next: "aranybulla_1222"
+            })
+          },
+          {
+            id: "bz_merge",
+            label: "Egyesítjük a magyar és a bizánci koronát egyetlen hatalmas keleti birodalommá.",
+            historical: false,
+            apply: () => ({
+              collapseId: "bukas_bizanc_beolvas",
+              impacts: ["⚠️ Közös sors Bizánccal"],
+              outcome: "A trón Konstantinápoly irányítása alá került. Amikor Bizánc 1204-ben összeomlott, a magyar királyságot is magával rántotta.",
+              fact: "III. Béla fiatalkorában valóban a bizánci trón várományosa volt, de végül önálló magyar királyként tért haza.",
+              next: "COLLAPSE"
+            })
+          }
+        ]
+      },
+
+      sztyeppei_ut_12sz: {
+        id: "sztyeppei_ut_12sz",
+        eraIdx: 4,
+        badge: "1150–1240 • Sztyeppei szövetség",
+        title: "A mongol hadsereg közeledése",
+        visualKey: "sztyeppei_ut_12sz",
+        visualCaption: "Batu kán előrenyomulása a sztyeppei szövetség ellen",
+        historyTruth: "A valóságban 1235-ben Julianus barát vitte meg a mongol támadás hírét a keresztény Magyar Királyságnak.",
+        getStory: () =>
+          "Magyarok, besenyők és [[kunok|kunok]] szövetsége uralja az Alföldet – erős a lovasság, de alig van kővár. 1240-ben [[Batu kán|batu_kan]] hatalmas mongol serege elérte a Kárpátokat.",
+        speaker: "A keleti felderítők vezére",
+        dialogue: "„Sokkal többen vannak nálunk, és kőváraink sincsenek. Mit lépjünk?”",
+        getOptions: () => [
+          {
+            id: "szt_alliance",
+            label: "Békét és védelmi szövetséget kötünk a nyugati királyokkal, és erődítjük a gázlókat.",
+            historical: false,
+            apply: () => ({
+              setTraits: { faith: "megosztott", power: "rendi_egyensuly", defense: "lovas" },
+              setFlags: { kunok: "felkeszult_kunokkal", path: "sztyeppei_ag" },
+              impacts: ["🤝 Kun és nyugati összefogás"],
+              outcome: "Az utolsó órában sikerült szövetségeseket szerezni, de kővárak nélkül így is kemény csata vár rátok.",
+              fact: "A tatárjárás idején a kevés kővár jelentette a biztos menedéket a mongol lovasok elől.",
+              next: "tatarjaras_1241"
+            })
+          },
+          {
+            id: "szt_submit",
+            label: "Követeket küldünk Batu kánhoz: adót fizetünk a nagykánnak, hogy megkímélje az országot.",
+            historical: false,
+            apply: () => ({
+              setTraits: { power: "fuggoseg", defense: "lovas" },
+              setFlags: { path: "mongol_ag", origin_mongol: "sztyeppe" },
+              impacts: ["⛓️ A Mongol Birodalom tartománya", "🕊️ Elmarad a pusztítás"],
+              outcome: "A falvak és a népesség megmenekült a pusztulástól, de a Kárpát-medence a hatalmas Mongol Birodalom adófizető része lett.",
+              fact: "A Mongol Birodalom több meghódolt fejedelemséget hagyott meg adófizetőként, amíg a birodalom később utódállamokra nem bomlott.",
+              next: "mongol_tartomany_1250"
+            })
+          },
+          {
+            id: "szt_open_battle",
+            label: "Bízunk a sztyeppei lovas harcmodorban, és a nyílt síkságon ütközünk meg Batu kánnal.",
+            historical: false,
+            apply: () => ({
+              collapseId: "bukas_sztyeppei_tatar",
+              impacts: ["⚠️ Döntő vereség a síkságon"],
+              outcome: "A mongolok ugyanazzal a harcmodorral, de többszörös túlerővel verték szét a szövetséget; kővárak híján nem maradt menedék.",
+              fact: "A keleti sztyeppén élő rokon népeket (Magna Hungaria, Kunország) ugyanígy söpörte el a mongol hadjárat.",
+              next: "COLLAPSE"
+            })
+          }
+        ]
+      },
+
+      ket_birodalom_12sz: {
+        id: "ket_birodalom_12sz",
+        eraIdx: 3,
+        badge: "1172–1196 • III. Béla kora",
+        title: "A kincstár és az írásbeliség",
+        visualKey: "ket_birodalom_12sz",
+        visualCaption: "III. Béla királyi bevételei és a kormányzás irányai",
+        historyTruth: "III. Béla oklevélkiadó hivatalt szervezett, és a regálé bevételekkel Európa egyik leggazdagabb királya lett.",
+        getStory: () =>
+          "A Német-római Császárság és Bizánc között [[III. Béla|iii_bela]] modernizálni akarja az országot. Az ábra mutatja, honnan érkezik a legtöbb királyi bevétel.",
+        speaker: "Anonymus, a király jegyzője",
+        dialogue: "„Hogyan tegyük gazdaggá és rendezetté a királyságot?”",
+        getOptions: () => [
+          {
+            id: "bela_hist",
+            label: "Önálló oklevélkiadó hivatalt szervezünk, és a regálé (pénzverés, vám, só) bevételeire építünk.",
+            historical: true,
+            apply: () => ({
+              setTraits: { power: "eros_kiraly", defense: "rendezett" },
+              setFlags: { kincstar: "eros" },
+              impacts: ["📜 Oklevélkiadó hivatal", "👑 Gazdag kincstár"],
+              outcome: "III. Béla bevételei a nyugati királyokét is felülmúlták, Esztergomban pompás palota épült, az oklevelek pedig rendet teremtettek.",
+              fact: "[[III. Béla|iii_bela]] idején a [[regálé|regale]] adta a jövedelmek nagy részét, és ekkor élt a névtelen jegyző, [[Anonymus|anonymus]].",
+              next: "aranybulla_1222"
+            })
+          },
+          {
+            id: "bela_giveaway",
+            label: "A királyi birtokok egy részét hűséges főuraknak adjuk, hogy gyorsan erős hadsereget állítsanak ki.",
+            historical: false,
+            apply: () => ({
+              setTraits: { power: "fouri_tulsuly" },
+              setFlags: { kincstar: "ures" },
+              impacts: ["🏰 Erősödő főurak", "⚠️ Csökkenő birtokjövedelem"],
+              outcome: "A főurak szívesen támogatták a királyt, de a kincstár már a 12. század végére meggyengült.",
+              fact: "A valóságban III. Béla még megőrizte a királyi birtokokat; a nagy adományozások csak fia, II. András alatt indultak meg.",
+              next: "aranybulla_1222"
+            })
+          },
+          {
+            id: "bela_oldstyle",
+            label: "Megtartjuk a régi, olcsóbb szóbeli szokásokat, és a pénzt inkább azonnali hadjáratokra fordítjuk.",
+            historical: false,
+            apply: () => ({
+              setTraits: { power: "rendi_egyensuly" },
+              setFlags: { kincstar: "elavult" },
+              impacts: ["⚔️ Aktív hadjáratok", "⚠️ Elmaradó írásbeliség"],
+              outcome: "Az írásos oklevelek hiánya miatt megszaporodtak a birtokviták, a kincstár pedig lassabban fejlődött.",
+              fact: "Az írásba foglalás ([[oklevelek|oklevel]]) bevezetése kulcsfontosságú lépés volt a középkori állam fejlődésében.",
+              next: "aranybulla_1222"
+            })
+          }
+        ]
+      },
+
+      aranybulla_1222: {
+        id: "aranybulla_1222",
+        eraIdx: 4,
+        badge: "1222 • Az Aranybulla",
+        title: "Főurak és szerviensek követelése",
+        visualKey: "aranybulla_1222",
+        visualCaption: "A 1222-es belső erőviszonyok",
+        historyTruth: "II. András 1222-ben kiadta az Aranybullát a szerviensek szabadságáról és adómentességéről.",
+        getStory: (st) => {
+          const intro = st.flags.kincstar === "eros"
+            ? "A korábbi gazdag kincstárat is felemésztették II. András költséges hadjáratai és birtokadományozásai."
+            : "A már korábban meggyengült kincstár II. András birtokosztogatása után teljesen kiürült.";
+          return `${intro} 1222-ben a főurak és a kisebb birtokú katonák – a [[szerviensek|szerviensek]] – írásos garanciát követelnek.`;
+        },
+        speaker: "A szerviensek szószólója",
+        dialogue: "„Megvéd-e minket a király a hatalmas főuraktól?”",
+        getOptions: () => [
+          {
+            id: "ab_hist",
+            label: "Kiadjuk az Aranybullát: biztosítjuk a szerviensek szabadságát és adómentességét.",
+            historical: true,
+            apply: () => ({
+              setTraits: { power: "rendi_egyensuly" },
+              setFlags: { aranybulla: "kiadva" },
+              impacts: ["📜 1222: Aranybulla"],
+              outcome: "Az aranypecsétes oklevél megvédte a szervienseket (a későbbi nemeseket), és lecsillapította az országot.",
+              fact: "Az [[Aranybulla|aranybulla]] kimondta a [[szerviensek|szerviensek]] szabadságát, adómentességét és szabad végrendelkezését.",
+              next: "julianus_kunok_1235"
+            })
+          },
+          {
+            id: "ab_reform",
+            label: "Leállítjuk a birtokosztogatást, és békés egyezséggel minden réteg jogait rendezzük.",
+            historical: false,
+            apply: (s) => {
+              const empty = s.flags.kincstar === "ures";
+              return {
+                setTraits: { power: empty ? "rendi_egyensuly" : "eros_kiraly" },
+                setFlags: { aranybulla: empty ? "kiadva" : "eros_beke" },
+                impacts: empty
+                  ? ["📜 Késői spórolás", "⚖️ Megosztott hatalom"]
+                  : ["👑 Megőrzött királyi tekintély"],
+                outcome: empty
+                  ? "A birtokosztás leállítása elkerülte a lázadást, de az üres kincstár miatt a királynak osztoznia kell a hatalmon."
+                  : "Az erős kincstári alapra építve a pazarlás megállítása megnyugtatta a kedélyeket, így egységes ország várja a 1230-as éveket.",
+                fact: "A valóságban II. András nem állította le a birtokosztást, ezért IV. Bélának kemény vitája lett a főurakkal.",
+                next: "julianus_kunok_1235"
+              };
+            }
+          },
+          {
+            id: "ab_refuse",
+            label: "A legerősebb főurak mellé állunk, hogy az ő haderejük tartsa fenn a rendet az országban.",
+            historical: false,
+            apply: () => ({
+              setTraits: { power: "fouri_tulsuly", defense: "gyenge" },
+              setFlags: { aranybulla: "kaosz" },
+              impacts: ["🏰 Főúri fölény", "⚠️ Elégedetlen szerviensek"],
+              outcome: "A főurak valóban fegyverben álltak, de a kisbirtokos szerviensek elfordultak a királyi zászlótól.",
+              fact: "A [[szerviensek|szerviensek]] a király közvetlen katonái voltak; elvesztésük gyengítette a királyi haderőt.",
+              next: "julianus_kunok_1235"
+            })
+          }
+        ]
+      },
+
+      julianus_kunok_1235: {
+        id: "julianus_kunok_1235",
+        eraIdx: 5,
+        badge: "1235–1240 • Tatárveszély",
+        title: "Julianus híre és a kunok",
+        visualKey: "julianus_kunok_1235",
+        visualCaption: "Julianus barát jelentése és a kunok helyzete",
+        historyTruth: "IV. Béla visszavette a birtokokat (viszály a főurakkal) és befogadta a kunokat, akiket a csata előtt elűztek.",
+        getStory: () =>
+          "[[Julianus barát|julianus]] megrendítő hírt hozott a Volgától: [[Batu kán|batu_kan]] mongoljai Európa felé tartanak! A határnál a nomád [[kunok|kunok]] kérnek bebocsátást, miközben [[IV. Béla|iv_bela]] a főurakkal vitázik a birtokokról.",
+        speaker: "Julianus barát",
+        dialogue: "„A tatárok közel vannak. Hogyan készül fel az ország?”",
+        getOptions: () => [
+          {
+            id: "jk_hist",
+            label: "Szigorúan visszavesszük a főurak birtokait, közben katonai erőként befogadjuk a kunokat.",
+            historical: true,
+            apply: () => ({
+              setTraits: { power: "fouri_tulsuly", defense: "gyenge" },
+              setFlags: { kunok: "eluzve" },
+              impacts: ["🔥 Főúri viszály", "⚠️ A kunokat elűzik 1241-ben"],
+              outcome: "A birtokvisszavétel felbőszítette a főurakat. Később kémkedéssel vádolták a kunokat és megölték vezérüket, így a kunok elvonultak a csata előtt.",
+              fact: "IV. Béla a valóságban elégette a főurak székeit és visszavette a birtokokat; a kunok elűzése miatt egyedül maradt 1241-ben.",
+              next: "tatarjaras_1241"
+            })
+          },
+          {
+            id: "jk_prepare",
+            label: "A veszély idejére kibékülünk a főurakkal, fegyelemben befogadjuk a kunokat és erősítjük a várakat.",
+            historical: false,
+            apply: (st) => {
+              const hindered = st.flags.aranybulla === "kaosz" || st.flags.kincstar === "ures" || st.flags.lk === "gyenge_rend" || st.flags.gyenge_alap;
+              return {
+                setTraits: { defense: hindered ? "rendezett" : "kovarak" },
+                setFlags: { kunok: hindered ? "reszleges" : "felkeszult_kunokkal" },
+                impacts: hindered
+                  ? ["🐎 Kunok megmaradtak", "⚠️ Korábbi gyengeség miatt lassú felkészülés"]
+                  : ["🤝 Összefogás a főurakkal", "🐎 Kun lovasság a seregben"],
+                outcome: hindered
+                  ? "A korábbi belső viták és pénzszűke miatt nem minden vár készült el időben, de a kun lovasokat sikerült az országban tartani."
+                  : "A főurak és a kun lovasok is a király mellé álltak, a nagyobb várakat pedig időben megerősítettétek.",
+                fact: "A *Siralmas ének* szerint a valóságban a magyarok nagy része az utolsó pillanatig nem hitte el a támadás hírét.",
+                next: "tatarjaras_1241"
+              };
+            }
+          },
+          {
+            id: "jk_ignore",
+            label: "A belső nyugalmat őrizzük: a kunokat nem engedjük be, hogy ne okozzanak kárt a falvakban.",
+            historical: false,
+            apply: () => ({
+              setTraits: { defense: "gyenge" },
+              setFlags: { kunok: "felkeszuletlen" },
+              impacts: ["🕊️ Belső nyugalom 1240-ig", "⚠️ Kun lovasság nélkül"],
+              outcome: "Nem voltak falusi viszályok, de a 40 ezer harcedzett kun nélkül, csekély erővel néztek szembe Batu kánnal.",
+              fact: "IV. Béla a valóságban éppen a kunok lovas haderejére számított a mongolok ellen.",
+              next: "tatarjaras_1241"
+            })
+          }
+        ]
+      },
+
+      tatarjaras_1241: {
+        id: "tatarjaras_1241",
+        eraIdx: 5,
+        badge: "1241 • A muhi csata",
+        title: "Batu kán a Sajó túlsó partján",
+        visualKey: "tatarjaras_1241",
+        visualCaption: "A muhi csata vázlata – Sajó, híd, gázlók (1241)",
+        historyTruth: "Muhi mellett a sűrű tábor csapdájában súlyos vereséget szenvedtek; IV. Béla Dalmáciába menekült, a tatárok 1242-ben kivonultak.",
+        getStory: (st) => {
+          let force = "A mongol sereg nagyjából kétszer akkora, mint a magyar had.";
+          if (st.flags.kunok === "felkeszult_kunokkal") {
+            force = "A kun lovasság is veletek áll, de a tatárok még így is fölényben vannak.";
+          } else if (st.flags.kunok === "felkeszuletlen") {
+            force = "A kun lovasság elutasítása miatt a magyar had létszáma kritikusan alacsony a tatár túlerővel szemben.";
+          }
+          return `1241 áprilisában [[Batu kán|batu_kan]] a Sajó partján áll [[Muhi|muhi]] mellett. ${force} Nézd meg a csata vázlatát!`;
+        },
+        speaker: "Kálmán herceg",
+        dialogue: "„A hídnál és a két gázlónál is átkelhetnek. Mi legyen a haditerv?”",
+        getOptions: () => [
+          {
+            id: "muhi_hist",
+            label: "Szoros szekértábort verünk, és baj esetén kimenekítjük a királyt Dalmáciába.",
+            historical: true,
+            apply: () => ({
+              setTraits: { defense: "gyenge" },
+              setFlags: { tatar_pusztitas: "sulyos" },
+              impacts: ["⚔️ Muhi vereség", "🌊 A király megmenekül"],
+              outcome: "A tatárok átkeltek a gázlókon és bekerítették a sűrű tábort. A király megmenekült, a mongolok pedig 1242 tavaszán váratlanul kivonultak.",
+              fact: "A sűrűn felvert sátrak miatt a sereg nem tudott csatarendbe állni; a tatárok 1242 tavaszán kivonultak a felégetett országból.",
+              next: "ujjaepites_1242"
+            })
+          },
+          {
+            id: "muhi_fords",
+            label: "Szélesebb rendben őrizzük az északi és déli gázlót, és a várakra támaszkodva védekezünk.",
+            historical: false,
+            apply: (s) => {
+              if (s.flags.kunok === "felkeszuletlen") {
+                return {
+                  collapseId: "bukas_muhi_keves_ero",
+                  impacts: ["⚠️ Szétszakított védelmi vonal"],
+                  outcome: "A kun lovasság nélkül túl kevés harcos jutott a két gázlóra és a hídra: Batu kán egyszerre törte át a széthúzott sorokat, és a királyi kíséretet is elfogták.",
+                  fact: "A tatár túlerő ellen csak elegendő lovassággal és kővárakkal lehetett szélesebb arcvonalat tartani.",
+                  next: "COLLAPSE"
+                };
+              }
+              if (s.flags.kunok === "felkeszult_kunokkal") {
+                return {
+                  setTraits: { defense: s.flags.path === "sztyeppei_ag" ? "lovas" : "kovarak" },
+                  setFlags: { tatar_pusztitas: "mersekelt" },
+                  impacts: ["🛡️ Megakadályozott bekerítés", "🏰 Kisebb pusztítás"],
+                  outcome: "A gázlók őrzése és a kun lovasok miatt nem sikerült a teljes bekerítés! Bár a keleti tájak szenvedtek, az ország gerince kitartott 1242-ig.",
+                  fact: "A muhi vereség fő okai a rossz felderítés, a gázlók gyenge védelme és a szűk sátortábor voltak.",
+                  next: "ujjaepites_1242"
+                };
+              }
+              return {
+                setTraits: { defense: "gyenge" },
+                setFlags: { tatar_pusztitas: "sulyos" },
+                impacts: ["⚔️ Rendezett visszavonulás", "🏰 Király megmenekült"],
+                outcome: "A terv jó volt, de elég kővár és teljes mozgósítás nélkül a túlerő végül visszaszorította a sereget. 1242 után újjá kell építeni az országot.",
+                fact: "1241-ben csak kb. harminc korszerű kővár állt az országban – ezek álltak ellen a tatároknak.",
+                next: "ujjaepites_1242"
+              };
+            }
+          },
+          {
+            id: "muhi_submit",
+            label: "Követeket küldünk Batu kánhoz: a pusztítás elkerüléséért adófizetést ajánlunk a nagykánnak.",
+            historical: false,
+            apply: () => ({
+              setTraits: { power: "fuggoseg", defense: "gyenge" },
+              setFlags: { path: "mongol_ag", origin_mongol: "muhi" },
+              impacts: ["⛓️ Mongol adófizető tartomány", "🕊️ Megkímélt falvak"],
+              outcome: "Elmaradt a muhi mészárlás és a falvak többsége megmaradt – cserébe Magyarország a Mongol Birodalom alávetett tartománya lett.",
+              fact: "A mongolok több szomszédos fejedelemséget meghagytak adófizetőként; IV. Béla a valóságban nem hódolt be.",
+              next: "mongol_tartomany_1250"
+            })
+          },
+          {
+            id: "muhi_last_stand",
+            label: "A király személyes példával az élen, visszavonulás nélkül vezeti rohamra az egész sereget.",
+            historical: false,
+            apply: () => ({
+              collapseId: "bukas_muhi_teljes",
+              impacts: ["⚠️ A királyi ház eleste"],
+              outcome: "A túlerő körbezárta a rohamozó sereget, a király és örökösei is elestek. 1242 után nem maradt vezető az újjáépítéshez.",
+              fact: "IV. Béla dalmáciai megmenekülése tette lehetővé, hogy 1242 után újraszervezze az országot.",
+              next: "COLLAPSE"
+            })
+          }
+        ]
+      },
+
+      /* ---------------- ÚJ JÁTSZHATÓ ÁG: A MONGOL BIRODALOM RÉSZE (1242–1301) ---------------- */
+      mongol_tartomany_1250: {
+        id: "mongol_tartomany_1250",
+        eraIdx: 5,
+        badge: "1242–1265 • A Mongol Birodalom része",
+        title: "Élet a nagykán uralma alatt",
+        visualKey: "mongol_tartomany_1250",
+        visualCaption: "Magyarország mint mongol adófizető tartomány (1250)",
+        historyTruth: "A valóságban a tatárok 1242-ben kivonultak, és IV. Béla független országként építette újjá Magyarországot.",
+        getStory: () =>
+          "Magyarország a Duna mentétől Kínáig nyúló Mongol Birodalom nyugati tartománya lett. A falvak épségben maradtak, de a kán adót és magyar lovasokat követel. A birodalom ekkor még hatalmas és egységes.",
+        speaker: "A magyar tartományi tanács",
+        dialogue: "„Most még túl erősek a mongolok, de egyetlen birodalom sem tart örökké. Mit tegyünk ezekben az évtizedekben?”",
+        getOptions: () => [
+          {
+            id: "mon_secret_castles",
+            label: "Pontosan fizetjük az adót, közben városfalaknak álcázva kővárakat és fegyvertárakat építünk.",
+            historical: false,
+            apply: () => ({
+              setTraits: { power: "fuggoseg", defense: "kovarak" },
+              setFlags: { mongol_prep: "varak" },
+              impacts: ["🏰 Titokban épült kővárak", "⏳ Kivárás a jó pillanatra"],
+              outcome: "Két évtizednyi türelmes adófizetés alatt kőfalak nőttek ki a földből. A kincstár kiürült az építkezésekre, de az ország védhető lett.",
+              fact: "A tatárjárás után a valóságban is a kővárak építése tette lehetetlenné egy újabb sikeres mongol hódítást.",
+              next: "mongol_szeteses_1290"
+            })
+          },
+          {
+            id: "mon_trade_service",
+            label: "Lovasokat adunk a kánnak, cserébe bekapcsolódunk a gazdag keleti kereskedelmi utakba.",
+            historical: false,
+            apply: () => ({
+              setTraits: { power: "fuggoseg", defense: "lovas" },
+              setFlags: { mongol_prep: "kereskedelem" },
+              impacts: ["🪙 Keleti kereskedelmi haszon", "🐎 Erős lovas egységek"],
+              outcome: "Kővárak nem épültek, de a keleti karavánutak megtöltötték a városok és a kincstár ládáit ezüsttel.",
+              fact: "A Mongol Birodalom belső békéje idején a karavánutak Európától egészen Kínáig biztonságosan átjárhatók voltak.",
+              next: "mongol_szeteses_1290"
+            })
+          },
+          {
+            id: "mon_early_revolt",
+            label: "Azonnal megtagadjuk az adót, és felkelést indítunk a tatár helyőrségek kiűzésére.",
+            historical: false,
+            apply: () => ({
+              collapseId: "bukas_korai_mongol_lazadas",
+              impacts: ["⚠️ Túl korai lázadás"],
+              outcome: "1250 körül a Mongol Birodalom még egységes volt! A nagykán hatalmas büntető sereget küldött, amely felszámolta a magyar tartomány önállóságát.",
+              fact: "A tankönyvi térkép szerint a Mongol Birodalom csak Dzsingisz kán utódai közötti későbbi viszályok során bomlott külön utódállamokra.",
+              next: "COLLAPSE"
+            })
+          }
+        ]
+      },
+
+      mongol_szeteses_1290: {
+        id: "mongol_szeteses_1290",
+        eraIdx: 6,
+        badge: "1270–1301 • A tatár birodalom felbomlása",
+        title: "Eljött a szakítás ideje?",
+        visualKey: "mongol_szeteses_1290",
+        visualCaption: "A Mongol Birodalom felbomlása tatár utódállamokra",
+        historyTruth: "Dzsingisz kán halála után a Mongol Birodalom valóban több egymással versengő tatár utódállamra bomlott.",
+        getStory: (st) => {
+          const prep = st.flags.mongol_prep === "varak"
+            ? "A titokban megerősített kővárak készen állnak, viszont a pénzetek az építkezésekre ment el."
+            : "A keleti kereskedelem megtöltötte ezüsttel a kincstárat, de korszerű kőváraitok nem épültek.";
+          return `A hatalmas Mongol Birodalom egymással harcoló tatár utódállamokra szakadt! A nyugati kánságot belső viszály gyengíti. ${prep}`;
+        },
+        speaker: "Az Árpád-házi herceg",
+        dialogue: "„A birodalom szétesett. Hogyan lépjünk át az új évszázadba?”",
+        getOptions: () => [
+          {
+            id: "msz_break_free",
+            label: "Fegyverrel lerázzuk a meggyengült nyugati kánság uralmát, és helyreállítjuk a független királyságot.",
+            historical: false,
+            apply: (s) => {
+              if (s.flags.mongol_prep === "varak") {
+                return {
+                  setTraits: { power: "eros_kiraly", defense: "kovarak" },
+                  setFlags: { fin: "mongol_szabad_varak" },
+                  impacts: ["👑 Visszaszerzett függetlenség", "🏰 A kővárak feltartották a tatárokat"],
+                  outcome: "A kővárakon megtört a nyugati kánság ellentámadása! Magyarország 1301-re újra szabad, erős királyság lett.",
+                  fact: "A mongol utódállamok meggyengülése és a kővárak védelme a történelemben is kulcsfontosságú volt a felszabaduláshoz.",
+                  next: "FINISH"
+                };
+              }
+              return {
+                collapseId: "bukas_mongol_var_nelkul",
+                impacts: ["⚠️ Kővárak nélküli felkelés"],
+                outcome: "Kővárak híján a nyugati kánság gyors lovas büntetőhada szétverte a felkelést, mielőtt tartósan elszakadhattatok volna.",
+                fact: "A tatár lovassággal szemben nyílt terepen még a meggyengült kánságok ellen is kővárak kellettek a győzelemhez.",
+                next: "COLLAPSE"
+              };
+            }
+          },
+          {
+            id: "msz_buy_peace",
+            label: "Diplomáciával és keleti kereskedelmi kiváltságokkal békésen kivásároljuk az önállóságunkat.",
+            historical: false,
+            apply: (s) => {
+              if (s.flags.mongol_prep === "kereskedelem") {
+                return {
+                  setTraits: { power: "rendi_egyensuly", defense: "rendezett" },
+                  setFlags: { fin: "mongol_kereskedo_hid" },
+                  impacts: ["🕊️ Békés elszakadás", "🪙 Kelet–Nyugat kereskedelmi központ"],
+                  outcome: "A pénzszűkében lévő tatár kán elfogadta a gazdag kereskedelmi váltságdíjat! Magyarország önálló királyság lett Nyugat és Kelet határán.",
+                  fact: "A keleti és nyugati kereskedelmi utak találkozása hatalmas gazdagságot hozott a középkori közvetítő államoknak.",
+                  next: "FINISH"
+                };
+              }
+              return {
+                collapseId: "bukas_mongol_alku_bukta",
+                impacts: ["⚠️ Elutasított ajánlat", "⚠️ Felfedett kővárak"],
+                outcome: "Nem volt elég ezüstötök a kán árához, a tárgyalások alatt pedig a tatár követek kiszúrták a titkos fegyvertárakat és megelőző támadást indítottak.",
+                fact: "A diplomáciai kivásárláshoz hatalmas kincstári tartalékra és élő kereskedelmi kapcsolatokra volt szükség.",
+                next: "COLLAPSE"
+              };
+            }
+          },
+          {
+            id: "msz_stay_horde",
+            label: "Nem kockáztatunk háborút: továbbra is a nyugati tatár kánság védelme alatt maradunk.",
+            historical: false,
+            apply: () => ({
+              collapseId: "bukas_mongol_beolvas",
+              impacts: ["⚠️ Tartós beolvadás a kánságba"],
+              outcome: "Évtizedek alatt eltűnt az önálló magyar királyság: a tartomány végleg a keleti sztyeppei kánság része maradt, elszakadva Európától.",
+              fact: "A tatár uralom alatt maradó területek évszázadokra elszakadtak a nyugat-európai városfejlődéstől.",
+              next: "COLLAPSE"
+            })
+          }
+        ]
+      },
+
+      ujjaepites_1242: {
+        id: "ujjaepites_1242",
+        eraIdx: 6,
+        badge: "1242–1270 • Újjáépítés",
+        title: "A második honalapítás",
+        visualKey: "ujjaepites_1242",
+        visualCaption: "Kővárak száma 1241 előtt és az újjáépítés irányai",
+        historyTruth: "IV. Béla főúri kővárakat és magánhadseregeket engedélyezett, támogatta a városokat, visszahívta a kunokat és népeket telepített be.",
+        getStory: (st) => {
+          const dmg = st.flags.tatar_pusztitas === "mersekelt"
+            ? "A tatárok 1242-ben kivonultak. A károk mérsékeltek, de újabb támadás bármikor jöhet."
+            : "1242-ben a tatárok kivonultak, de az ország fele romokban áll és elnéptelenedett.";
+          const moneyHint = st.flags.kincstar === "ures"
+            ? " A királyi kincstár szűkös."
+            : "";
+          return `${dmg}${moneyHint} Csak a kővárak és városok álltak ellen. Hogyan építse újjá az uralkodó az országot?`;
+        },
+        speaker: "A királyi tanácsadó",
+        dialogue: "„A gyors kővárépítéshez főúri pénz kell – de annak hatalmi ára van.”",
+        getOptions: () => [
+          {
+            id: "uj_hist",
+            label: "Birtokokkal főúri kővárakat építtetünk, városokat támogatunk, visszahívjuk a kunokat és telepeseket hozunk.",
+            historical: true,
+            apply: () => ({
+              setTraits: { power: "fouri_tulsuly", defense: "kovarak" },
+              setFlags: { ujjaepites: "fouri_varak" },
+              impacts: ["🏰 130+ új kővár", "⚠️ Erős nagybirtokosok"],
+              outcome: "Az ország gyorsan újjáéledt, és a kővárak megvédték a jövőtől – de a főurak hatalma óriásira nőtt.",
+              fact: "1242 és 1300 között több mint 130 új kővár épült. IV. Béla fogadalomból lányát, Szent Margitot apácakolostorba adta.",
+              next: "utolso_arpadok_1301"
+            })
+          },
+          {
+            id: "uj_royal_cities",
+            label: "Magánhadseregek helyett lassabban, királyi kővárakkal, szabad városokkal és telepesekkel építkezünk.",
+            historical: false,
+            apply: (s) => {
+              if (s.flags.tatar_pusztitas === "sulyos" && s.flags.kincstar === "ures") {
+                return {
+                  collapseId: "bukas_ures_kincstar_ujjaepites",
+                  impacts: ["⚠️ Kimerült kincstár", "⚠️ Félbemaradt várak"],
+                  outcome: "A korábban kiürült kincstár és a súlyos pusztítás miatt a király egyedül nem bírta a drága kővárak költségét: a félkész falakat elmosták a század végi támadások.",
+                  fact: "IV. Béla a valóságban azért kényszerült birtokadományokkal a főurakat is várépítésre bírni, mert a királyi kincstár egyedül kevés lett volna.",
+                  next: "COLLAPSE"
+                };
+              }
+              return {
+                setTraits: { power: "rendi_egyensuly", defense: "kovarak" },
+                setFlags: { ujjaepites: "kiralyi_varosok" },
+                impacts: ["🏙️ Erős királyi városok", "👑 Fékezett főurak"],
+                outcome: "Nagyobb kincstári áldozattal és lassabban, de elkészült a védelmi vonal anélkül, hogy a főurak a király fejére nőttek volna.",
+                fact: "IV. Béla a valóságban is támogatta a városokat, de a gyors tatárveszély miatt rászorult a főurak várépítésére is.",
+                next: "utolso_arpadok_1301"
+              };
+            }
+          },
+          {
+            id: "uj_no_castles",
+            label: "Nem költünk drága kővárakra: a gyors élelmezésért csak a régi falvakat és földeket állítjuk helyre.",
+            historical: false,
+            apply: () => ({
+              collapseId: "bukas_masodik_tatar",
+              impacts: ["⚠️ Kővárak nélküli ország"],
+              outcome: "Az élelem gyorsan visszatért, de védelmi falak nélkül a század végi támadások könnyedén elpusztították a nyitott falvakat.",
+              fact: "A tatárjárás után egyértelművé vált, hogy kővárak és erődített városok nélkül az ország nem védhető meg.",
+              next: "COLLAPSE"
+            })
+          }
+        ]
+      },
+
+      utolso_arpadok_1301: {
+        id: "utolso_arpadok_1301",
+        eraIdx: 6,
+        badge: "1270–1301 • Az utolsó Árpád-házi király",
+        title: "Az utolsó aranyágacska",
+        visualKey: "utolso_arpadok_1301",
+        visualCaption: "Hatalmi erőterek 1301 küszöbén",
+        historyTruth: "IV. (Kun) László után III. András 1301-ben fiú utód nélkül halt meg; férfiágon kihalt az Árpád-ház, de az ország fennmaradt.",
+        getStory: (st) => {
+          const prefix = st.flags.path === "sztyeppei_ag"
+            ? "A 13. század végén az Árpád-ház utolsó férfi uralkodója áll az ország élén."
+            : "A 13. század végén [[III. András|iii_andras]] az Árpád-ház utolsó férfi uralkodója.";
+          return `${prefix} A nagybirtokos főurak hatalma hatalmasra nőtt, miközben a kisnemesek és városok rendet akarnak.`;
+        },
+        speaker: "A királyi tanács",
+        dialogue: "„Mire támaszkodjon a korona 1301 küszöbén?”",
+        getOptions: (st) => {
+          const opts = [
+            {
+              id: "end_hist",
+              label: "Törvényekkel és a nemesekkel próbáljuk korlátozni a főurakat, megőrizve a királyság egységét.",
+              historical: true,
+              apply: () => ({
+                setFlags: { fin: "tortenelmi_1301" },
+                impacts: ["👑 1301: az Árpád-kor lezárása"],
+                outcome: "III. András halálával 1301-ben férfiágon kihalt az Árpád-ház, de a 300 éves Magyar Királyság fennmaradt.",
+                fact: "[[III. András|iii_andras]] („az utolsó aranyágacska”) 1301-es halála után új dinasztiák folytatták a magyar állam történetét.",
+                next: "FINISH"
+              })
+            },
+            {
+              id: "end_cities_nobles",
+              label: "A szabad városok pénzére és a kisnemesek összefogására támaszkodva visszaszorítjuk a kiskirályokat.",
+              historical: false,
+              apply: (s) => {
+                if (s.flags.aranybulla === "kaosz" && s.traits.power === "fouri_tulsuly") {
+                  return {
+                    collapseId: "bukas_kiskiralyok_1301",
+                    impacts: ["⚠️ Elmaradó kisnemesi támogatás"],
+                    outcome: "Mivel 1222-ben nem védted meg a szervienseket és a főurak túl erősre nőttek, a kisnemesek nem tudtak kiállni a király mellett: a kiskirályok szétszakították az országot.",
+                    fact: "Az Aranybullával megerősített szerviensek (kisnemesek) nélkül a korona tehetetlen volt a nagybirtokosokkal szemben.",
+                    next: "COLLAPSE"
+                  };
+                }
+                return {
+                  setTraits: { power: "rendi_egyensuly" },
+                  setFlags: { fin: "varosi_rend" },
+                  impacts: ["🏙️ Erős városok és nemesség"],
+                  outcome: "A városok és kisnemesek szövetsége megfékezte a főurakat, így szilárd, rendezett ország lépett az új századba.",
+                  fact: "A kisbirtokos nemesek és a városok valóban a központi királyi hatalom legfontosabb támaszai voltak.",
+                  next: "FINISH"
+                };
+              }
+            }
+          ];
+
+          if (st.flags.path !== "sztyeppei_ag") {
+            opts.push({
+              id: "end_marriages",
+              label: "Az Árpád-házi királylányok európai házassági szövetségeivel biztosítjuk a békés trónutódlást.",
+              historical: false,
+              apply: () => ({
+                setFlags: { fin: "europai_szovetseg" },
+                impacts: ["💍 Európai szövetségesek"],
+                outcome: "A külföldi rokoni udvarok tiszteletben tartották a koronát, így 1301 után pusztító trónharc nélkül folytatódhat az ország története.",
+                fact: "Az Árpád-házi királylányok (pl. Szent Erzsébet, Szent Kinga, Szent Margit) házasságai és példája egész Európában elismertté tette a dinasztiát.",
+                next: "FINISH"
+              })
+            });
+          }
+
+          opts.push({
+            id: "end_oligarchs",
+            label: "Békét kötünk a főurakkal: cserébe elismerjük önálló uralmukat a saját tartományaikban.",
+            historical: false,
+            apply: () => ({
+              collapseId: "bukas_kiskiralyok_1301",
+              impacts: ["⚠️ Tartományokra szakadt ország"],
+              outcome: "A királyi cím kiüresedett, a főurak egymás ellen fordultak, 1301 után pedig a szomszédos királyok darabonként elfoglalták a szétesett országot.",
+              fact: "A 13. század végi kiskirályok önkényeskedései súlyosan pusztították az országot – csak erős központi hatalommal lehetett megállítani őket.",
+              next: "COLLAPSE"
+            })
+          });
+
+          return opts;
+        }
+      }
+    };
+
+    /* ==========================================================================
+       5. ÁLLAMMEGSZŰNÉSI VÉGKIFEJLETEK
+       ========================================================================== */
+    const COLLAPSES = {
+      bukas_nemet_huberes: {
+        year: "1038 körül",
+        title: "⚠️ A királyság beolvad a Német-római Birodalomba",
+        story: "Önálló esztergomi érsekség nélkül a magyar egyház és államvezetés német irányítás alá került. A királyság elveszítette függetlenségét.",
+        relics: "Német nyelvű krónikák őrzik a vidék emlékét; az önálló magyar királyság rövid kísérlet maradt."
+      },
+      bukas_vazallus: {
+        year: "1080 körül",
+        title: "⚠️ Császári tartománnyá vált ország",
+        story: "A tartós hűbéri függésben elhaltak a független magyar intézmények, és a terület a Német-római Birodalom egyik hercegsége lett.",
+        relics: "A korai kőtemplomok megmaradtak, de az okleveleket már császári pecséttel látták el."
+      },
+      bukas_torzsi_szeteses: {
+        year: "1025 körül",
+        title: "⚠️ Törzsekre szakadt és eltűnt ország",
+        story: "Közös uralkodó és vármegyék nélkül a szomszédos birodalmak egyenként meghódították a különálló törzseket.",
+        relics: "Írásos emlékek alig maradtak; csak sírleletek és veremházak nyomai jelzik a magyar törzsek egykori szállásait."
+      },
+      bukas_kettesszakadt: {
+        year: "1055 körül",
+        title: "⚠️ Kettészakadt és felszámolt ország",
+        story: "A Dunánál kettéosztott két kis fejedelemség külön-külön nem bírta ki a szomszédok nyomását, így felosztották a medencét.",
+        relics: "A Dunántúlon kőtemplomok, az Alföldön nomád települések nyomai maradtak két külön sors emlékeként."
+      },
+      bukas_pogany_vereseg: {
+        year: "1065 körül",
+        title: "⚠️ A pogány fejedelemség bukása",
+        story: "Elszigetelten és kővárak nélkül a pogány magyar had vereséget szenvedett a nyugati páncélos seregtől.",
+        relics: "Magyar oklevelek nem születtek; csak nyugati krónikák és régészeti sírok őrzik a korszak emlékét."
+      },
+      bukas_ket_tuz_11sz: {
+        year: "1095 körül",
+        title: "⚠️ Két birodalom felőrölte a királyságot",
+        story: "A kétfrontos háborúban a Német-római Császárság és Bizánc egyszerre támadt, és felosztotta az országot.",
+        relics: "A 11. századi rotundák és kis templomok állnak, de a királyság története hamar megszakadt."
+      },
+      bukas_bizanc_beolvas: {
+        year: "1204",
+        title: "⚠️ Bizánc bukása magával rántotta az országot",
+        story: "Az egyesített korona megszüntette a magyar önállóságot; amikor Bizánc 1204-ben összeomlott, a magyar területeket is felosztották.",
+        relics: "Kupolás templomok és görög feliratok maradtak fenn egy eltűnt keleti birodalom pereméről."
+      },
+      bukas_sztyeppei_tatar: {
+        year: "1241",
+        title: "⚠️ A mongol sereg elsöpörte a sztyeppei államot",
+        story: "Kővárak és szövetségesek nélkül a lovas szövetség nem bírta Batu kán többszörös túlerejét.",
+        relics: "Elásott kincsek, égett talajrétegek és sírok maradtak a 13. század közepéről."
+      },
+      bukas_korai_mongol_lazadas: {
+        year: "1255 körül",
+        title: "⚠️ A nagykán leverte a korai felkelést",
+        story: "A még egységes Mongol Birodalom hatalmas túlerővel megtorolta a korai lázadást, és felszámolta a magyar tartomány önállóságát.",
+        relics: "Elhagyott falvak, elásott ezüstérmék és tatár táborhelyek nyomai maradtak a földben."
+      },
+      bukas_mongol_beolvas: {
+        year: "1301",
+        title: "⚠️ Végleges beolvadás a tatár kánságba",
+        story: "Mivel a Mongol Birodalom felbomlásakor sem szakadtatok el, a Kárpát-medence tartósan a keleti tatár kánság része maradt.",
+        relics: "Nyugati városok helyett sztyeppei adószedő állomások és keleti kereskedőtelepek nyomai maradtak fenn."
+      },
+      bukas_muhi_teljes: {
+        year: "1241",
+        title: "⚠️ A királyi ház eleste Muhinál",
+        story: "A Sajó partján elestek az utolsó Árpád-házi vezetők; 1242 után nem maradt senki, aki újjáépítse a királyságot.",
+        relics: "A földbe rejtett ékszerek és romos templomok jelzik, hol állt a Magyar Királyság 1241 tavaszáig."
+      },
+      bukas_muhi_keves_ero: {
+        year: "1241",
+        title: "⚠️ Szétszakított védelem a Sajónál",
+        story: "A kun lovasság nélkül túl kevés katonával próbáltátok őrizni a folyó gázlóit. Batu kán áttörte a vékony vonalat, és a királyi kíséretet is elfogták.",
+        relics: "A muhi mezőn elhagyott fegyverek és elásott kincsek őrzik a sikertelen védekezés emlékét."
+      },
+      bukas_mongol_var_nelkul: {
+        year: "1280 körül",
+        title: "⚠️ Levert felkelés kővárak nélkül",
+        story: "Bár a Mongol Birodalom meggyengült, kővárak híján a nyugati kánság gyors lovas serege elfojtotta a nyílt lázadást, és megszüntette a magyar tartomány önállóságát.",
+        relics: "Elpusztított kereskedőtelepek és elásott ezüstkincsek maradtak a sikertelen szabadságharc után."
+      },
+      bukas_mongol_alku_bukta: {
+        year: "1285 körül",
+        title: "⚠️ Leleplezett várak és elutasított alku",
+        story: "Kereskedelmi ezüst híján nem tudtátok kifizetni a kán árát, a tárgyalások alatt pedig kiderült a titkos fegyverkezés – a megelőző támadás elsöpörte a tartományt.",
+        relics: "Félig megmaradt kőfalak és kétnyelvű diplomáciai töredékek maradtak az utókorra."
+      },
+      bukas_ures_kincstar_ujjaepites: {
+        year: "1275 körül",
+        title: "⚠️ Félbemaradt újjáépítés üres kincstárral",
+        story: "A korábban elherdált királyi birtokok miatt a kincstár nem bírta egyedül a kővárak építését; a meggyengült országot a század végi támadások felőrölték.",
+        relics: "Félbehagyott kőtornyok alapjai és üres falvak romjai jelzik az elakadt újjáépítést."
+      },
+      bukas_masodik_tatar: {
+        year: "1285 körül",
+        title: "⚠️ Védtelen falvak a század végi támadások előtt",
+        story: "Kővárak és erődített városok nélkül a nyitott falvak nem bírták ki a 13. század végi újabb betöréseket.",
+        relics: "Elhagyott veremházak és kisebb téglalap alaprajzú falusi templomok romjai maradtak az utókorra."
+      },
+      bukas_kiskiralyok_1301: {
+        year: "1301",
+        title: "⚠️ Kiskirályok szétszaggatták az országot",
+        story: "Az önálló főúri tartományok egymást pusztították, 1301 után pedig idegen uralkodók foglalták el a darabokra hullott országot.",
+        relics: "Hatalmas főúri kővárak romjai és pusztításról szóló panaszkodó oklevelek maradtak fenn."
+      }
+    };
+
+    /* ==========================================================================
+       6. 1301-ES TÚLÉLŐ KRÓNIKA ÖSSZEÁLLÍTÁSA
+       ========================================================================== */
+    function buildVictoryChronicle(st) {
+      const f = st.flags;
+      const t = st.traits;
+
+      let title = "👑 Szent István Öröksége – 1301";
+      let branchName = "Nyugati keresztény királyság";
+      const storyParts = [];
+      const relicsParts = [];
+
+      if (f.path === "mongol_ag") {
+        if (f.fin === "mongol_kereskedo_hid") {
+          title = "🪙 A Kelet és Nyugat Kereskedő Királysága";
+          branchName = "Mongol tartományból békésen függetlenedett állam";
+          storyParts.push("1241-ben elkerültétek a teljes pusztulást azzal, hogy a Mongol Birodalom adófizetői lettetek. Amikor a birodalom utódállamokra bomlott, diplomáciával és kereskedelemmel visszanyertétek az önállóságot.");
+          relicsParts.push("Építészeti és írásos emlékek: erődített kereskedővárosok, kétnyelvű kereskedelmi oklevelek és keleti műkincsek.");
+        } else {
+          title = "🛡️ A Tatár Uralom Alól Felszabadult Királyság";
+          branchName = "Mongol tartomány → Függetlenségi harc";
+          storyParts.push("Bár 1241 után évtizedekig a Mongol Birodalom része voltatok, kivártátok, amíg a birodalom tatár utódállamokra szakadt, és fegyverrel visszaszereztétek a magyar királyság szabadságát.");
+          relicsParts.push("Építészeti és régészeti emlékek: titokban épült kővárak, keleti és nyugati fegyverleletek, valamint a szabadságharc krónikái.");
+        }
+        return { title, branchName, story: storyParts.join(" "), relics: relicsParts.join(" ") };
+      }
+
+      if (f.path === "bizanci_ag") {
+        title = "☦️ A Kelet és Nyugat Hídja – Bizánci-Magyar Királyság";
+        branchName = "Bizánci keresztény út";
+        storyParts.push("Magyarország Bizánchoz kötődve lett keresztény állam, mégis megőrizte függetlenségét, amikor Bizánc meggyengült.");
+        relicsParts.push("Kupolás bizánci stílusú kőtemplomok, rotundák, kővárak, görög és magyar nyelvű krónikák.");
+      } else if (f.path === "sztyeppei_ag") {
+        title = "🐎 A Túlélő Lovas Királyság";
+        branchName = "Sztyeppei szövetség útja";
+        storyParts.push("Évszázadokig a besenyőkkel és kunokkal együtt védtétek az Alföldet, majd a mongol vihar előtt időben szövetkeztetek a nyugati szomszédokkal.");
+        relicsParts.push("Gazdag lovas sírok, sztyeppei övdíszek, későn épült kővárak és hősi énekek.");
+      } else if (f.path === "kesoi_nyugat") {
+        title = "⚖️ A Késői Államalapítás Királysága";
+        branchName = "Késői nyugati csatlakozás";
+        storyParts.push("Bár a 11. század elején megosztottság lassította az országot, végül még időben felépült a keresztény királyság.");
+        relicsParts.push("12–13. századi kőtemplomok, kővárak, latin oklevelek és a korai magyar nyelvemlékek (mint a Halotti beszéd).");
+      } else {
+        if (f.fin === "varosi_rend" && f.ujjaepites === "kiralyi_varosok") {
+          title = "🏙️ Városok és Törvények Erős Királysága";
+        } else if (f.fin === "europai_szovetseg") {
+          title = "💍 Európa Megbecsült Királysága";
+        }
+        storyParts.push("Az önálló esztergomi érsekség és a vármegyék erős alapot adtak: Magyarország a keresztény Európa szilárd állama lett.");
+        relicsParts.push("Rotundák (pl. Öskü), templomok (Ják, Lébény, Zsámbék), több mint száz kővár, latin oklevelek, a Tihanyi alapítólevél és a Halotti beszéd (1200 körül).");
+      }
+
+      if (f.tatar_pusztitas === "mersekelt") {
+        storyParts.push("Julianus figyelmeztetését megfogadva kisebb pusztítással vészeltétek át az 1241-es tatárjárást.");
+      } else {
+        storyParts.push("Az 1241-es tatárjárás után kővárakkal, városokkal és betelepítésekkel sikerült talpra állítani az országot.");
+      }
+
+      if (f.fin === "varosi_rend") {
+        storyParts.push("1301-re a városok és kisnemesek összefogása megfékezte a nagybirtokosokat.");
+      } else if (f.fin === "europai_szovetseg") {
+        storyParts.push("A királylányok európai házasságai békés átmenetet biztosítottak 1301 után is.");
+      } else if (t.power === "fouri_tulsuly") {
+        storyParts.push("1301-ben férfiágon kihalt az Árpád-ház: a királyság fennmaradt, de a következő királyoknak meg kell küzdeniük a főurakkal.");
+      } else {
+        storyParts.push("1301-ben lezárult az Árpád-ház kora, de a 300 év alatt felépített ország szilárdan áll.");
+      }
+
+      return { title, branchName, story: storyParts.join(" "), relics: relicsParts.join(" ") };
+    }
+
+    /* ==========================================================================
+       7. WEB AUDIO API (ALAPBÓL NÉMÍTOTT)
+       ========================================================================== */
+    let soundOn = false;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === "good") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.09);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === "bad") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.2);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === "win") {
+          [523, 659, 784, 1046].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(freq, now + i * 0.09);
+            g.gain.setValueAtTime(0.07, now + i * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.24);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + i * 0.09);
+            o.stop(now + i * 0.09 + 0.24);
+          });
+        }
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       8. ÁLLAPOTKEZELÉS, FISHER–YATES KEVERÉS ÉS MENTÉS
+       ========================================================================== */
+    const SAVE_KEY = "arpadkor_jatek_v1_state";
+    const SNI_KEY = "arpadkor_jatek_v1_sni";
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createFreshState() {
+      return {
+        version: 3,
+        screen: "start", // start | scene | feedback | fail | victory
+        playerName: "Királyi Tanácsos",
+        chapterIndex: 0,
+        sceneId: "orokles_997",
+        traits: {
+          faith: "megosztott",
+          power: "torzsi",
+          defense: "lovas"
+        },
+        flags: {},
+        log: [],
+        optionOrders: {},
+        lastFeedback: null,
+        collapseId: null
+      };
+    }
+
+    let state = createFreshState();
+
+    function saveState() {
+      try {
+        if (state.screen === "start") {
+          localStorage.removeItem(SAVE_KEY);
+        } else {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        }
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.version === 3 && parsed.traits && Array.isArray(parsed.log)) {
+          return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatRichText(text) {
+      if (!text) return "";
+      const safe = escapeHtml(text);
+      return safe.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, display, key) => {
+        const cleanKey = key.trim();
+        const cleanDisplay = display.trim();
+        return `<button type="button" class="glossary-term" data-term="${cleanKey}">${cleanDisplay}</button>`;
+      });
+    }
+
+    /* ==========================================================================
+       9. HUD RENDERELÉSE (ÁLLAMJELLEMZŐ CÍMKÉK + 300 ÉVES IDŐVONAL)
+       ========================================================================== */
+    const hudGamePart = document.getElementById("hud-game-part");
+    const mainArea = document.getElementById("main-area");
+
+    function renderHUD() {
+      if (state.screen === "start") {
+        hudGamePart.style.display = "none";
+        return;
+      }
+      hudGamePart.style.display = "block";
+
+      const fInfo = TRAIT_DISPLAY.faith[state.traits.faith] || { text: "⚖️ Átalakulóban", cls: "" };
+      const pInfo = TRAIT_DISPLAY.power[state.traits.power] || { text: "👑 Vegyes hatalom", cls: "" };
+      const dInfo = TRAIT_DISPLAY.defense[state.traits.defense] || { text: "⚔️ Védelem", cls: "" };
+
+      const currScene = SCENES[state.sceneId];
+      const currEra = state.screen === "victory" ? 6 : (currScene ? currScene.eraIdx : 0);
+
+      const timelineHtml = TIMELINE_ERAS.map((e, idx) => {
+        let cls = "";
+        if (idx < currEra || state.screen === "victory") cls = "done";
+        else if (idx === currEra) cls = "current";
+        return `<span class="time-node ${cls}" title="${e.label}">${e.short}</span>`;
+      }).join("");
+
+      hudGamePart.innerHTML = `
+        <div class="realm-hud">
+          <div class="traits-row" aria-label="Az ország jelenlegi arculata">
+            <span class="trait-chip ${fInfo.cls}">${fInfo.text}</span>
+            <span class="trait-chip ${pInfo.cls}">${pInfo.text}</span>
+            <span class="trait-chip ${dInfo.cls}">${dInfo.text}</span>
+          </div>
+          <div class="timeline-strip" aria-label="Idővonal 997-től 1301-ig">${timelineHtml}</div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       10. KÉPERNYŐK RENDERELÉSE
+       ========================================================================== */
+    function render() {
+      renderHUD();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (state.screen === "start") renderStart();
+      else if (state.screen === "scene") renderScene();
+      else if (state.screen === "feedback") renderFeedback();
+      else if (state.screen === "fail" || state.screen === "victory") renderEnding();
+
+      bindGlossaryClicks();
+    }
+
+    function renderStart() {
+      const saved = loadState();
+      const continueHtml = saved
+        ? `<button type="button" id="btn-continue" class="btn-secondary" style="margin-bottom: 14px;">
+             ▶ Folytatás (${escapeHtml(saved.playerName)} – ${Math.min((saved.chapterIndex || 0) + 1, 7)}. korszak)
+           </button>`
+        : "";
+
+      mainArea.innerHTML = `
+        ${renderVisualAidHtml("start", "997–1301 • Az Árpád-házi királyok kora")}
+        <span class="era-badge">5. osztály • Történelmi döntésjáték</span>
+        <h1 class="scene-title">Az Árpádok Tanácsa</h1>
+        <div class="story-card">
+          <p>${formatRichText("997-et írunk. [[Géza fejedelem|geza]] halála után a királyi tanács tagja vagy. Döntéseid háromszáz éven át formálják a magyarok országát – egészen [[III. András|iii_andras]] koráig.")}</p>
+        </div>
+        <div class="glossary-tip">💡 Tipp: a színes, félkövér szavakra koppintva elolvashatod a jelentésüket.</div>
+
+        ${continueHtml}
+
+        <label for="player-name-input" style="font-weight:700; font-size:0.9rem; display:block; margin-bottom:5px;">
+          Neved a krónikához (nem kötelező):
+        </label>
+        <input id="player-name-input" class="input-box" type="text" maxlength="24" placeholder="Pl. Levente vagy Bogi" value="${state.playerName === "Királyi Tanácsos" ? "" : escapeHtml(state.playerName)}" />
+
+        <button type="button" id="btn-start" class="btn-primary">Ülésezik a tanács (997) →</button>
+      `;
+
+      if (saved) {
+        document.getElementById("btn-continue").addEventListener("click", () => {
+          playTone("click");
+          state = saved;
+          render();
+        });
+      }
+
+      document.getElementById("btn-start").addEventListener("click", () => {
+        playTone("good");
+        const nameInput = document.getElementById("player-name-input").value.trim();
+        state = createFreshState();
+        state.playerName = nameInput || "Királyi Tanácsos";
+        state.screen = "scene";
+        state.sceneId = "orokles_997";
+        state.chapterIndex = 0;
+        saveState();
+        render();
+      });
+    }
+
+    function renderScene() {
+      const sc = SCENES[state.sceneId];
+      if (!sc) {
+        state.screen = "victory";
+        render();
+        return;
+      }
+
+      const rawOptions = sc.getOptions(state);
+      const orderKey = sc.id + "_" + rawOptions.map(o => o.id).sort().join("|");
+      if (!state.optionOrders[orderKey]) {
+        state.optionOrders[orderKey] = shuffleArray(rawOptions.map(o => o.id));
+        saveState();
+      }
+      const orderedOptions = state.optionOrders[orderKey]
+        .map(id => rawOptions.find(o => o.id === id))
+        .filter(Boolean);
+
+      const letters = ["A", "B", "C", "D"];
+      const optionsHtml = orderedOptions.map((opt, idx) => `
+        <button type="button" class="choice-btn" data-opt-id="${opt.id}">
+          <span class="choice-letter">${letters[idx]}</span>
+          <span class="choice-body">${escapeHtml(opt.label)}</span>
+        </button>
+      `).join("");
+
+      mainArea.innerHTML = `
+        <span class="era-badge">${sc.badge}</span>
+        <h2 class="scene-title">${sc.title}</h2>
+        ${renderVisualAidHtml(sc.visualKey || sc.id, sc.visualCaption || sc.title)}
+        <div class="glossary-tip">💡 Koppints a színes fogalmakra a magyarázatért.</div>
+
+        <div class="story-card"><p>${formatRichText(sc.getStory(state))}</p></div>
+
+        <div class="council-note">
+          <span class="council-speaker">${escapeHtml(sc.speaker)}</span>
+          <span>${escapeHtml(sc.dialogue)}</span>
+        </div>
+
+        <div class="choices-col">${optionsHtml}</div>
+      `;
+
+      document.querySelectorAll("[data-opt-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-opt-id");
+          const chosen = rawOptions.find(o => o.id === id);
+          if (!chosen) return;
+          applyChoice(sc, chosen);
+        });
+      });
+    }
+
+    function applyChoice(sc, chosen) {
+      const res = chosen.apply(state);
+
+      if (res.setTraits) {
+        Object.assign(state.traits, res.setTraits);
+      }
+      if (res.setFlags) {
+        Object.assign(state.flags, res.setFlags);
+      }
+
+      const logEntry = {
+        sceneId: sc.id,
+        era: sc.badge.split("•")[0].trim(),
+        title: sc.title,
+        choiceLabel: chosen.label,
+        historical: Boolean(chosen.historical),
+        historyTruth: sc.historyTruth
+      };
+      const existingIdx = state.log.findIndex(item => item.sceneId === sc.id);
+      if (existingIdx >= 0) state.log[existingIdx] = logEntry;
+      else state.log.push(logEntry);
+
+      state.lastFeedback = {
+        choiceLabel: chosen.label,
+        impacts: res.impacts || [],
+        outcome: res.outcome,
+        fact: res.fact,
+        next: res.next
+      };
+
+      if (res.next === "COLLAPSE" && res.collapseId) {
+        playTone("bad");
+        state.collapseId = res.collapseId;
+        state.chapterIndex = sc.eraIdx;
+        state.screen = "fail";
+      } else {
+        playTone("good");
+        state.screen = "feedback";
+      }
+
+      saveState();
+      render();
+    }
+
+    function renderFeedback() {
+      const fb = state.lastFeedback;
+      const isEnd = fb.next === "FINISH";
+
+      const impactsHtml = (fb.impacts || [])
+        .map(imp => `<span class="impact-pill">${escapeHtml(imp)}</span>`)
+        .join("");
+
+      mainArea.innerHTML = `
+        <span class="era-badge">A döntés következménye</span>
+        <h2 class="scene-title">${escapeHtml(fb.choiceLabel)}</h2>
+
+        ${impactsHtml ? `<div class="impact-row">${impactsHtml}</div>` : ""}
+
+        <div class="story-card"><p>${formatRichText(fb.outcome)}</p></div>
+
+        <div class="fact-box">
+          <div class="fact-title">📜 Történelmi háttér</div>
+          <p style="margin:0; font-size:0.94rem;">${formatRichText(fb.fact)}</p>
+        </div>
+
+        <button type="button" id="btn-next" class="btn-primary">
+          ${isEnd ? "A 300 éves krónika megnyitása →" : "Tovább a következő korszakba →"}
+        </button>
+      `;
+
+      document.getElementById("btn-next").addEventListener("click", () => {
+        if (isEnd) {
+          playTone("win");
+          state.screen = "victory";
+          state.chapterIndex = 6;
+        } else {
+          playTone("click");
+          state.sceneId = fb.next;
+          const nextSc = SCENES[fb.next];
+          state.chapterIndex = nextSc ? nextSc.eraIdx : Math.min(state.chapterIndex + 1, 6);
+          state.screen = "scene";
+        }
+        saveState();
+        render();
+      });
+    }
+
+    function renderEnding() {
+      const isCollapse = state.screen === "fail" || Boolean(state.collapseId);
+      const histCount = state.log.filter(x => x.historical).length;
+      const altCount = state.log.length - histCount;
+      const fb = state.lastFeedback;
+
+      let title = "";
+      let subtitle = "";
+      let story = "";
+      let relics = "";
+
+      if (isCollapse) {
+        const c = COLLAPSES[state.collapseId] || COLLAPSES.bukas_torzsi_szeteses;
+        title = c.title;
+        subtitle = `A magyar állam megszűnt (${c.year})`;
+        story = c.story;
+        relics = c.relics;
+      } else {
+        const v = buildVictoryChronicle(state);
+        title = v.title;
+        subtitle = `Bejárt történelmi ág: ${v.branchName}`;
+        story = v.story;
+        relics = v.relics;
+      }
+
+      const rowsHtml = state.log.map(entry => {
+        const badge = entry.historical
+          ? `<span class="path-badge path-hist">Történelmi út</span><br>`
+          : `<span class="path-badge path-alt">Alternatív út</span><br>`;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(entry.era)}</strong><br>${escapeHtml(entry.title)}</td>
+            <td>${badge}${escapeHtml(entry.choiceLabel)}</td>
+            <td style="color:var(--text-muted);">${escapeHtml(entry.historyTruth)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const fInfo = TRAIT_DISPLAY.faith[state.traits.faith] || { text: "" };
+      const pInfo = TRAIT_DISPLAY.power[state.traits.power] || { text: "" };
+      const dInfo = TRAIT_DISPLAY.defense[state.traits.defense] || { text: "" };
+
+      mainArea.innerHTML = `
+        <div class="screenshot-card ${isCollapse ? "collapse-card" : ""}">
+          <span class="era-badge" style="margin-bottom:4px;">${isCollapse ? "Megszakadt történelem" : "997–1301 teljesítve"}</span>
+          <h2 style="color:${isCollapse ? "var(--danger)" : "var(--royal)"}; font-size:1.3rem; margin-bottom:4px;">${title}</h2>
+          <p style="font-weight:700; margin-bottom:6px;">${escapeHtml(state.playerName)}</p>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:8px;">${escapeHtml(subtitle)}</p>
+          <p style="font-size:0.82rem; font-weight:700; margin:0;">
+            Történelmi döntések: ${histCount} • Alternatív elágazások: ${altCount}
+          </p>
+        </div>
+        <div class="screenshot-hint">📸 Készíts képernyőképet erről a krónikakártyáról!</div>
+
+        <div class="ending-story-box ${isCollapse ? "collapse-box" : ""}">
+          <div class="fact-title" style="${isCollapse ? "color:var(--danger);" : ""}">📜 Így alakult a 300 év krónikája</div>
+          <p style="margin:0; font-size:0.95rem;">${story}</p>
+        </div>
+
+        <div class="relics-box">
+          <div class="fact-title" style="color:var(--blue);">🏛️ Mi maradt az utókorra a te országodból?</div>
+          <p style="margin:0;">${relics}</p>
+        </div>
+
+        ${isCollapse && fb ? `
+          <div class="story-card">
+            <p style="font-size:0.84rem; font-weight:700; color:var(--danger); margin-bottom:4px;">Sorsdöntő lépés: ${escapeHtml(fb.choiceLabel)}</p>
+            <p style="margin:0;">${formatRichText(fb.outcome)}</p>
+          </div>
+          <div class="fact-box">
+            <div class="fact-title">📜 Történelmi háttér</div>
+            <p style="margin:0; font-size:0.94rem;">${formatRichText(fb.fact)}</p>
+          </div>
+        ` : ""}
+
+        <h3 style="font-size:1.06rem; color:var(--royal); margin-bottom:8px;">A te krónikád vs. A valóság</h3>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Korszak</th>
+                <th>A tanács döntése</th>
+                <th>Mi történt a valóságban?</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+
+        <div class="choices-col">
+          <button type="button" id="btn-copy-end" class="btn-secondary">📋 Krónika másolása</button>
+          <button type="button" id="btn-restart-end" class="btn-primary">🔄 Új játék</button>
+        </div>
+      `;
+
+      document.getElementById("btn-copy-end").addEventListener("click", () => {
+        const text = [
+          `Az Árpádok Tanácsa (997–1301)`,
+          `Név: ${state.playerName}`,
+          `Eredmény: ${title}`,
+          `${subtitle}`,
+          `Ország arculata: ${fInfo.text} | ${pInfo.text} | ${dInfo.text}`,
+          `Történelmi döntések: ${histCount} | Alternatív döntések: ${altCount}`,
+          `Krónika: ${story}`
+        ].join("\n");
+        copyToClipboard(text);
+      });
+
+      document.getElementById("btn-restart-end").addEventListener("click", () => {
+        playTone("click");
+        state = createFreshState();
+        saveState();
+        render();
+      });
+    }
+
+    /* ==========================================================================
+       11. SZÓSZEDET MODAL, ÚJRAKEZDÉS, VÁGÓLAP, SNI ÉS TANÁRI MÓD
+       ========================================================================== */
+    const glossaryModal = document.getElementById("glossary-modal");
+    const glossaryTitle = document.getElementById("glossary-title");
+    const glossaryDesc = document.getElementById("glossary-desc");
+
+    function closeGlossaryModal() { glossaryModal.classList.add("hidden"); }
+
+    function bindGlossaryClicks() {
+      document.querySelectorAll(".glossary-term").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playTone("click");
+          const key = btn.getAttribute("data-term");
+          const displayLabel = btn.textContent.trim();
+          glossaryTitle.textContent = displayLabel
+            ? displayLabel.charAt(0).toUpperCase() + displayLabel.slice(1)
+            : key;
+          glossaryDesc.textContent = GLOSSARY[key] || "Történelmi fogalom.";
+          glossaryModal.classList.remove("hidden");
+        });
+      });
+    }
+
+    document.getElementById("glossary-close").addEventListener("click", closeGlossaryModal);
+    glossaryModal.addEventListener("click", (e) => {
+      if (e.target === glossaryModal) closeGlossaryModal();
+    });
+
+    const confirmModal = document.getElementById("confirm-modal");
+    document.getElementById("btn-restart-top").addEventListener("click", () => {
+      playTone("click");
+      if (state.screen === "start") {
+        showToast("Már a kezdőképernyőn vagy.");
+        return;
+      }
+      confirmModal.classList.remove("hidden");
+    });
+
+    document.getElementById("confirm-yes").addEventListener("click", () => {
+      playTone("click");
+      confirmModal.classList.add("hidden");
+      state = createFreshState();
+      saveState();
+      render();
+    });
+
+    document.getElementById("confirm-no").addEventListener("click", () => {
+      confirmModal.classList.add("hidden");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeGlossaryModal();
+        confirmModal.classList.add("hidden");
+      }
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function copyToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Kimásolva!");
+      } catch (e) {
+        showToast("A másolás nem sikerült.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    const btnSni = document.getElementById("btn-sni");
+    const btnSound = document.getElementById("btn-sound");
+
+    function setSniMode(enabled) {
+      document.body.classList.toggle("sni-mode", enabled);
+      btnSni.classList.toggle("active", enabled);
+      btnSni.setAttribute("aria-pressed", String(enabled));
+      btnSni.textContent = enabled ? "✓ Olvasásbarát" : "Olvasásbarát";
+      try { localStorage.setItem(SNI_KEY, enabled ? "1" : "0"); } catch (e) {}
+    }
+
+    btnSni.addEventListener("click", () => {
+      playTone("click");
+      setSniMode(!document.body.classList.contains("sni-mode"));
+    });
+
+    btnSound.addEventListener("click", () => {
+      soundOn = !soundOn;
+      btnSound.classList.toggle("active", soundOn);
+      btnSound.setAttribute("aria-pressed", String(soundOn));
+      btnSound.textContent = soundOn ? "🔊 Hang: Be" : "🔇 Hang: Ki";
+      if (soundOn) playTone("click");
+    });
+
+    const teacherPanel = document.getElementById("teacher-panel");
+    const teacherBtnsWrap = document.getElementById("teacher-btns");
+
+    function toggleTeacherPanel(forceShow) {
+      if (typeof forceShow === "boolean") teacherPanel.classList.toggle("hidden", !forceShow);
+      else teacherPanel.classList.toggle("hidden");
+    }
+
+    function initTeacherPanel() {
+      const jumps = [
+        { label: "Kezdés", sid: null, screen: "start" },
+        { label: "997 István/Koppány", sid: "orokles_997" },
+        { label: "István államszerv.", sid: "istvan_szervezes" },
+        { label: "1046 Vata", sid: "tronharc_1046" },
+        { label: "Császári függés", sid: "nemet_fuggoseg_1070" },
+        { label: "Koppány ág", sid: "koppany_fejedelemseg" },
+        { label: "Bizánci ág", sid: "bizanci_magyarorszag" },
+        { label: "Sztyeppei ág", sid: "sztyeppei_ut_12sz" },
+        { label: "László & Kálmán", sid: "laszlo_kalman" },
+        { label: "III. Béla", sid: "ket_birodalom_12sz" },
+        { label: "1222 Aranybulla", sid: "aranybulla_1222" },
+        { label: "Julianus & kunok", sid: "julianus_kunok_1235" },
+        { label: "1241 Muhi", sid: "tatarjaras_1241" },
+        { label: "Mongol tartomány", sid: "mongol_tartomany_1250" },
+        { label: "Mongol szétesés", sid: "mongol_szeteses_1290" },
+        { label: "1242 Újjáépítés", sid: "ujjaepites_1242" },
+        { label: "1301 Örökség", sid: "utolso_arpadok_1301" }
+      ];
+
+      teacherBtnsWrap.innerHTML = "";
+      jumps.forEach(j => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "teacher-btn";
+        b.textContent = j.label;
+        b.addEventListener("click", () => {
+          if (j.screen === "start") {
+            state.screen = "start";
+          } else {
+            state.sceneId = j.sid;
+            state.chapterIndex = SCENES[j.sid] ? SCENES[j.sid].eraIdx : 0;
+            state.screen = "scene";
+            state.collapseId = null;
+          }
+          render();
+        });
+        teacherBtnsWrap.appendChild(b);
+      });
+    }
+
+    document.getElementById("btn-teacher-toggle").addEventListener("click", () => toggleTeacherPanel());
+    document.getElementById("btn-teacher-close").addEventListener("click", () => toggleTeacherPanel(false));
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        if (localStorage.getItem(SNI_KEY) === "1") setSniMode(true);
+      } catch (e) {}
+
+      initTeacherPanel();
+
+      if (window.location.search.includes("tanar=1")) {
+        toggleTeacherPanel(true);
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>
