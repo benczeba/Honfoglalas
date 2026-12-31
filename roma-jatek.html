@@ -9,25 +9,26 @@
        1. ALAP DESIGN TOKENEK (Római márvány, bíborvörös, babérarany, olajzöld)
        ========================================================================== */
     :root {
-      --bg-page: #e9e2d5;
-      --bg-card: #faf6ee;
-      --bg-panel: #f1e9da;
-      --bg-panel-hover: #e6dac4;
-      --text-main: #241a16;
-      --text-muted: #5a4a42;
-      --border-soft: #d4c4a8;
-      --border-strong: #b09872;
+      --bg-page: #e5dccb;
+      --bg-card: #fbf8f1;
+      --bg-panel: #f2eadb;
+      --bg-panel-hover: #e7dbc5;
+      --text-main: #231915;
+      --text-muted: #5a4a41;
+      --border-soft: #d5c4a6;
+      --border-strong: #ad946b;
 
-      --crimson: #7c1d26;
-      --crimson-dark: #5c131a;
-      --gold: #a67c1e;
-      --gold-bg: #fdf5e1;
-      --olive: #355e3b;
-      --olive-bg: #e3f0e5;
+      --crimson: #7e1b24;
+      --crimson-dark: #5a1118;
+      --gold: #a97c19;
+      --gold-bright: #d4a63a;
+      --gold-bg: #fdf5df;
+      --olive: #2f5b37;
+      --olive-bg: #e1f0e4;
       --danger: #a61c1c;
       --danger-bg: #fce4e4;
-      --glossary-color: #7c1d26;
-      --glossary-hover-bg: rgba(124, 29, 38, 0.1);
+      --glossary-color: #7e1b24;
+      --glossary-hover-bg: rgba(126, 27, 36, 0.1);
 
       --font-heading: "Georgia", "Palatino Linotype", serif;
       --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -36,7 +37,7 @@
       --letter-spacing: 0;
       --radius-md: 14px;
       --radius-sm: 10px;
-      --shadow: 0 8px 24px rgba(36, 26, 22, 0.12);
+      --shadow: 0 12px 32px rgba(35, 25, 21, 0.14);
     }
 
     /* ==========================================================================
@@ -87,13 +88,68 @@
       min-height: 100%;
       width: 100%;
       background-color: var(--bg-page);
-      background-image: radial-gradient(circle at 50% 0%, #f7f1e3 0%, #ddd2bd 100%);
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(255, 250, 238, 0.85) 0%, transparent 55%),
+        radial-gradient(circle at 80% 100%, rgba(169, 124, 25, 0.12) 0%, transparent 55%),
+        linear-gradient(180deg, #efe7d7 0%, #dcd0b9 100%);
       color: var(--text-main);
       font-family: var(--font-body);
       font-size: var(--base-size);
       line-height: var(--line-height);
       letter-spacing: var(--letter-spacing);
       overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 630px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-card);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 640px) {
+      body { padding: 20px 12px; }
+      .app-shell {
+        min-height: calc(100vh - 40px);
+        border-radius: 18px;
+        border: 2px solid var(--border-strong);
+      }
+    }
+
+    /* Római bíbor-arany díszcsík a kártya tetején (SNI módban elrejtve) */
+    .roman-top-trim {
+      height: 7px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--crimson) 0%, var(--crimson-dark) 35%, var(--gold-bright) 50%, var(--crimson-dark) 65%, var(--crimson) 100%);
+      flex-shrink: 0;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-heading);
+      margin: 0 0 0.5rem 0;
+      line-height: 1.3;
+      color: var(--text-main);
+    }
+
+    p { margin: 0 0 0.85rem 0; }
+
+    /* ==========================================================================
+       3. FELSŐ ESZKÖZTÁR, ERŐFORRÁSOK ÉS 5 ÁLLOMÁSOS IDŐVONAL
+       ========================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-panel);
+      border-bottom: 2px solid var(--border-soft);
+      padding: 8px 12px;
+      box-shadow: 0 3px 10px rgba(35, 25, 21, 0.06);
     }
 
     .app-shell {
@@ -186,7 +242,8 @@
       background-color: var(--bg-card);
       border: 1.5px solid var(--border-soft);
       border-radius: var(--radius-sm);
-      padding: 5px 7px;
+      padding: 6px 8px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
       transition: border-color 0.2s, background-color 0.2s;
     }
 
@@ -201,15 +258,16 @@
       justify-content: space-between;
       font-size: 0.76rem;
       font-weight: 700;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
       gap: 2px;
     }
 
     .stat-bar-bg {
-      height: 7px;
+      height: 8px;
       background-color: var(--bg-panel-hover);
       border-radius: 99px;
       overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.06);
     }
 
     .stat-bar-fill {
@@ -250,52 +308,57 @@
 
     .scene-illus {
       width: 100%;
-      height: 136px;
+      height: 172px;
       background-color: var(--bg-panel);
-      border: 1.5px solid var(--border-soft);
+      border: 2px solid var(--border-strong);
       border-radius: var(--radius-md);
       margin-bottom: 12px;
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(35, 25, 21, 0.09);
     }
 
-    .scene-illus svg {
+    .scene-illus svg,
+    .scene-illus img {
       width: 100%;
       height: 100%;
       display: block;
+      object-fit: cover;
     }
 
     .chapter-badge {
       display: inline-block;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--crimson);
-      background-color: var(--bg-panel);
-      border: 1px solid var(--border-soft);
-      padding: 3px 10px;
+      background-color: var(--gold-bg);
+      border: 1.5px solid var(--gold);
+      padding: 3px 11px;
       border-radius: 999px;
       margin-bottom: 6px;
     }
 
     .scene-title {
-      font-size: 1.3rem;
+      font-size: 1.32rem;
       color: var(--crimson);
       margin-bottom: 10px;
     }
 
     .story-card {
-      background-color: var(--bg-panel);
-      border-left: 4px solid var(--gold);
+      background: linear-gradient(180deg, var(--bg-panel) 0%, #ede3d0 100%);
+      border-left: 4.5px solid var(--crimson);
       border-top: 1px solid var(--border-soft);
       border-right: 1px solid var(--border-soft);
       border-bottom: 1px solid var(--border-soft);
       border-radius: 0 var(--radius-md) var(--radius-md) 0;
-      padding: 13px 14px;
+      padding: 13px 15px;
       margin-bottom: 14px;
+    }
+
+    body.sni-mode .story-card {
+      background: var(--bg-panel);
     }
 
     .story-card p:last-child { margin-bottom: 0; }
@@ -350,15 +413,22 @@
       border-radius: var(--radius-md);
       padding: 12px 14px;
       font-family: var(--font-body);
-      font-size: 0.98rem;
+      font-size: 0.97rem;
       font-weight: 400;
-      line-height: 1.5;
+      line-height: 1.48;
       color: var(--text-main);
       cursor: pointer;
       display: flex;
       align-items: flex-start;
       gap: 12px;
-      transition: transform 0.1s, border-color 0.15s, background-color 0.15s;
+      box-shadow: 0 2px 5px rgba(35, 25, 21, 0.05);
+      transition: transform 0.1s, border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--crimson);
+      background-color: var(--bg-panel);
+      box-shadow: 0 4px 10px rgba(126, 27, 36, 0.1);
     }
 
     .choice-btn:hover {
@@ -689,30 +759,35 @@
       margin-bottom: 5px;
     }
 
-    .deadend-box {
-      background-color: var(--danger-bg);
-      border: 2px solid var(--danger);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      text-align: center;
-      margin-bottom: 16px;
-    }
-
     /* ==========================================================================
        7. ZÁRÓKÁRTYA ÉS TE VS. TÖRTÉNELEM TÁBLÁZAT
        ========================================================================== */
     .screenshot-card {
-      background-color: var(--bg-panel);
+      background: linear-gradient(180deg, #fbf5e6 0%, var(--bg-panel) 100%);
       border: 3px solid var(--gold);
       border-radius: var(--radius-md);
-      padding: 14px;
+      padding: 16px 14px;
       margin-bottom: 8px;
       text-align: center;
+      box-shadow: 0 6px 16px rgba(169, 124, 25, 0.14);
+    }
+
+    body.sni-mode .screenshot-card {
+      background: var(--bg-panel);
+      box-shadow: none;
     }
 
     .screenshot-card.fail-card {
+      background: var(--danger-bg);
       border-color: var(--danger);
-      background-color: var(--danger-bg);
+      box-shadow: none;
+    }
+
+    .laurel-seal {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 6px;
+      display: block;
     }
 
     .screenshot-hint {
@@ -734,14 +809,6 @@
     .ending-story-box.fail-story {
       background-color: var(--danger-bg);
       border-color: var(--danger);
-    }
-
-    .ending-story-box {
-      background-color: var(--gold-bg);
-      border: 2px solid var(--gold);
-      border-radius: var(--radius-md);
-      padding: 13px 14px;
-      margin-bottom: 16px;
     }
 
     .path-badge {
@@ -895,6 +962,7 @@
 </head>
 <body>
   <div class="app-shell">
+    <div class="roman-top-trim decor-only" aria-hidden="true"></div>
     <!-- FELSŐ ESZKÖZTÁR -->
     <header class="top-bar">
       <div class="control-btns">
@@ -1063,10 +1131,15 @@
         label: "Scipio terve: hatalmas flottával Afrikába hajózunk Karthágó ellen, hogy Hannibált hazahívják.",
         shortLabel: "Áthajózás Afrikába (Záma)",
         historical: true,
-        getResult: () => ({
-          deltas: { legiok: -10, szenatus: 15, koznep: 10 },
-          outcome: "Zseniális húzás! A megrémült [[punok|punok]] hazahívták [[Hannibált|hannibal]], [[Scipio|scipio]] pedig Kr. e. 202-ben [[Záma|zama]] mellett döntő győzelmet aratott. Néhány légió megfogyatkozott, de Róma megmenekült!"
-        })
+        getResult: (flags) => {
+          const splitSicily = flags && flags.ch3 === "sicily_split";
+          return {
+            deltas: { legiok: splitSicily ? -15 : -10, szenatus: 10, koznep: 5 },
+            outcome: splitSicily
+              ? "A szicíliai egyezség miatt a [[punok|punok]] erősebb flottával védték a tengert, így nagyobb árat fizettünk az átkelésért – de [[Scipio|scipio]] végül [[Záma|zama]] mellett legyőzte [[Hannibált|hannibal]]!"
+              : "Zseniális húzás! A megrémült [[punok|punok]] hazahívták [[Hannibált|hannibal]], [[Scipio|scipio]] pedig Kr. e. 202-ben [[Záma|zama]] mellett döntő győzelmet aratott. Néhány légió megfogyatkozott, de Róma megmenekült!"
+          };
+        }
       },
       {
         id: "headon",
@@ -1074,10 +1147,15 @@
         label: "Szemtől szemben támadjuk meg Hannibál seregét és harci elefántjait Itáliában.",
         shortLabel: "Nyílt csata Itáliában",
         historical: false,
-        getResult: () => ({
-          deltas: { legiok: -25, szenatus: -15, koznep: -10 },
-          outcome: "Súlyos csapda! [[Hannibál|hannibal]] zseniális hadvezér volt: sorra legyőzte a nyílt csatában támadó római seregeket, és egészen Róma kapujáig jutott!"
-        })
+        getResult: (flags) => {
+          const splitSicily = flags && flags.ch3 === "sicily_split";
+          return {
+            deltas: { legiok: splitSicily ? -30 : -25, szenatus: -15, koznep: -10 },
+            outcome: splitSicily
+              ? "Súlyos csapda! [[Hannibál|hannibal]] Szicíliából is erősítést kapott, és sorra szétverte a nyílt csatában támadó római seregeket!"
+              : "Súlyos csapda! [[Hannibál|hannibal]] zseniális hadvezér volt: sorra legyőzte a nyílt csatában támadó római seregeket, és egészen Róma kapujáig jutott!"
+          };
+        }
       },
       {
         id: "delay",
@@ -1086,23 +1164,195 @@
         shortLabel: "Városfalak védelme (kifárasztás)",
         historical: false,
         getResult: () => ({
-          deltas: { legiok: -5, szenatus: 5, koznep: -10 },
-          outcome: "A [[légiókat|legio]] megóvtad a nagy vereségtől, de a vidéki földeket végigpusztították a [[punok|punok]], ezért a köznép türelmetlen lett."
+          deltas: { legiok: 5, szenatus: -5, koznep: -15 },
+          outcome: "Megóvtad a [[légiókat|legio]] a pusztító vereségtől és megerősítetted a védelmet, de a vidéki földeket végigpusztították a [[punok|punok]], ezért a köznép felháborodott."
         })
       }
     ];
 
-    // Beágyazott SVG illusztrációk minden fejezethez
-    const ILLUSTRATIONS = {
-      start: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#F1E9DA"/><path d="M0 98 Q130 82 260 95 T400 90 V135 H0 Z" fill="#C9B794"/><rect x="85" y="46" width="230" height="54" fill="#FAF6EE" stroke="#7C1D26" stroke-width="2.5"/><polygon points="72,46 200,14 328,46" fill="#E6DAC4" stroke="#7C1D26" stroke-width="2.5"/><rect x="108" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="158" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="228" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><rect x="278" y="46" width="14" height="54" fill="#E6DAC4" stroke="#B09872" stroke-width="1.5"/><text x="200" y="39" text-anchor="middle" font-size="11" font-weight="700" fill="#7C1D26">SPQR</text><rect x="75" y="100" width="250" height="10" fill="#D4C4A8" stroke="#7C1D26" stroke-width="1.5"/></svg>`,
-      ch1: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#EFE8D8"/><path d="M0 90 Q100 68 200 88 T400 84 V135 H0 Z" fill="#8EA67B"/><path d="M0 108 Q160 92 400 112 V135 H0 Z" fill="#4A82A6"/><path d="M90 82 L120 56 L150 82 Z" fill="#C97B53" stroke="#5A3925" stroke-width="2"/><rect x="100" y="82" width="40" height="16" fill="#E8DCC4" stroke="#5A3925" stroke-width="1.5"/><path d="M235 76 L265 44 L295 76 Z" fill="#7C1D26" stroke="#241A16" stroke-width="2"/><rect x="245" y="76" width="40" height="20" fill="#FAF6EE" stroke="#241A16" stroke-width="1.5"/><circle cx="336" cy="28" r="16" fill="#E5B94C"/></svg>`,
-      ch2: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#F1E9DA"/><rect x="55" y="30" width="290" height="78" rx="8" fill="#FAF6EE" stroke="#A67C1E" stroke-width="2.5"/><path d="M95 96 A105 58 0 0 1 305 96" stroke="#7C1D26" stroke-width="3" fill="none"/><path d="M125 96 A75 40 0 0 1 275 96" stroke="#B09872" stroke-width="2.5" fill="none"/><circle cx="200" cy="90" r="12" fill="#7C1D26"/><text x="200" y="94" text-anchor="middle" font-size="9" font-weight="700" fill="#FFF">C</text><circle cx="135" cy="64" r="9" fill="#A67C1E"/><circle cx="200" cy="48" r="9" fill="#A67C1E"/><circle cx="265" cy="64" r="9" fill="#A67C1E"/></svg>`,
-      ch3: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#DCEAF2"/><rect y="82" width="400" height="53" fill="#3C7699"/><path d="M0 98 Q40 90 80 98 T160 98 T240 98 T320 98 T400 98" stroke="#7EB4D4" stroke-width="2"/><path d="M48 86 H162 L148 104 H62 Z" fill="#8C5332" stroke="#241A16" stroke-width="2"/><rect x="102" y="34" width="6" height="52" fill="#5A3925"/><path d="M108 38 Q145 52 108 72 Z" fill="#FAF6EE" stroke="#7C1D26" stroke-width="2"/><path d="M232 86 H346 L332 104 H246 Z" fill="#5C4033" stroke="#241A16" stroke-width="2"/><rect x="288" y="38" width="6" height="48" fill="#3D261C"/><path d="M288 42 Q256 54 288 70 Z" fill="#E6C97A" stroke="#7C1D26" stroke-width="2"/><line x1="152" y1="84" x2="244" y2="84" stroke="#B58B2A" stroke-width="7" stroke-linecap="round"/></svg>`,
-      ch5: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#EFE6D5"/><rect y="96" width="400" height="39" fill="#B59F76"/><rect x="115" y="42" width="44" height="58" rx="6" fill="#7C1D26" stroke="#A67C1E" stroke-width="3"/><circle cx="137" cy="71" r="8" fill="#E5B94C"/><rect x="178" y="42" width="44" height="58" rx="6" fill="#7C1D26" stroke="#A67C1E" stroke-width="3"/><circle cx="200" cy="71" r="8" fill="#E5B94C"/><rect x="241" y="42" width="44" height="58" rx="6" fill="#7C1D26" stroke="#A67C1E" stroke-width="3"/><circle cx="263" cy="71" r="8" fill="#E5B94C"/><line x1="137" y1="18" x2="137" y2="42" stroke="#5A4A42" stroke-width="3"/><line x1="200" y1="18" x2="200" y2="42" stroke="#5A4A42" stroke-width="3"/><line x1="263" y1="18" x2="263" y2="42" stroke="#5A4A42" stroke-width="3"/></svg>`,
-      ch6: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#EFE5D1"/><path d="M0 78 Q120 62 240 82 T400 72 V135 H0 Z" fill="#8C9E6E"/><path d="M168 0 Q208 64 176 135 H226 Q254 64 212 0 Z" fill="#4A82A6"/><rect x="108" y="56" width="38" height="38" rx="6" fill="#FAF6EE" stroke="#7C1D26" stroke-width="2.5"/><circle cx="119" cy="67" r="3" fill="#7C1D26"/><circle cx="135" cy="83" r="3" fill="#7C1D26"/><circle cx="127" cy="75" r="3" fill="#7C1D26"/><path d="M248 76 L296 76" stroke="#7C1D26" stroke-width="4" stroke-linecap="round"/><polygon points="296,76 284,69 284,83" fill="#7C1D26"/></svg>`,
-      ch7: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#F2E9D8"/><circle cx="200" cy="68" r="46" fill="#FDF5E1" stroke="#A67C1E" stroke-width="3"/><path d="M168 90 C154 64 166 36 196 28" stroke="#355E3B" stroke-width="5" stroke-linecap="round"/><path d="M232 90 C246 64 234 36 204 28" stroke="#355E3B" stroke-width="5" stroke-linecap="round"/><text x="200" y="75" text-anchor="middle" font-size="18" font-weight="700" fill="#7C1D26">PAX</text></svg>`,
-      ch8: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#E3EFF4"/><path d="M0 98 Q180 86 400 96 V135 H0 Z" fill="#8EA67B"/><rect x="30" y="42" width="340" height="12" fill="#D4C4A8" stroke="#5A4A42" stroke-width="1.8"/><path d="M55 98 V54 H85 V98 M125 98 V54 H155 V98 M195 98 V54 H225 V98 M265 98 V54 H295 V98 M335 98 V54 H355 V98" fill="#E8DCC4" stroke="#5A4A42" stroke-width="1.8"/><path d="M85 74 A20 20 0 0 1 125 74 M155 74 A20 20 0 0 1 195 74 M225 74 A20 20 0 0 1 265 74 M295 74 A20 20 0 0 1 335 74" stroke="#5A4A42" stroke-width="2" fill="none"/></svg>`
+    // Opcionális saját képfájlok (ha feltöltesz képeket GitHubra, pl. "kepek/roma_start.jpg")
+    const SCENE_IMAGES = {
+      start: "", ch1: "", ch2: "", ch3: "", ch5: "", ch6: "", ch7: "", ch8: ""
     };
+
+    // Részletes, gradiens 480×172-es római SVG illusztrációk minden fejezethez
+    const ILLUSTRATIONS = {
+      start: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="rm-sky0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#B9CDE0"/><stop offset="65%" stop-color="#F2E4C9"/><stop offset="100%" stop-color="#E8C68A"/></linearGradient>
+          <linearGradient id="rm-mar0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FCF8EE"/><stop offset="100%" stop-color="#DFD2B8"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#rm-sky0)"/>
+        <circle cx="404" cy="38" r="22" fill="#F6D169" opacity="0.9"/>
+        <circle cx="404" cy="38" r="34" fill="#F6D169" opacity="0.22"/>
+        <path d="M0 124 Q140 96 280 118 T480 108 V172 H0 Z" fill="#A99974"/>
+        <path d="M0 138 Q190 124 480 140 V172 H0 Z" fill="#7D8C5B"/>
+        <rect x="86" y="130" width="308" height="10" fill="#CFC0A2" stroke="#6E1922" stroke-width="1.6"/>
+        <rect x="98" y="121" width="284" height="9" fill="#DDD0B6" stroke="#6E1922" stroke-width="1.5"/>
+        <rect x="112" y="56" width="256" height="65" fill="url(#rm-mar0)" stroke="#7E1B24" stroke-width="2.2"/>
+        <polygon points="94,56 240,14 386,56" fill="#E8DCC3" stroke="#7E1B24" stroke-width="2.4"/>
+        <polygon points="116,52 240,22 364,52" fill="#F8F1E1" stroke="#A97C19" stroke-width="1.4"/>
+        <rect x="132" y="56" width="16" height="65" fill="#EDE3CE" stroke="#9F8660" stroke-width="1.5"/>
+        <rect x="174" y="56" width="16" height="65" fill="#EDE3CE" stroke="#9F8660" stroke-width="1.5"/>
+        <rect x="290" y="56" width="16" height="65" fill="#EDE3CE" stroke="#9F8660" stroke-width="1.5"/>
+        <rect x="332" y="56" width="16" height="65" fill="#EDE3CE" stroke="#9F8660" stroke-width="1.5"/>
+        <path d="M214 121 V84 A26 26 0 0 1 266 84 V121 Z" fill="#47181D"/>
+        <text x="240" y="45" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="2" fill="#7E1B24">S • P • Q • R</text>
+        <path d="M44 136 V98 Q56 84 68 98 V136 Z" fill="#3B6139"/>
+        <path d="M412 136 V96 Q424 80 436 96 V136 Z" fill="#3B6139"/>
+      </svg>`,
+
+      ch1: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="rm-sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#A6C7DF"/><stop offset="70%" stop-color="#F1E4C9"/><stop offset="100%" stop-color="#E6C993"/></linearGradient>
+          <linearGradient id="rm-riv1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#356D91"/><stop offset="100%" stop-color="#538EB3"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#rm-sky1)"/>
+        <circle cx="410" cy="34" r="19" fill="#F4C95D"/>
+        <path d="M0 108 Q85 70 175 104 Q255 64 345 102 Q415 74 480 96 V172 H0 Z" fill="#8EA36E"/>
+        <path d="M0 124 Q150 106 310 126 T480 118 V172 H0 Z" fill="#6F8952"/>
+        <path d="M0 140 Q180 124 480 144 V172 H0 Z" fill="url(#rm-riv1)"/>
+        <path d="M24 156 Q90 148 160 156 T310 156 T450 156" stroke="#9ACAE3" stroke-width="2" opacity="0.65"/>
+        <rect x="64" y="88" width="52" height="24" fill="#E8DAC0" stroke="#4D3624" stroke-width="1.8"/>
+        <polygon points="56,88 90,62 124,88" fill="#B5673E" stroke="#4D3624" stroke-width="1.8"/>
+        <rect x="218" y="64" width="76" height="44" fill="#F6EFE0" stroke="#7E1B24" stroke-width="2"/>
+        <polygon points="208,64 256,34 304,64" fill="#7E1B24" stroke="#4D1218" stroke-width="2"/>
+        <rect x="247" y="84" width="18" height="24" fill="#47181D"/>
+        <rect x="336" y="78" width="46" height="32" fill="#E6DAC2" stroke="#4D3624" stroke-width="1.8"/>
+        <polygon points="330,78 359,56 388,78" fill="#9E5734" stroke="#4D3624" stroke-width="1.8"/>
+      </svg>`,
+
+      ch2: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="rm-bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ECE2CE"/><stop offset="100%" stop-color="#D8C7A8"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#rm-bg2)"/>
+        <rect x="34" y="20" width="412" height="132" rx="12" fill="#FAF6EB" stroke="#A97C19" stroke-width="2.4"/>
+        <path d="M98 134 A142 84 0 0 1 382 134" stroke="#7E1B24" stroke-width="3.2" fill="none"/>
+        <path d="M132 134 A108 62 0 0 1 348 134" stroke="#B09872" stroke-width="2.4" fill="none"/>
+        <path d="M166 134 A74 42 0 0 1 314 134" stroke="#D4C2A1" stroke-width="2" fill="none"/>
+        <circle cx="240" cy="126" r="18" fill="#7E1B24" stroke="#D4A63A" stroke-width="2.5"/>
+        <text x="240" y="131" text-anchor="middle" font-size="11" font-weight="700" fill="#FFF">II</text>
+        <circle cx="144" cy="78" r="11" fill="#A97C19"/><text x="144" y="82" text-anchor="middle" font-size="9" font-weight="700" fill="#FFF">S</text>
+        <circle cx="240" cy="46" r="11" fill="#A97C19"/><text x="240" y="50" text-anchor="middle" font-size="9" font-weight="700" fill="#FFF">P</text>
+        <circle cx="336" cy="78" r="11" fill="#A97C19"/><text x="336" y="82" text-anchor="middle" font-size="9" font-weight="700" fill="#FFF">Q</text>
+        <text x="240" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="#5A4A41">SENATVS POPVLVSQVE ROMANVS</text>
+      </svg>`,
+
+      ch3: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="rm-sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8EBBD6"/><stop offset="100%" stop-color="#E7F0F5"/></linearGradient>
+          <linearGradient id="rm-sea3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2E6B8F"/><stop offset="100%" stop-color="#19445E"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#rm-sky3)"/>
+        <circle cx="62" cy="34" r="17" fill="#F6D169"/>
+        <rect y="102" width="480" height="70" fill="url(#rm-sea3)"/>
+        <path d="M0 122 Q45 114 90 122 T180 122 T270 122 T360 122 T480 122" stroke="#7EB8D9" stroke-width="2.2" opacity="0.7"/>
+        <path d="M0 144 Q55 136 110 144 T220 144 T330 144 T480 144" stroke="#7EB8D9" stroke-width="2" opacity="0.5"/>
+        <!-- Római hadihajó -->
+        <path d="M40 108 H196 L176 130 H58 Z" fill="#8A4B2B" stroke="#241914" stroke-width="2.2"/>
+        <rect x="114" y="34" width="7" height="74" fill="#4D2C18"/>
+        <path d="M121 40 Q176 62 121 90 Z" fill="#FBF7EE" stroke="#7E1B24" stroke-width="2.2"/>
+        <path d="M138 66 L154 66" stroke="#7E1B24" stroke-width="3"/>
+        <!-- Pun hadihajó -->
+        <path d="M276 108 H434 L414 130 H296 Z" fill="#54382A" stroke="#241914" stroke-width="2.2"/>
+        <rect x="354" y="38" width="7" height="70" fill="#3B2418"/>
+        <path d="M354 44 Q306 64 354 88 Z" fill="#ECD07E" stroke="#7E1B24" stroke-width="2.2"/>
+        <!-- Csapóhíd (Corvus) -->
+        <line x1="184" y1="106" x2="292" y2="106" stroke="#C9962B" stroke-width="8" stroke-linecap="round"/>
+        <line x1="184" y1="106" x2="292" y2="106" stroke="#4D2C18" stroke-width="2" stroke-dasharray="6 4"/>
+        <polygon points="286,106 294,116 280,112" fill="#241914"/>
+      </svg>`,
+
+      ch5: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="rm-sky5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D6C4A8"/><stop offset="100%" stop-color="#F2E7D3"/></linearGradient>
+          <linearGradient id="rm-sh5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#96202B"/><stop offset="100%" stop-color="#61121A"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#rm-sky5)"/>
+        <rect y="124" width="480" height="48" fill="#B69F75"/>
+        <!-- Légiós pajzsfal és dárdák -->
+        <line x1="112" y1="22" x2="112" y2="128" stroke="#4A3A2E" stroke-width="3.2"/>
+        <line x1="176" y1="22" x2="176" y2="128" stroke="#4A3A2E" stroke-width="3.2"/>
+        <line x1="240" y1="14" x2="240" y2="128" stroke="#A97C19" stroke-width="4"/>
+        <line x1="304" y1="22" x2="304" y2="128" stroke="#4A3A2E" stroke-width="3.2"/>
+        <line x1="368" y1="22" x2="368" y2="128" stroke="#4A3A2E" stroke-width="3.2"/>
+        <!-- Sasjelvény -->
+        <path d="M222 28 L240 16 L258 28 L240 36 Z" fill="#D4A63A" stroke="#6E4E0B" stroke-width="1.6"/>
+        <rect x="86" y="54" width="52" height="74" rx="7" fill="url(#rm-sh5)" stroke="#D4A63A" stroke-width="3"/>
+        <circle cx="112" cy="91" r="9" fill="#E8BE54"/>
+        <rect x="150" y="54" width="52" height="74" rx="7" fill="url(#rm-sh5)" stroke="#D4A63A" stroke-width="3"/>
+        <circle cx="176" cy="91" r="9" fill="#E8BE54"/>
+        <rect x="214" y="54" width="52" height="74" rx="7" fill="url(#rm-sh5)" stroke="#D4A63A" stroke-width="3"/>
+        <circle cx="240" cy="91" r="9" fill="#E8BE54"/>
+        <rect x="278" y="54" width="52" height="74" rx="7" fill="url(#rm-sh5)" stroke="#D4A63A" stroke-width="3"/>
+        <circle cx="304" cy="91" r="9" fill="#E8BE54"/>
+        <rect x="342" y="54" width="52" height="74" rx="7" fill="url(#rm-sh5)" stroke="#D4A63A" stroke-width="3"/>
+        <circle cx="368" cy="91" r="9" fill="#E8BE54"/>
+      </svg>`,
+
+      ch6: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="rm-sky6" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D6A07A"/><stop offset="100%" stop-color="#F2DFBE"/></linearGradient>
+          <linearGradient id="rm-riv6" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3A7194"/><stop offset="100%" stop-color="#224D69"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#rm-sky6)"/>
+        <path d="M0 92 Q130 70 260 96 T480 84 V172 H0 Z" fill="#829661"/>
+        <path d="M204 0 Q254 84 212 172 H276 Q312 84 260 0 Z" fill="url(#rm-riv6)"/>
+        <text x="244" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#DCEEF7">RUBICON</text>
+        <text x="92" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#5A4230">GALLIA FELŐL</text>
+        <text x="388" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#7E1B24">ITÁLIA • RÓMA</text>
+        <!-- Dobókocka -->
+        <rect x="86" y="72" width="48" height="48" rx="8" fill="#FAF6EE" stroke="#7E1B24" stroke-width="2.6"/>
+        <circle cx="99" cy="85" r="4" fill="#7E1B24"/><circle cx="121" cy="85" r="4" fill="#7E1B24"/>
+        <circle cx="110" cy="96" r="4" fill="#7E1B24"/>
+        <circle cx="99" cy="107" r="4" fill="#7E1B24"/><circle cx="121" cy="107" r="4" fill="#7E1B24"/>
+        <!-- Átkelés nyíl -->
+        <path d="M164 96 H334" stroke="#7E1B24" stroke-width="5" stroke-linecap="round"/>
+        <polygon points="348,96 328,85 328,107" fill="#7E1B24"/>
+      </svg>`,
+
+      ch7: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="rm-bg7" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F6ECD6"/><stop offset="100%" stop-color="#E5D4B3"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#rm-bg7)"/>
+        <rect x="28" y="18" width="424" height="136" rx="14" fill="#FBF7EC" stroke="#A97C19" stroke-width="2.2"/>
+        <circle cx="240" cy="86" r="54" fill="#FDF3D7" stroke="#A97C19" stroke-width="3"/>
+        <circle cx="240" cy="86" r="46" fill="none" stroke="#D4A63A" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <path d="M196 114 C174 82 192 42 234 32" stroke="#2F5B37" stroke-width="6" stroke-linecap="round"/>
+        <path d="M284 114 C306 82 288 42 246 32" stroke="#2F5B37" stroke-width="6" stroke-linecap="round"/>
+        <text x="240" y="83" text-anchor="middle" font-size="22" font-weight="700" letter-spacing="2" fill="#7E1B24">PAX</text>
+        <text x="240" y="102" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.5" fill="#A97C19">AVGVSTVS</text>
+      </svg>`,
+
+      ch8: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="rm-sky8" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9CC5DF"/><stop offset="70%" stop-color="#EBF2F5"/><stop offset="100%" stop-color="#F1E4C9"/></linearGradient>
+          <linearGradient id="rm-aq8" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E6D9BE"/><stop offset="100%" stop-color="#C5B28E"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#rm-sky8)"/>
+        <circle cx="416" cy="34" r="18" fill="#F6D169"/>
+        <path d="M0 124 Q140 96 290 122 T480 112 V172 H0 Z" fill="#829B64"/>
+        <path d="M0 140 Q200 126 480 142 V172 H0 Z" fill="#637E49"/>
+        <!-- Római vízvezeték (Aquaeductus) -->
+        <rect x="20" y="42" width="440" height="14" fill="#D9C9A9" stroke="#5A4A41" stroke-width="2"/>
+        <rect x="20" y="42" width="440" height="4" fill="#4B88AD"/>
+        <path d="M40 132 V56 H72 V132 M112 132 V56 H144 V132 M184 132 V56 H216 V132 M256 132 V56 H288 V132 M328 132 V56 H360 V132 M400 132 V56 H432 V132" fill="url(#rm-aq8)" stroke="#5A4A41" stroke-width="2"/>
+        <path d="M72 86 A20 20 0 0 1 112 86 M144 86 A20 20 0 0 1 184 86 M216 86 A20 20 0 0 1 256 86 M288 86 A20 20 0 0 1 328 86 M360 86 A20 20 0 0 1 400 86" stroke="#5A4A41" stroke-width="2.4" fill="none"/>
+        <!-- Kövezett római út -->
+        <path d="M180 172 L226 132 H256 L306 172 Z" fill="#C9BCA3" stroke="#5A4A41" stroke-width="1.5"/>
+      </svg>`
+    };
+
+    function renderIllusHtml(key) {
+      const svg = ILLUSTRATIONS[key] || ILLUSTRATIONS.start;
+      const url = SCENE_IMAGES[key];
+      if (url) {
+        return `<img src="${escapeHtml(url)}" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><div style="display:none; width:100%; height:100%;">${svg}</div>`;
+      }
+      return svg;
+    }
 
     // A 8 FEJEZET – KÖZTÁRSASÁG ÉS CSÁSZÁRSÁG FÖLDKÖZI-TENGERI TÖRTÉNETE (82–93. OLDAL)
     const CHAPTERS = [
@@ -1123,18 +1373,27 @@
             flagValue: "republic",
             label: "Elűzzük a gőgös királyt, és választott vezetőkkel köztársaságot alapítunk.",
             historical: true,
-            deltas: { legiok: 0, szenatus: 10, koznep: 10 },
+            deltas: { legiok: 0, szenatus: 8, koznep: 8 },
             outcome: "Vége a királyságnak! Róma [[köztársaság|koztarsasag]] lett, ahol a [[szenátus|szenatus]] és a polgárok közösen döntenek a város sorsáról.",
             fact: "A rómaiak Kr. e. 510-ben elűzték a „Gőgös” királyt, így véget ért a királyság kora, és Róma [[köztársaság|koztarsasag]] lett."
           },
           {
             id: "c1_king",
             flagValue: "limited_king",
-            label: "Megtartjuk a királyt, de a szenátus szigorúan korlátozza a hatalmát.",
+            label: "Megtartjuk a királyt erős katonai vezérként, de a szenátus beleszól a döntéseibe.",
             historical: false,
-            deltas: { legiok: 0, szenatus: 5, koznep: -10 },
-            outcome: "A [[szenátus|szenatus]] egy ideig kordában tartja a királyt, de a köznép bizalmatlan és elégedetlen a királyi uralommal.",
+            deltas: { legiok: 10, szenatus: 5, koznep: -15 },
+            outcome: "A központosított vezetés megerősítette a városi őrséget, de a köznép felháborodott, hogy továbbra is király uralkodik felettük.",
             fact: "A valóságban a rómaiak annyira megutálták a királyi zsarnokságot, hogy Kr. e. 510-ben végleg elűzték a királyt."
+          },
+          {
+            id: "c1_oligarch",
+            flagValue: "patrician_rule",
+            label: "Elűzzük a királyt, de a hatalmat kizárólag a leggazdagabb előkelők tanácsának adjuk.",
+            historical: false,
+            deltas: { legiok: 5, szenatus: 15, koznep: -15 },
+            outcome: "A gazdag előkelők megerősítették a [[szenátust|szenatus]] és a fegyverzetet, de a kizárt köznép azonnal tiltakozni kezdett.",
+            fact: "A római köztársaságban a gazdag szenátorok mellett a polgárok [[népgyűlése|nepgyules]] is részt vett a törvények elfogadásában."
           }
         ]
       },
@@ -1172,8 +1431,8 @@
             flagValue: "corvus_win",
             label: "Csapóhíddal szereljük fel a hajóinkat, hogy gyalogosaink megrohamozhassák a pun hajókat.",
             historical: true,
-            deltas: { legiok: -5, szenatus: 10, koznep: 10 },
-            outcome: "Zseniális újítás! A [[csapóhíd|csapohid]] miatt tengeren is szárazföldi harcot vívtunk. Megnyertük a háborút, és Szicília lett Róma első [[provinciája|provincia]]!",
+            deltas: { legiok: -10, szenatus: 5, koznep: 5 },
+            outcome: "Zseniális újítás! A [[csapóhíd|csapohid]] miatt tengeren is szárazföldi harcot vívtunk. A flotta sok harcost követelt, de megnyertük a háborút, és Szicília lett Róma első [[provinciája|provincia]]!",
             fact: "Az első pun háborút Róma a [[csapóhíd|csapohid]] bevetésével nyerte meg. Karthágó hadisarcot fizetett, Szicília pedig Róma első [[provinciája|provincia]] lett."
           },
           {
@@ -1190,8 +1449,8 @@
             flagValue: "sicily_split",
             label: "Elkerüljük a tengeri csatát, és békés egyezséggel kettéosztjuk Szicíliát Karthágóval.",
             historical: false,
-            deltas: { legiok: 0, szenatus: -5, koznep: 5 },
-            outcome: "Megkímélted a katonákat és béke maradt, bár a [[szenátus|szenatus]] elégedetlen, mert [[Karthágó|karthago]] továbbra is erős maradt a tengeren.",
+            deltas: { legiok: 5, szenatus: -15, koznep: 5 },
+            outcome: "Megkímélted a katonákat és béke maradt, de a [[szenátus|szenatus]] dühös, mert [[Karthágó|karthago]] továbbra is erős maradt a szigeten és a tengeren.",
             fact: "A valóságban sem Róma, sem [[Karthágó|karthago]] nem engedett: mindkettő egyedül akarta uralni a Földközi-tenger nyugati medencéjét."
           }
         ]
@@ -1230,8 +1489,8 @@
             flagValue: "pro_army",
             label: "A nincstelen polgárokat is felvesszük a légiókba zsoldért, leszereléskor pedig földet kapnak.",
             historical: true,
-            deltas: { legiok: 15, szenatus: -10, koznep: 10 },
-            outcome: "Új, jól kiképzett [[légiók|legio]] álltak fel! A szegények munkát és [[zsoldot|zsold]] kaptak, de a [[szenátus|szenatus]] aggódik a magas költségek és a hadvezérek hatalma miatt.",
+            deltas: { legiok: 20, szenatus: -15, koznep: 5 },
+            outcome: "Új, ütőképes [[légiók|legio]] álltak fel és leverték a lázadást! A szegények [[zsoldot|zsold]] kaptak, de a [[szenátus|szenatus]] nagyon aggódik a költségek és a hadvezérek növekvő hatalma miatt.",
             fact: "Egy consul bevezette, hogy a nincstelenek is lehetnek katonák: 16 évig [[zsoldot|zsold]] kaptak, majd [[veteránként|veteran]] földet. [[Spartacus|spartacus]] felkelését több év harc után leverték."
           },
           {
@@ -1239,8 +1498,8 @@
             flagValue: "force_farmers",
             label: "Nem változtatunk: továbbra is a tönkrement kisbirtokosokat kényszerítjük katonáskodásra.",
             historical: false,
-            deltas: { legiok: -15, szenatus: 5, koznep: -25 },
-            outcome: "A kisbirtokosok teljesen tönkrementek, a katonák felszerelés nélkül álltak ki, a köznép pedig lázong Róma utcáin!",
+            deltas: { legiok: -15, szenatus: 10, koznep: -25 },
+            outcome: "A [[szenátus|szenatus]] megőrizte a régi rendet, de a kisbirtokosok teljesen tönkrementek, a sereg meggyengült, a köznép pedig lázong Róma utcáin!",
             fact: "A kisbirtokosokra épülő régi hadsereg már nem tudta megvédeni a hatalmas birodalmat, ezért volt elkerülhetetlen a hadsereg átalakítása."
           },
           {
@@ -1248,7 +1507,7 @@
             flagValue: "spartacus_deal",
             label: "Tárgyalunk Spartacusszal: szabadon elengedjük a lázadókat Itáliából, ha leteszik a fegyvert.",
             historical: false,
-            deltas: { legiok: 0, szenatus: -20, koznep: 10 },
+            deltas: { legiok: 5, szenatus: -25, koznep: 10 },
             outcome: "Elkerültük a véres harcot és a nép fellélegzett, de a nagybirtokos szenátorok dühöngenek a rabszolgák elvesztése miatt!",
             fact: "A valóságban a római állam nem tárgyalt a lázadó rabszolgákkal: [[Spartacus|spartacus]] serege több évig harcolt, de a döntő csatában vereséget szenvedett."
           },
@@ -1257,8 +1516,8 @@
             flagValue: "mercenaries",
             label: "Külföldi zsoldosokat fogadunk fel a kincstárból a rabszolgalázadás leverésére.",
             historical: false,
-            deltas: { legiok: 5, szenatus: -15, koznep: -5 },
-            outcome: "A zsoldosok segítettek rendet tenni, de kiürült a kincstár, és a római polgárok sem örülnek az idegen fegyvereseknek.",
+            deltas: { legiok: 10, szenatus: -20, koznep: -10 },
+            outcome: "A zsoldosok leverték a felkelést, de kiürült a kincstár, és a római polgárok sem örülnek az idegen fegyvereseknek.",
             fact: "A valóságban Róma saját szegény polgáraiból szervezett ütőképes, 6000 fős [[légiókból|legio]] álló hivatásos hadsereget."
           }
         ]
@@ -1284,8 +1543,8 @@
             flagValue: "caesar_rule",
             label: "Caesar mellé állunk: földet és ingyengabonát ad a szegényeknek, és bevezeti a Julianus-naptárt.",
             historical: true,
-            deltas: { legiok: -5, szenatus: -15, koznep: 20 },
-            outcome: "A polgárháborúban néhány [[légió|legio]] megsérült, és a [[szenátus|szenatus]] feldühödött, de a köznép ünnepli Caesart a földosztásért és a munkát adó építkezésekért!",
+            deltas: { legiok: -10, szenatus: -20, koznep: 15 },
+            outcome: "A polgárháborúban több [[légió|legio]] megfogyatkozott, a [[szenátus|szenatus]] pedig feldühödött, de a köznép ünnepli Caesart a földosztásért és a munkát adó építkezésekért!",
             fact: "[[Julius Caesar|julius_caesar]] átlépte a [[Rubicont|rubicon]], átvette az állam vezetését, földet és ingyengabonát adott, és bevezette a [[Julianus-naptárt|julianus_naptar]]. Kr. e. 44-ben azonban a köztársaság hívei meggyilkolták."
           },
           {
@@ -1293,7 +1552,15 @@
             flagValue: "senate_defend",
             label: "A szenátus mellé állunk: megvédjük a köztársaságot és elutasítjuk Caesar egyeduralmát.",
             historical: false,
-            deltas: { legiok: -10, szenatus: 20, koznep: -10 },
+            getDeltas: (flags) => ({
+              legiok: flags && flags.ch5 === "pro_army" ? -20 : -15,
+              szenatus: 15,
+              koznep: -15
+            }),
+            deltas: { legiok: -15, szenatus: 15, koznep: -15 },
+            getOutcome: (flags) => (flags && flags.ch5 === "pro_army")
+              ? "Mivel a hivatásos katonák erősen ragaszkodtak hadvezérükhöz, súlyos áldozatokkal sikerült csak megvédeni a [[szenátust|szenatus]], a szegények pedig csalódottak."
+              : "Kemény küzdelemben megvédtétek a [[szenátus|szenatus]] hatalmát, de a szegények csalódottak, mert elmaradt a földosztás és az ingyengabona.",
             outcome: "Kemény küzdelemben megvédtétek a [[szenátus|szenatus]] hatalmát, de a szegények csalódottak, mert elmaradt a földosztás és az ingyengabona.",
             fact: "A valóságban [[Julius Caesar|julius_caesar]] győzött a polgárháborúban, a megfélemlített [[szenátus|szenatus]] pedig átadta neki a hatalmat."
           },
@@ -1302,8 +1569,8 @@
             flagValue: "rubicon_pact",
             label: "Békés egyezséget javasolunk: Caesar letegye a fegyvert, cserébe megválasztják consulnak.",
             historical: false,
-            deltas: { legiok: 0, szenatus: 5, koznep: 5 },
-            outcome: "Sikerült elkerülni a véres polgárháborút! Mindkét oldal engedett egy kicsit, így a [[légiók|legio]] sértetlenek maradtak.",
+            deltas: { legiok: 5, szenatus: -10, koznep: -5 },
+            outcome: "Elkerültétek a nyílt háborút és a [[légiók|legio]] megmaradtak, de az óvatos alku egyik oldalt sem tette igazán elégedetté.",
             fact: "A valóságban sem a [[szenátus|szenatus]], sem Caesar nem engedett, ezért belső háború tört ki Rómában."
           }
         ]
@@ -1332,17 +1599,17 @@
             flagValue: "augustus_pax",
             label: "Augustus irányít, de tiszteletben tartja a szenátust; fürdőket épít, ingyengabonát ad és békét teremt.",
             historical: true,
-            deltas: { legiok: 0, szenatus: 5, koznep: 15 },
-            outcome: "Beköszöntött a [[Római Béke|romai_beke]]! A nép munkát és szórakozást kapott, a [[szenátus|szenatus]] megnyugodott, és [[Maecenas|mecenas]] támogatásával felvirágzott a kultúra.",
+            deltas: { legiok: 10, szenatus: 5, koznep: 5 },
+            outcome: "Beköszöntött a [[Római Béke|romai_beke]]! A határok nyugalmában megerősödtek a [[légiók|legio]], a [[szenátus|szenatus]] megnyugodott, és [[Maecenas|mecenas]] támogatásával felvirágzott a kultúra.",
             fact: "Octavianus felvette az [[Augustus|augustus]] címet, és megteremtette a [[Római Békét|romai_beke]]. Bár látszólag helyreállt a köztársaság, uralmával megkezdődött a császárság kora."
           },
           {
             id: "c7_tyrant",
             flagValue: "tyrant_rule",
-            label: "Kegyetlen egyeduralmat vezetünk be: elkobozzuk a szenátorok vagyonát és mindenkit megfélemlítünk.",
+            label: "Erős kézzel megtörjük a szenátorok ellenállását, vagyonukból pedig látványos játékokat tartunk a népnek.",
             historical: false,
-            deltas: { legiok: -10, szenatus: -30, koznep: -15 },
-            outcome: "Rettenetes zsarnokság! A [[szenátus|szenatus]] és a nép gyűlöli az uralkodót, a katonák között is zúgolódás támadt.",
+            deltas: { legiok: -10, szenatus: -30, koznep: 5 },
+            outcome: "A cirkuszi játékok rövid időre lekötötték a tömeget, de a [[szenátus|szenatus]] rettegésben és gyűlöletben forr, a katonák között is zúgolódás támadt.",
             fact: "Augustus után sajnos valóban akadtak ilyen zsarnokok, például [[Nero|nero]], aki sok előkelőt megöletett és elvette a vagyonukat."
           },
           {
@@ -1350,7 +1617,7 @@
             flagValue: "true_republic",
             label: "Visszaállítjuk a régi köztársaságot két consullal, de magas adókkal tartjuk fenn a nagy sereget.",
             historical: false,
-            deltas: { legiok: -5, szenatus: 15, koznep: -10 },
+            deltas: { legiok: -10, szenatus: 15, koznep: -15 },
             outcome: "A [[szenátus|szenatus]] örül a régi szabadságnak, de a magas adók miatt a köznép morgolódik, a hadsereg irányítása pedig lassabb lett.",
             fact: "A hatalmas birodalmat a régi, évente cserélődő városi tisztségviselőkkel már nagyon nehéz volt kormányozni, ezért alakult ki a császárság."
           }
@@ -1377,7 +1644,7 @@
             flagValue: "romanize",
             label: "Helytartót és adószedőt küldünk, közben utakat, vízvezetékeket építünk és bevonjuk őket a kereskedelembe.",
             historical: true,
-            deltas: { legiok: 0, szenatus: 10, koznep: 10 },
+            deltas: { legiok: 0, szenatus: 10, koznep: 5 },
             outcome: "Bölcs kormányzás! A [[provinciák|provincia]] adót fizetnek, cserébe élvezik a római utakat, vízvezetékeket és békét – lakóik lassan rómaiakká válnak.",
             fact: "A császárok katonai helytartókkal és gazdasági tisztviselőkkel irányították a [[provinciákat|provincia]]. A fejlett római kultúra, a latin nyelv és a kereskedelem összekapcsolta a birodalmat."
           },
@@ -1386,8 +1653,8 @@
             flagValue: "plunder",
             label: "Csak kíméletlen adókat szedünk a provinciáktól, és nem építünk náluk sem utakat, sem vízvezetékeket.",
             historical: false,
-            deltas: { legiok: -20, szenatus: 10, koznep: -15 },
-            outcome: "Sorozatos lázadások törtek ki a [[provinciákban|provincia]]! A [[légióknak|legio]] folyamatosan harcolniuk kell, és a kereskedelem is visszaesett.",
+            deltas: { legiok: -20, szenatus: 15, koznep: -15 },
+            outcome: "A kincstárba dől a pénz, de sorozatos lázadások törtek ki a [[provinciákban|provincia]]! A [[légióknak|legio]] folyamatosan harcolniuk kell, és a kereskedelem is visszaesett.",
             fact: "A valóságban a meghódított népek azért tudtak beilleszkedni a birodalomba, mert a római kultúra, az utak és a kereskedelem előnyeit is élvezhették."
           },
           {
@@ -1395,7 +1662,7 @@
             flagValue: "free_allies",
             label: "Nagy önállóságot és alacsony adót adunk a tartományoknak, hogy békés szövetségeseink maradjanak.",
             historical: false,
-            deltas: { legiok: 5, szenatus: -10, koznep: 10 },
+            deltas: { legiok: 10, szenatus: -15, koznep: 5 },
             outcome: "A szövetséges népek szívesen segítenek a határok védelmében, de kevesebb adó folyik be Rómába, ami miatt a [[szenátus|szenatus]] panaszkodik.",
             fact: "A valóságban a [[provinciák|provincia]] adófizető tartományok voltak, amelyeket közvetlenül Rómából kinevezett tisztségviselők irányítottak."
           }
@@ -1611,7 +1878,7 @@
 
     function createFreshState() {
       return {
-        version: 2,
+        version: 3,
         screen: "start", // start | chapter | feedback | fail | victory
         playerName: "Római Polgár",
         familyId: null,
@@ -1653,7 +1920,7 @@
         const parsed = JSON.parse(raw);
         if (
           parsed &&
-          parsed.version === 2 &&
+          parsed.version === 3 &&
           parsed.stats &&
           typeof parsed.stats.legiok === "number" &&
           typeof parsed.chapterIndex === "number" &&
@@ -1677,11 +1944,14 @@
     function computeFamilyHint(ch, abilityType) {
       let candidates = [];
       if (ch.type === "choice") {
-        candidates = ch.choices.map(c => ({
-          id: c.id,
-          historical: c.historical,
-          net: (c.deltas.legiok || 0) + (c.deltas.szenatus || 0) + (c.deltas.koznep || 0)
-        }));
+        candidates = ch.choices.map(c => {
+          const d = typeof c.getDeltas === "function" ? c.getDeltas(state.flags) : c.deltas;
+          return {
+            id: c.id,
+            historical: c.historical,
+            net: (d.legiok || 0) + (d.szenatus || 0) + (d.koznep || 0)
+          };
+        });
       } else if (ch.type === "map") {
         candidates = MAP_PLANS.map(r => {
           const d = r.getResult(state.flags).deltas;
@@ -1776,7 +2046,7 @@
             chapterId: ch.id,
             optionId: null,
             kind: "boost",
-            banner: `⚖️ Fabius szenátusi támogatása aktiválódott! Meg erősödött a leggyengébb támaszod (+12 ${STAT_META[weakestKey].emoji} ${STAT_META[weakestKey].label}).`
+            banner: `⚖️ Fabius szenátusi támogatása aktiválódott! Megerősödött a leggyengébb támaszod (+12 ${STAT_META[weakestKey].emoji} ${STAT_META[weakestKey].label}).`
           };
         } else {
           state.activeHint = computeFamilyHint(ch, fam.abilityType);
@@ -1919,7 +2189,7 @@
       `).join("");
 
       mainArea.innerHTML = `
-        <div class="scene-illus decor-only">${ILLUSTRATIONS.start}</div>
+        <div class="scene-illus decor-only">${renderIllusHtml("start")}</div>
         <span class="chapter-badge">5. osztály • Történelmi döntésjáték</span>
         <h1 class="scene-title">Róma sorsa a kezedben</h1>
         <div class="story-card">
@@ -2004,7 +2274,7 @@
         }).join("");
 
         mainArea.innerHTML = `
-          <div class="scene-illus decor-only">${ILLUSTRATIONS[ch.illus]}</div>
+          <div class="scene-illus decor-only">${renderIllusHtml(ch.illus)}</div>
           <span class="chapter-badge">${ch.badge}</span>
           <h2 class="scene-title">${ch.title}</h2>
           <div class="glossary-tip">💡 Tipp: a színes, félkövér szavakra koppintva elolvashatod a jelentésüket.</div>
@@ -2020,12 +2290,14 @@
             const cId = btn.getAttribute("data-choice-id");
             const c = ch.choices.find(x => x.id === cId);
             if (!c) return;
+            const deltas = typeof c.getDeltas === "function" ? c.getDeltas(state.flags) : c.deltas;
+            const outcome = typeof c.getOutcome === "function" ? c.getOutcome(state.flags) : c.outcome;
             applyOutcomeAndAdvance(ch, {
               flagValue: c.flagValue,
               choiceLabel: c.label,
               historical: c.historical,
-              deltas: c.deltas,
-              outcome: c.outcome,
+              deltas,
+              outcome,
               fact: c.fact,
               extraHtml: ""
             });
@@ -2068,7 +2340,7 @@
       }).join("");
 
       mainArea.innerHTML = `
-        <div class="scene-illus decor-only">${ILLUSTRATIONS.ch2}</div>
+        <div class="scene-illus decor-only">${renderIllusHtml("ch2")}</div>
         <span class="chapter-badge">${ch.badge}</span>
         <h2 class="scene-title">${ch.title}</h2>
         <div class="story-card"><p>${formatRichText(ch.getText(state.flags))}</p></div>
@@ -2108,13 +2380,13 @@
           `;
         }).join("");
 
-        let deltas = { legiok: 0, szenatus: -10, koznep: -10 };
+        let deltas = { legiok: -5, szenatus: -12, koznep: -12 };
         let outcome = "Összekeveredtek a feladatok a városvezetésben, így viták és zűrzavar lassították Róma irányítását.";
         if (correctCount === 3) {
-          deltas = { legiok: 0, szenatus: 15, koznep: 10 };
+          deltas = { legiok: 5, szenatus: 8, koznep: 8 };
           outcome = "Kiváló államszervezés! A [[consulok|consul]], a [[szenátus|szenatus]] és a [[népgyűlés|nepgyules]] zökkenőmentesen működnek együtt.";
         } else if (correctCount === 2) {
-          deltas = { legiok: 0, szenatus: 5, koznep: 0 };
+          deltas = { legiok: 0, szenatus: 2, koznep: -5 };
           outcome = "Csak egy kisebb vita akadt a hatáskörök körül, de a köztársaság nagyjából jól működik.";
         }
 
@@ -2170,45 +2442,52 @@
         ${renderActiveAbilityHtml(ch)}
 
         <div class="map-container">
-          <svg viewBox="0 0 360 210" style="width:100%; height:auto; display:block;" role="img" aria-label="A második pun háború hadszíntere: Hispánia, Alpok, Itália, Karthágó">
-            <!-- Tenger -->
-            <rect width="360" height="210" rx="10" fill="#BBD8E8"/>
+          <svg viewBox="0 0 380 218" style="width:100%; height:auto; display:block;" role="img" aria-label="A második pun háború hadszíntere: Hispánia, Alpok, Itália, Karthágó">
+            <defs>
+              <linearGradient id="med-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9BC5DE"/><stop offset="100%" stop-color="#6FA2C2"/></linearGradient>
+              <linearGradient id="med-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E5DAC0"/><stop offset="100%" stop-color="#D2C29E"/></linearGradient>
+            </defs>
+            <!-- Földközi-tenger -->
+            <rect width="380" height="218" rx="10" fill="url(#med-sea)"/>
             <!-- Hispánia és Európa -->
-            <path d="M0 0 H360 V62 Q280 58 242 54 L286 124 L268 134 L216 74 Q165 62 120 78 L96 130 H24 L0 112 Z" fill="#D9CFAF" stroke="#9E8E6E" stroke-width="1.5"/>
+            <path d="M0 0 H380 V66 Q296 60 256 56 L302 128 L282 138 L228 76 Q172 64 126 80 L100 134 H26 L0 116 Z" fill="url(#med-land)" stroke="#8F7D5D" stroke-width="1.6"/>
+            <!-- Alpok vonulata -->
+            <path d="M168 48 L182 32 L196 48 L212 30 L228 48 L242 36 L254 48" fill="none" stroke="#7A6B58" stroke-width="2.2" stroke-linejoin="round"/>
             <!-- Észak-Afrika / Karthágó -->
-            <path d="M18 168 Q125 158 188 156 Q245 162 340 184 V210 H18 Z" fill="#E3CE9E" stroke="#A68D5B" stroke-width="1.5"/>
+            <path d="M16 174 Q130 162 200 160 Q262 166 362 190 V218 H16 Z" fill="#E6CF9B" stroke="#9C824F" stroke-width="1.6"/>
             <!-- Szicília -->
-            <polygon points="228,136 254,132 248,148" fill="#D9CFAF" stroke="#9E8E6E" stroke-width="1.2"/>
+            <polygon points="240,140 268,136 262,152" fill="url(#med-land)" stroke="#8F7D5D" stroke-width="1.3"/>
 
             <!-- Feliratok -->
-            <text x="58" y="96" font-size="10" font-weight="700" fill="#5A4A42">HISPÁNIA</text>
-            <text x="196" y="42" font-size="10" font-weight="700" fill="#5A4A42">ALPOK</text>
-            <text x="275" y="96" font-size="10" font-weight="700" fill="#7C1D26">RÓMA</text>
-            <circle cx="256" cy="96" r="4" fill="#7C1D26"/>
-            <text x="194" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7C1D26">KARTHÁGÓ / ZÁMA</text>
+            <text x="58" y="98" font-size="10" font-weight="700" fill="#5A4A42">HISPÁNIA</text>
+            <text x="210" y="24" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5A4A42">ALPOK</text>
+            <text x="292" y="98" font-size="10.5" font-weight="700" fill="#7E1B24">RÓMA</text>
+            <circle cx="272" cy="98" r="4.5" fill="#7E1B24" stroke="#FFF" stroke-width="1.2"/>
+            <text x="206" y="206" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7E1B24">KARTHÁGÓ • ZÁMA</text>
 
             <!-- Hannibál útja pirossal -->
-            <path d="M78 106 Q130 48 192 52 Q226 56 244 82" fill="none" stroke="#A61C1C" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <path d="M80 110 Q138 48 202 52 Q240 58 258 84" fill="none" stroke="#A61C1C" stroke-width="2.8" stroke-dasharray="5 3"/>
+            <text x="128" y="54" font-size="8.5" font-weight="700" fill="#A61C1C">Hannibál útja →</text>
 
             <!-- Nyílt csata Itáliában (headon) -->
             <g class="map-route-btn" data-plan-svg="headon">
-              <circle cx="232" cy="74" r="15" fill="${selectedMapPlanId === 'headon' ? '#355e3b' : '#faf6ee'}" stroke="#7c1d26" stroke-width="2.5"/>
-              <text x="232" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapPlanId === 'headon' ? '#fff' : '#7c1d26'}">${letterById.headon}</text>
-              <text x="180" y="78" text-anchor="end" font-size="9" font-weight="700" fill="#241a16">Nyílt csata</text>
+              <circle cx="246" cy="76" r="15" fill="${selectedMapPlanId === 'headon' ? '#2f5b37' : '#fbf8f1'}" stroke="#7e1b24" stroke-width="2.5"/>
+              <text x="246" y="81" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapPlanId === 'headon' ? '#fff' : '#7e1b24'}">${letterById.headon}</text>
+              <text x="224" y="80" text-anchor="end" font-size="9" font-weight="700" fill="#231915">Nyílt csata</text>
             </g>
 
             <!-- Városfalak védelme (delay) -->
             <g class="map-route-btn" data-plan-svg="delay">
-              <circle cx="288" cy="118" r="15" fill="${selectedMapPlanId === 'delay' ? '#355e3b' : '#faf6ee'}" stroke="#7c1d26" stroke-width="2.5"/>
-              <text x="288" y="123" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapPlanId === 'delay' ? '#fff' : '#7c1d26'}">${letterById.delay}</text>
-              <text x="316" y="144" text-anchor="middle" font-size="9" font-weight="700" fill="#241a16">Városvédelem</text>
+              <circle cx="306" cy="122" r="15" fill="${selectedMapPlanId === 'delay' ? '#2f5b37' : '#fbf8f1'}" stroke="#7e1b24" stroke-width="2.5"/>
+              <text x="306" y="127" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapPlanId === 'delay' ? '#fff' : '#7e1b24'}">${letterById.delay}</text>
+              <text x="330" y="148" text-anchor="middle" font-size="9" font-weight="700" fill="#231915">Városvédelem</text>
             </g>
 
             <!-- Scipio terve: Áthajózás Afrikába (scipio) -->
             <g class="map-route-btn" data-plan-svg="scipio">
-              <path d="M250 104 Q212 136 196 168" fill="none" stroke="${selectedMapPlanId === 'scipio' ? '#355e3b' : '#a67c1e'}" stroke-width="3.5" stroke-dasharray="5 3"/>
-              <circle cx="196" cy="172" r="15" fill="${selectedMapPlanId === 'scipio' ? '#355e3b' : '#faf6ee'}" stroke="#7c1d26" stroke-width="2.5"/>
-              <text x="196" y="177" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapPlanId === 'scipio' ? '#fff' : '#7c1d26'}">${letterById.scipio}</text>
+              <path d="M266 106 Q226 140 208 174" fill="none" stroke="${selectedMapPlanId === 'scipio' ? '#2f5b37' : '#a97c19'}" stroke-width="3.6" stroke-dasharray="5 3"/>
+              <circle cx="208" cy="178" r="15" fill="${selectedMapPlanId === 'scipio' ? '#2f5b37' : '#fbf8f1'}" stroke="#7e1b24" stroke-width="2.5"/>
+              <text x="208" y="183" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapPlanId === 'scipio' ? '#fff' : '#7e1b24'}">${letterById.scipio}</text>
             </g>
           </svg>
         </div>
@@ -2551,8 +2830,8 @@
       const fam = getCurrentFamily();
 
       let rank = "📜 Kitartó Államférfi";
-      if (avg >= 66) rank = "🏆 Róma Nagy Építője";
-      else if (avg >= 54) rank = "🦅 Bölcs Consul";
+      if (avg >= 62) rank = "🏆 Róma Nagy Építője";
+      else if (avg >= 50) rank = "🦅 Bölcs Consul";
       else if (s.koznep >= 75) rank = "👥 A Köznép Kedvence";
 
       const endingStory = buildEndingStory(state.flags);
@@ -2576,6 +2855,12 @@
 
       mainArea.innerHTML = `
         <div class="screenshot-card">
+          <svg class="laurel-seal decor-only" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="#FDF5DF" stroke="#A97C19" stroke-width="2.5"/>
+            <path d="M20 46 C12 34 16 18 30 14" stroke="#2F5B37" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M44 46 C52 34 48 18 34 14" stroke="#2F5B37" stroke-width="3.5" stroke-linecap="round"/>
+            <text x="32" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="#7E1B24">SPQR</text>
+          </svg>
           <span class="chapter-badge" style="margin-bottom:4px;">Küldetés teljesítve!</span>
           <h2 style="color:var(--crimson); font-size:1.32rem; margin-bottom:2px;">${rank}</h2>
           <p style="font-weight:700; margin-bottom:10px;">${escapeHtml(state.playerName)} • ${fam.name}</p>
@@ -2779,6 +3064,8 @@
             state.chapterIndex = idx;
             state.screen = "chapter";
             state.activeHint = null;
+            state.failStatKey = null;
+            state.failChapterId = null;
             selectedGovAnswers = {};
             selectedMapPlanId = null;
           }
@@ -2787,6 +3074,8 @@
           label: "Zárókártya",
           action: () => {
             if (!state.familyId) state.familyId = "cornelius";
+            state.failStatKey = null;
+            state.failChapterId = null;
             state.screen = "victory";
           }
         }
