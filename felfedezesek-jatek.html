@@ -1,0 +1,3275 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ismeretlen Vizeken – 16. századi matróz-RPG</title>
+  <style>
+    /* ==========================================================================
+       1. ALAP DESIGN TOKENEK (Tengerészeti pergamen, mélyóceán-kék, rézarany, vörös)
+       ========================================================================== */
+    :root {
+      --bg-page: #dce2e6;
+      --bg-card: #fbf8f1;
+      --bg-panel: #efe9dc;
+      --bg-panel-hover: #e3dac7;
+      --text-main: #1d242b;
+      --text-muted: #505a63;
+      --border-soft: #cbbda3;
+      --border-strong: #8d826f;
+
+      --ocean: #1b4965;
+      --ocean-dark: #113044;
+      --ocean-bg: #e1edf4;
+      --brass: #a16f17;
+      --brass-bright: #d4a032;
+      --brass-bg: #fcf4de;
+      --emerald: #265c42;
+      --emerald-bg: #e1f2e9;
+      --danger: #9e1f24;
+      --danger-bg: #fce4e4;
+      --glossary-color: #1b4965;
+      --glossary-hover-bg: rgba(27, 73, 101, 0.11);
+
+      --font-heading: "Georgia", "Palatino Linotype", serif;
+      --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --base-size: 16px;
+      --line-height: 1.54;
+      --letter-spacing: 0;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 28px rgba(17, 48, 68, 0.14);
+    }
+
+    /* ==========================================================================
+       2. OLVASÁSBARÁT (SNI) MÓD
+       ========================================================================== */
+    body.sni-mode {
+      --bg-page: #f4f6f8;
+      --bg-card: #ffffff;
+      --bg-panel: #f4f6f8;
+      --bg-panel-hover: #e7ecf0;
+      --text-main: #000000;
+      --text-muted: #1f2933;
+      --border-soft: #7b8794;
+      --border-strong: #1f2933;
+
+      --ocean: #0b4f8c;
+      --ocean-dark: #073863;
+      --ocean-bg: #e8f1fa;
+      --brass: #7a5200;
+      --brass-bg: #fff9e6;
+      --emerald: #14532d;
+      --emerald-bg: #e6f7ec;
+      --danger: #991b1b;
+      --danger-bg: #fee2e2;
+      --glossary-color: #0b4f8c;
+      --glossary-hover-bg: rgba(11, 79, 140, 0.12);
+
+      --font-heading: Verdana, Arial, sans-serif;
+      --font-body: Verdana, Arial, sans-serif;
+      --base-size: 18.5px;
+      --line-height: 1.8;
+      --letter-spacing: 0.02em;
+      --shadow: none;
+      background-image: none !important;
+    }
+
+    body.sni-mode .decor-only {
+      display: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(255, 252, 242, 0.88) 0%, transparent 55%),
+        radial-gradient(circle at 85% 100%, rgba(27, 73, 101, 0.14) 0%, transparent 55%),
+        linear-gradient(180deg, #e7ecef 0%, #cfd9df 100%);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: var(--base-size);
+      line-height: var(--line-height);
+      letter-spacing: var(--letter-spacing);
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 640px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-card);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 640px) {
+      body { padding: 18px 12px; }
+      .app-shell {
+        min-height: calc(100vh - 36px);
+        border-radius: 18px;
+        border: 2px solid var(--border-strong);
+      }
+    }
+
+    .top-trim {
+      height: 7px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--ocean) 0%, var(--ocean-dark) 36%, var(--brass-bright) 50%, var(--ocean-dark) 64%, var(--ocean) 100%);
+      flex-shrink: 0;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-heading);
+      margin: 0 0 0.45rem 0;
+      line-height: 1.28;
+      color: var(--text-main);
+    }
+
+    p { margin: 0 0 0.8rem 0; }
+
+    /* ==========================================================================
+       3. FELSŐ ESZKÖZTÁR ÉS MATRÓZ-RPG ÁLLAPOTSÁV
+       ========================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-panel);
+      border-bottom: 2px solid var(--border-soft);
+      padding: 8px 12px;
+      box-shadow: 0 3px 10px rgba(17, 48, 68, 0.06);
+    }
+
+    .control-btns {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: var(--font-body);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 38px;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .pill-btn:hover, .pill-btn:active { background-color: var(--bg-panel-hover); }
+
+    .pill-btn.active {
+      background-color: var(--emerald);
+      color: #ffffff;
+      border-color: var(--emerald);
+    }
+
+    .voyage-hud {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .route-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background-color: var(--ocean);
+      color: #ffffff;
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 0.79rem;
+      font-weight: 700;
+    }
+
+    .route-banner.flag-pirate { background-color: #2c2424; }
+    .route-banner.flag-spain { background-color: #7c2420; }
+    .route-banner.flag-portugal { background-color: #1f5440; }
+
+    .hud-stats-grid {
+      display: grid;
+      grid-template-columns: 1.32fr 0.86fr 0.82fr;
+      gap: 6px;
+    }
+
+    .hud-box {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .hud-box.low-alert {
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .hearts-wrap {
+      letter-spacing: 1px;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .bag-bar {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+    }
+
+    .hud-label {
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .chip-btn {
+      background-color: var(--brass-bg);
+      color: var(--text-main);
+      border: 1.5px solid var(--brass);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: var(--font-body);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .chip-btn:hover { background-color: var(--bg-panel-hover); }
+
+    .chip-btn.chip-usable {
+      background-color: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .chip-btn.chip-skill {
+      background-color: var(--ocean-bg);
+      border-color: var(--ocean);
+      color: var(--ocean);
+    }
+
+    /* ==========================================================================
+       4. FŐ TARTALOM, ILLUSZTRÁCIÓK, PÁRBESZÉD ÉS SZÓSZEDET
+       ========================================================================== */
+    .main-area {
+      flex: 1;
+      padding: 14px 15px 24px;
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .scene-illus {
+      width: 100%;
+      height: 170px;
+      background-color: var(--bg-panel);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      margin-bottom: 11px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(17, 48, 68, 0.09);
+    }
+
+    .scene-illus svg,
+    .scene-illus img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .place-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ocean);
+      background-color: var(--brass-bg);
+      border: 1.5px solid var(--brass);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .scene-title {
+      font-size: 1.28rem;
+      color: var(--ocean);
+      margin-bottom: 8px;
+    }
+
+    .story-card {
+      background: linear-gradient(180deg, var(--bg-panel) 0%, #e7dfd0 100%);
+      border-left: 4.5px solid var(--ocean);
+      border-top: 1px solid var(--border-soft);
+      border-right: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 12px 14px;
+      margin-bottom: 11px;
+    }
+
+    body.sni-mode .story-card { background: var(--bg-panel); }
+    .story-card p:last-child { margin-bottom: 0; }
+
+    .warning-note {
+      background-color: var(--danger-bg);
+      border: 1.5px solid var(--danger);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .voyage-note {
+      background-color: var(--ocean-bg);
+      border: 1.5px solid var(--ocean);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .dialogue-box {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-left: 4px solid var(--brass);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.94rem;
+      font-style: italic;
+    }
+
+    .speaker-name {
+      font-style: normal;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--brass);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .glossary-tip {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* Kattintható szószedet aláhúzás nélkül */
+    .glossary-term {
+      background: transparent;
+      border: none;
+      text-decoration: none;
+      padding: 1px 3px;
+      margin: 0 -2px;
+      font: inherit;
+      font-weight: 700;
+      color: var(--glossary-color);
+      cursor: pointer;
+      display: inline;
+      border-radius: 4px;
+      transition: background-color 0.15s;
+    }
+
+    .glossary-term:hover,
+    .glossary-term:active,
+    .glossary-term:focus-visible {
+      background-color: var(--glossary-hover-bg);
+      outline: none;
+    }
+
+    /* ==========================================================================
+       5. DÖNTÉSI GOMBOK ÉS VEZÉRLŐK
+       ========================================================================== */
+    .choices-col {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      min-height: 52px;
+      text-align: left;
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 400;
+      line-height: 1.44;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 2px 5px rgba(17, 48, 68, 0.05);
+      transition: transform 0.1s, border-color 0.15s, background-color 0.15s;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--ocean);
+      background-color: var(--bg-panel);
+    }
+
+    .choice-btn:active { transform: scale(0.985); }
+
+    .choice-letter {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: var(--bg-panel);
+      border: 1.5px solid var(--ocean);
+      color: var(--ocean);
+      font-weight: 800;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .choice-body { flex: 1; }
+
+    .opt-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ocean);
+      background-color: var(--ocean-bg);
+      border: 1px solid var(--ocean);
+      border-radius: 999px;
+      padding: 1px 7px;
+      margin-bottom: 3px;
+      margin-right: 4px;
+    }
+
+    .cost-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--brass);
+      background-color: var(--brass-bg);
+      border: 1px solid var(--brass);
+      border-radius: 999px;
+      padding: 1px 7px;
+      margin-bottom: 3px;
+      margin-right: 4px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 52px;
+      background-color: var(--ocean);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover { background-color: var(--ocean-dark); }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 50px;
+      background-color: var(--emerald);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      width: 100%;
+      min-height: 50px;
+      background-color: transparent;
+      color: var(--ocean);
+      border: 2px solid var(--ocean);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-family: var(--font-body);
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .input-box {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 13px;
+      font-size: 1rem;
+      font-family: var(--font-body);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      margin-bottom: 13px;
+    }
+
+    /* ==========================================================================
+       6. VISSZAJELZÉS, SORS-LÉTRA ÉS ZÁRÓKÉPERNYŐ
+       ========================================================================== */
+    .changes-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 11px;
+    }
+
+    .change-pill {
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill-good { background-color: var(--emerald-bg); color: var(--emerald); border: 1.5px solid var(--emerald); }
+    .pill-bad { background-color: var(--danger-bg); color: var(--danger); border: 1.5px solid var(--danger); }
+    .pill-item { background-color: var(--brass-bg); color: var(--brass); border: 1.5px solid var(--brass); }
+    .pill-info { background-color: var(--ocean-bg); color: var(--ocean); border: 1.5px solid var(--ocean); }
+
+    .fact-box {
+      background-color: var(--brass-bg);
+      border: 1.5px solid var(--brass);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      margin-bottom: 14px;
+    }
+
+    .fact-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--brass);
+      margin-bottom: 4px;
+    }
+
+    .screenshot-card {
+      background: linear-gradient(180deg, #fcf6e6 0%, var(--bg-panel) 100%);
+      border: 3px solid var(--brass);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    body.sni-mode .screenshot-card { background: var(--bg-panel); }
+
+    .screenshot-card.fail-card {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .screenshot-hint {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--emerald);
+      margin-bottom: 14px;
+    }
+
+    .ending-story-box {
+      background-color: var(--brass-bg);
+      border: 2px solid var(--brass);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+
+    .ending-story-box.fail-box {
+      background-color: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .rank-box {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 11px 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .rank-heading {
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--ocean);
+      margin-bottom: 8px;
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rank-row {
+      padding: 7px 10px;
+      border-radius: 9px;
+      background-color: var(--bg-panel);
+      border: 1.5px solid var(--border-soft);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .rank-row.rank-active {
+      background-color: var(--brass-bg);
+      border: 2.5px solid var(--brass);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .rank-row.rank-fail {
+      background-color: var(--danger-bg);
+      border: 2px solid var(--danger);
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .rank-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .rb-you { background-color: var(--ocean); color: #ffffff; }
+    .rb-fail { background-color: var(--danger); color: #ffffff; }
+
+    .journal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .journal-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-left: 4px solid var(--emerald);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.85rem;
+    }
+
+    .journal-card.unvisited {
+      border-left-color: var(--border-soft);
+      opacity: 0.65;
+    }
+
+    /* ==========================================================================
+       7. MODÁLIS ABLAKOK, TOAST ÉS REJTETT TANÁRI PANEL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background-color: var(--bg-card);
+      border: 2.5px solid var(--brass);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background-color: #1f1f1f;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-bar {
+      padding: 11px 14px;
+      text-align: center;
+      border-top: 1px solid var(--border-soft);
+      background-color: var(--bg-panel);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .secret-footer-trigger {
+      cursor: default;
+      display: inline-block;
+      padding: 2px 6px;
+    }
+
+    .teacher-panel {
+      background-color: #232323;
+      color: #ffffff;
+      padding: 12px;
+      border-top: 3px solid var(--brass);
+    }
+
+    .teacher-panel.hidden { display: none; }
+
+    .teacher-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+
+    .teacher-btn {
+      background-color: #3d3d3d;
+      color: #ffffff;
+      border: 1px solid #666;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .teacher-btn:hover { background-color: var(--brass-bright); color: #111; }
+
+    .runs-list {
+      max-height: 220px;
+      overflow-y: auto;
+      background-color: #161616;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    .run-entry {
+      padding: 6px 4px;
+      border-bottom: 1px solid #303030;
+    }
+
+    .run-entry:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-trim decor-only" aria-hidden="true"></div>
+
+    <!-- FELSŐ ESZKÖZTÁR -->
+    <header class="top-bar">
+      <div class="control-btns">
+        <button type="button" id="btn-sni" class="pill-btn" aria-pressed="false">Olvasásbarát</button>
+        <button type="button" id="btn-sound" class="pill-btn" aria-pressed="false">🔇 Hang: Ki</button>
+        <button type="button" id="btn-restart-top" class="pill-btn">🔄 Újrakezdés</button>
+      </div>
+      <div id="hud-game-part" style="display: none;"></div>
+    </header>
+
+    <!-- FŐ TARTALOM -->
+    <main id="main-area" class="main-area"></main>
+
+    <!-- LÁBLÉC (Rejtett 5 kattintásos tanári mód belépő) -->
+    <footer class="footer-bar">
+      <span id="secret-teacher-trigger" class="secret-footer-trigger">⚓ Ismeretlen Vizeken • 16. századi felfedezések</span>
+    </footer>
+
+    <!-- REJTETT TANÁRI PANEL -->
+    <div id="teacher-panel" class="teacher-panel hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.82rem; font-weight:700;">
+        <span>🔐 Tanári panel (ugrósáv és futásnapló)</span>
+        <button type="button" id="btn-teacher-close" class="teacher-btn">Bezárás ✕</button>
+      </div>
+      <div class="teacher-btns" id="teacher-btns"></div>
+      <div style="border-top:1px solid #444; padding-top:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; font-size:0.8rem;">
+          <strong id="runs-count-label">Mentett végigjátszások: 0</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btn-export-runs" class="teacher-btn">📋 Napló másolása (Táblázat)</button>
+            <button type="button" id="btn-clear-runs" class="teacher-btn">🗑️ Napló törlése</button>
+          </div>
+        </div>
+        <div id="runs-list" class="runs-list">Még nincs befejezett végigjátszás ezen az eszközön.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SZÓSZEDET / TÁRGY / KÉPESSÉG MODAL -->
+  <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="modal-card">
+      <h3 id="info-modal-title" style="color: var(--ocean); margin-bottom: 8px;">Részletek</h3>
+      <p id="info-modal-desc" style="margin-bottom: 16px;"></p>
+      <div id="info-modal-actions" class="choices-col"></div>
+    </div>
+  </div>
+
+  <!-- ÚJRAKEZDÉS MEGERŐSÍTŐ MODAL -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 style="color: var(--ocean); margin-bottom: 8px;">Újrakezded az utazást?</h3>
+      <p style="margin-bottom: 16px;">Az eddigi tárgyaid, képességeid és döntéseid törlődnek.</p>
+      <div class="choices-col">
+        <button type="button" id="confirm-yes" class="btn-primary">Igen, újrakezdem</button>
+        <button type="button" id="confirm-no" class="btn-outline">Mégse, maradok</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       0. KÖZPONTI GOOGLE TÁBLÁZAT NAPLÓZÁS (Beépített Webalkalmazás URL)
+       ========================================================================== */
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxZ9bZvklajyxjxOLZpxjhYXT6iy50PIYzJOybGogD9A8B1Vs8i8Qj_S5R8ZB3p0zue/exec";
+    const MAX_LOCAL_RUNS = 1000;
+
+    /* ==========================================================================
+       1. SZÓSZEDET (9–11. LECKE + TŰZFEGYVEREK ÉS TENGERI ÉLET OLVASMÁNYOK)
+       ========================================================================== */
+    const GLOSSARY = {
+      "aranyehseg": "A keleti fűszerekért Európából rengeteg arany és ezüst áramlott ki, miközben a pénzhasználat terjedése miatt egyre kevesebb nemesfém maradt.",
+      "iranytu": "Mágnestűvel ellátott tájékozódási eszköz, amelynek segítségével a nyílt óceánon is meg lehetett határozni az égtájakat.",
+      "asztrolabium": "Korabeli csillagászati helyzetmérő műszer: a Nap és a csillagok magasságából segített meghatározni a hajó földrajzi helyzetét a nyílt tengeren.",
+      "tengeresziskola": "Portugáliában alapított iskola, ahol térképeket gyűjtöttek, és hajótiszteket képeztek ki a nyílt tengeri utakra.",
+      "kolumbusz": "Spanyol zászló alatt 1492-ben nyugat felé indulva felfedezte Amerikát, bár haláláig azt hitte, hogy Ázsiába jutott.",
+      "magellan": "Spanyol zászló alatt indult öt hajóval 1519-ben; ő meghalt útközben, de egyetlen megmaradt hajója 19 tengerésszel elsőként hajózta körül a Földet.",
+      "gyarmat": "Más földrészen meghódított és alávetett terület, amelyet az európai hódítók gazdaságilag kihasználtak.",
+      "aztekok": "Közép-Amerikában (a mai Mexikó területén) jól szervezett, katonai jellegű birodalmat kiépítő indián nép; fővárosuk tavak közé épült.",
+      "inkak": "Dél-Amerikában (a mai Peru vidékén) élő indián birodalom, híres hegyi városaikról és kiépített úthálózatukról.",
+      "ultetveny": "A gyarmatokon létrehozott nagybirtok, ahol haszonnövényeket (pl. cukornád, dohány, kakaó) termesztettek kényszermunkával.",
+      "rabszolgasag": "Az indián őslakosok száma a kegyetlen bánásmód és az európai betegségek miatt a tizedére csökkent, ezért a 16. század közepétől Afrikából hurcoltak Amerikába rabszolgákat.",
+      "musketa": "16. századi kanócos kézi lőfegyver; elsütéséhez égő kanóc kellett, ezért esős, nedves időben használhatatlanná vált.",
+      "kalozjogositvany": "Uralkodói engedély, amely feljogosította a kalózokat az ellenséges nemzetek hajóinak kifosztására (pl. az angol Francis Drake).",
+      "kaloztorvenyek": "A karibi kalózhajók szigorú szabályzata: mindenkinek volt szavazata, tilos volt a kártyázás, a gyáván menekülőt pedig lakatlan szigetre tették ki.",
+      "manufaktura": "Olyan új nagyüzem, ahol tulajdonosok pénzt fektettek be és bérmunkások dolgoztak; a munkamegosztás miatt jóval termelékenyebb volt a céhnél.",
+      "arforradalom": "A 16. századi gyors áremelkedés: a gyarmatokról özönlő ezüst és a népességnövekedés miatt az alapvető áruk ára a négyszeresére nőtt, a bérek pedig elértéktelenedtek.",
+      "velence": "A középkor leggazdagabb itáliai kikötővárosa, amely a 16. században elvesztette vezető szerepét az atlanti-óceáni kikötőkkel (Lisszabon, Sevilla, Amszterdam) szemben.",
+      "reformacio": "Luther Márton 1517-es fellépésével indult egyházmegújító mozgalom, amely a Biblia anyanyelvre fordítását és a könyvnyomtatást is felgyorsította.",
+      "inkvizicio": "A katolikus egyház törvényszéke, amely az eretnekség és a tiltott tanok ellen lépett fel."
+    };
+
+    /* ==========================================================================
+       2. KÉPESSÉGEK ÉS TARISZNYA TÁRGYAK
+       ========================================================================== */
+    const SKILLS = {
+      acs:          { emoji: "🪚", name: "Hajóács", desc: "Értesz a hajótest, az ágyúkötelek és a vitorlafák javításához." },
+      navigacio:    { emoji: "🧭", name: "Navigáció", desc: "Tudsz térképet olvasni és a nyílt tengeren tájékozódni." },
+      tuzer:        { emoji: "💥", name: "Tüzér", desc: "Értesz a hajóágyúk kezeléséhez és a lőporhoz." },
+      olvasas:      { emoji: "🖨️", name: "Nyomdász-írástudó", desc: "Tudsz olvasni, írni, térképet és könyvet sokszorosítani." },
+      kereskedelem: { emoji: "⚖️", name: "Kereskedő-alku", desc: "Ismered az áruk értékét és a tisztességes csere fortélyait." }
+    };
+
+    const ITEMS = {
+      szerszam:       { emoji: "🔨", name: "Ácsszerszám", desc: "Erős kalapács, fűrész és kötélfeszítő batyu." },
+      iranytu:        { emoji: "🧭", name: "Réz iránytű", desc: "Hordozható mágnestű bőrtokban." },
+      musketa:        { emoji: "🔫", name: "Kanócos muskéta", desc: "Kézi tűzfegyver lőporral és kanóccal. Száraz időben erős, esőben használhatatlan." },
+      biblia:         { emoji: "📖", name: "Anyanyelvi Biblia", desc: "Nyomtatott, nemzeti nyelvű Biblia a menekülő német nyomdásztól." },
+      cserearu:       { emoji: "🪞", name: "Kézitükör és vaskések", desc: "Tartós, becses európai csereáruk egy vászonbatyuban." },
+      asztrolabium:   { emoji: "🔭", name: "Asztrolábium", desc: "Csillagászati helyzetmérő műszer: a csillagok állásából segít meghatározni a hajó helyét." },
+      tiszti_ajanlas: { emoji: "🎓", name: "Tiszti ajánlólevél", desc: "Pecsétes parancsnoki igazolás a tengeren tanúsított helytállásodról." },
+      holland_level:  { emoji: "✉️", name: "Amszterdami ajánlólevél", desc: "Willem, a holland tengerész pecsétes levele egy amszterdami kereskedő- és nyomdaházhoz." },
+      masolt_terkep:  { emoji: "🗺️", name: "Titkos fűszertérkép", desc: "A portugálok szigorúan őrzött keleti fűszerútjának kézzel másolt vázlata." },
+      bors:           { emoji: "🌶️", name: "Keleti fűszerzsák", desc: "Illatos bors és szegfűszeg a Fűszer-szigetekről – súlya arannyal ér fel Európában." },
+      novenyek:       { emoji: "🥔", name: "Újvilági növények", desc: "Burgonya, kukorica, paprika és kakaóbab magjai gondosan csomagolva." },
+      arany_taler:    { emoji: "⚱️", name: "Indián aranytárgy", desc: "Finoman megmunkált amerikai arany ékszer." },
+      kaloz_engedely: { emoji: "🏴‍☠️", name: "Angol kalózjogosítvány", desc: "Királyi engedély ellenséges spanyol kincshajók elfogására." },
+      citrom:         { emoji: "🍋", name: "Citrom és gyógyfű", desc: "Friss gyümölcs és gyógynövény tengeri betegségek ellen. Használható (+2 ❤️).", usable: true, heal: 2 }
+    };
+
+    /* ==========================================================================
+       3. HANGULATILLUSZTRÁCIÓK (480x170 SVG + OPCIONÁLIS KÉPFÁJLOK)
+       ========================================================================== */
+    const SCENE_IMAGES = {};
+
+    const ILLUS = {
+      start: `<svg viewBox="0 0 480 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fz-sky0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#224C6B"/><stop offset="65%" stop-color="#5C8AA6"/><stop offset="100%" stop-color="#F2C97D"/></linearGradient>
+          <linearGradient id="fz-sea0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E4F6E"/><stop offset="100%" stop-color="#0E2A3D"/></linearGradient>
+        </defs>
+        <rect width="480" height="170" fill="url(#fz-sky0)"/>
+        <circle cx="386" cy="56" r="24" fill="#F8DA7E"/>
+        <circle cx="386" cy="56" r="36" fill="#F8DA7E" opacity="0.22"/>
+        <rect y="100" width="480" height="70" fill="url(#fz-sea0)"/>
+        <path d="M0 116 Q45 108 90 116 T180 116 T270 116 T360 116 T480 116" stroke="#75A9C7" stroke-width="2" opacity="0.65"/>
+        <!-- Karavella -->
+        <path d="M142 106 H298 L274 132 H166 Z" fill="#6E3E1F" stroke="#18120E" stroke-width="2.2"/>
+        <rect x="218" y="24" width="7" height="82" fill="#3D2211"/>
+        <path d="M225 30 Q290 54 225 90 Z" fill="#FBF5E6" stroke="#8C2323" stroke-width="2"/>
+        <path d="M236 56 H256 M246 46 V66" stroke="#8C2323" stroke-width="3"/>
+        <path d="M218 38 Q174 56 218 82 Z" fill="#EDE3CE" stroke="#1B4965" stroke-width="1.8"/>
+        <!-- Iránytű a bal sarokban -->
+        <circle cx="62" cy="52" r="24" fill="#FCF4DE" stroke="#A16F17" stroke-width="2.5"/>
+        <polygon points="62,33 67,52 62,71 57,52" fill="#8C2323"/>
+        <circle cx="62" cy="52" r="3.5" fill="#1D242B"/>
+      </svg>`,
+
+      kikoto: `<svg viewBox="0 0 480 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fz-k1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#99BED4"/><stop offset="100%" stop-color="#F2E6CD"/></linearGradient>
+        </defs>
+        <rect width="480" height="170" fill="url(#fz-k1)"/>
+        <rect y="114" width="480" height="56" fill="#2A6082"/>
+        <rect x="18" y="54" width="66" height="66" fill="#EBDAC0" stroke="#473626" stroke-width="2"/>
+        <polygon points="12,54 51,24 90,54" fill="#8A2B24" stroke="#473626" stroke-width="2"/>
+        <rect x="90" y="42" width="76" height="78" fill="#E0CAA5" stroke="#473626" stroke-width="2"/>
+        <polygon points="84,42 128,12 172,42" fill="#1B4965" stroke="#473626" stroke-width="2"/>
+        <rect x="172" y="64" width="64" height="56" fill="#F2E5CC" stroke="#473626" stroke-width="2"/>
+        <polygon points="166,64 204,36 242,64" fill="#A16F17" stroke="#473626" stroke-width="2"/>
+        <!-- Móló és hajók -->
+        <rect x="0" y="112" width="264" height="12" fill="#7D5A38" stroke="#362414" stroke-width="1.8"/>
+        <path d="M294 114 H444 L424 136 H314 Z" fill="#633A1E" stroke="#18120E" stroke-width="2"/>
+        <rect x="366" y="36" width="6" height="78" fill="#3B2110"/>
+        <path d="M372 42 Q422 62 372 96 Z" fill="#FAF4E6" stroke="#1F5440" stroke-width="2"/>
+      </svg>`,
+
+      vihar: `<svg viewBox="0 0 480 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fz-vh1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1D2B38"/><stop offset="100%" stop-color="#4D6578"/></linearGradient>
+        </defs>
+        <rect width="480" height="170" fill="url(#fz-vh1)"/>
+        <polygon points="364,28 342,68 358,68 338,104 378,60 360,60" fill="#F8D863"/>
+        <rect y="102" width="480" height="68" fill="#133347"/>
+        <path d="M0 116 Q44 92 88 116 T176 116 T264 116 T352 116 T480 116" stroke="#6CA2C4" stroke-width="3.2"/>
+        <g transform="rotate(-10 220 108)">
+          <path d="M132 106 H298 L278 130 H152 Z" fill="#59351C" stroke="#140E0A" stroke-width="2.2"/>
+          <rect x="212" y="38" width="7" height="68" fill="#382010"/>
+          <path d="M219 46 Q266 64 219 92 Z" fill="#DDD6C5" stroke="#8A2424" stroke-width="2"/>
+        </g>
+        <!-- Esőcseppek -->
+        <line x1="80" y1="24" x2="66" y2="56" stroke="#A6C4D6" stroke-width="1.5" opacity="0.6"/>
+        <line x1="150" y1="18" x2="136" y2="50" stroke="#A6C4D6" stroke-width="1.5" opacity="0.6"/>
+        <line x1="290" y1="22" x2="276" y2="54" stroke="#A6C4D6" stroke-width="1.5" opacity="0.6"/>
+      </svg>`,
+
+      afrika: `<svg viewBox="0 0 480 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fz-af1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D8924E"/><stop offset="100%" stop-color="#F6DFB0"/></linearGradient>
+        </defs>
+        <rect width="480" height="170" fill="url(#fz-af1)"/>
+        <circle cx="404" cy="36" r="20" fill="#FBE18C"/>
+        <path d="M0 112 Q140 94 280 114 T480 104 V170 H0 Z" fill="#D4AA66"/>
+        <rect y="138" width="480" height="32" fill="#2A6587"/>
+        <!-- Portugál tengerparti erőd -->
+        <rect x="148" y="54" width="164" height="66" fill="#E8DCC3" stroke="#5A422B" stroke-width="2.2"/>
+        <rect x="132" y="38" width="32" height="82" fill="#D8C9AB" stroke="#5A422B" stroke-width="2"/>
+        <rect x="296" y="38" width="32" height="82" fill="#D8C9AB" stroke="#5A422B" stroke-width="2"/>
+        <path d="M214 120 V90 A16 16 0 0 1 246 90 V120 Z" fill="#473322"/>
+        <line x1="148" y1="38" x2="148" y2="16" stroke="#1F5440" stroke-width="2.5"/>
+        <polygon points="148,16 178,23 148,30" fill="#1F5440"/>
+      </svg>`,
+
+      fuszersziget: `<svg viewBox="0 0 480 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fz-fs1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#76B5D4"/><stop offset="100%" stop-color="#E7F2E8"/></linearGradient>
+        </defs>
+        <rect width="480" height="170" fill="url(#fz-fs1)"/>
+        <path d="M0 118 Q130 68 250 114 Q360 72 480 110 V170 H0 Z" fill="#3E7A4B"/>
+        <rect y="136" width="480" height="34" fill="#236685"/>
+        <!-- Pálmafák -->
+        <path d="M88 134 Q92 92 84 68" stroke="#6B4A2B" stroke-width="5" stroke-linecap="round"/>
+        <path d="M84 68 Q56 62 46 78 M84 68 Q106 56 122 72 M84 68 Q76 46 94 42" stroke="#235732" stroke-width="4" stroke-linecap="round"/>
+        <path d="M388 134 Q384 94 394 70" stroke="#6B4A2B" stroke-width="5" stroke-linecap="round"/>
+        <path d="M394 70 Q366 64 356 80 M394 70 Q416 58 432 74 M394 70 Q386 48 404 44" stroke="#235732" stroke-width="4" stroke-linecap="round"/>
+        <!-- Fűszerzsákok -->
+        <ellipse cx="210" cy="126" rx="22" ry="16" fill="#C9A26B" stroke="#5A3E1E" stroke-width="2"/>
+        <ellipse cx="256" cy="128" rx="22" ry="15" fill="#B58E58" stroke="#5A3E1E" stroke-width="2"/>
+        <text x="234" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="#1D242B">FŰSZER-SZIGETEK</text>
+      </svg>`,
+
+      ocean_spanyol: `<svg viewBox="0 0 480 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fz-os1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E354D"/><stop offset="65%" stop-color="#476682"/><stop offset="100%" stop-color="#C98A5B"/></linearGradient>
+        </defs>
+        <rect width="480" height="170" fill="url(#fz-os1)"/>
+        <circle cx="90" cy="34" r="2.2" fill="#FFF"/><circle cx="146" cy="22" r="2.5" fill="#FFF"/><circle cx="290" cy="30" r="2" fill="#FFF"/><circle cx="378" cy="26" r="2.6" fill="#FFF"/>
+        <rect y="104" width="480" height="66" fill="#163B54"/>
+        <path d="M168 108 H312 L292 132 H188 Z" fill="#5E361B" stroke="#18120E" stroke-width="2"/>
+        <rect x="236" y="34" width="6" height="74" fill="#3B2110"/>
+        <path d="M242 40 Q296 60 242 92 Z" fill="#F2EAD8" stroke="#7C2420" stroke-width="2"/>
+        <path d="M236 48 Q196 64 236 86 Z" fill="#E6DAC2" stroke="#7C2420" stroke-width="1.8"/>
+      </svg>`,
+
+      partraszallas: `<svg viewBox="0 0 480 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fz-pr1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87C4DE"/><stop offset="100%" stop-color="#F2EBD5"/></linearGradient>
+        </defs>
+        <rect width="480" height="170" fill="url(#fz-pr1)"/>
+        <path d="M210 116 Q320 72 480 96 V170 H160 Z" fill="#4E8550"/>
+        <path d="M170 132 Q290 114 480 124 V170 H140 Z" fill="#E6CA8E"/>
+        <rect x="0" y="120" width="210" height="50" fill="#286B8F"/>
+        <path d="M24 126 H134 L118 144 H40 Z" fill="#6E3E1F" stroke="#1D1612" stroke-width="2"/>
+        <path d="M356 126 Q360 88 352 64" stroke="#6B4A2B" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M352 64 Q326 58 318 74 M352 64 Q376 54 390 70" stroke="#245931" stroke-width="4" stroke-linecap="round"/>
+        <line x1="252" y1="74" x2="252" y2="132" stroke="#472B17" stroke-width="3"/>
+        <polygon points="252,74 286,82 252,92" fill="#8C2323"/>
+      </svg>`,
+
+      aztek: `<svg viewBox="0 0 480 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fz-az1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D67C42"/><stop offset="100%" stop-color="#F6D48E"/></linearGradient>
+        </defs>
+        <rect width="480" height="170" fill="url(#fz-az1)"/>
+        <rect y="126" width="480" height="44" fill="#3B708A"/>
+        <rect x="64" y="114" width="352" height="22" fill="#B8A684" stroke="#4F3D29" stroke-width="2"/>
+        <!-- Azték lépcsős piramis -->
+        <rect x="130" y="90" width="220" height="26" fill="#D4C29E" stroke="#4F3D29" stroke-width="2"/>
+        <rect x="158" y="66" width="164" height="24" fill="#DFCEA9" stroke="#4F3D29" stroke-width="2"/>
+        <rect x="186" y="42" width="108" height="24" fill="#E8D9B8" stroke="#4F3D29" stroke-width="2"/>
+        <rect x="212" y="20" width="56" height="22" fill="#8C2B24" stroke="#4F3D29" stroke-width="2"/>
+        <rect x="226" y="42" width="28" height="74" fill="#C2AE86" stroke="#4F3D29" stroke-width="1.6"/>
+      </svg>`,
+
+      kaloz: `<svg viewBox="0 0 480 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fz-kz1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2E2626"/><stop offset="100%" stop-color="#7D3A34"/></linearGradient>
+        </defs>
+        <rect width="480" height="170" fill="url(#fz-kz1)"/>
+        <rect y="108" width="480" height="62" fill="#183A52"/>
+        <!-- Kereskedőhajó -->
+        <path d="M40 112 H186 L168 134 H58 Z" fill="#734524" stroke="#18120E" stroke-width="2"/>
+        <rect x="110" y="44" width="6" height="68" fill="#3B2110"/>
+        <path d="M116 50 Q162 66 116 94 Z" fill="#F2EAD8" stroke="#1B4965" stroke-width="1.8"/>
+        <!-- Kalózhajó -->
+        <path d="M276 112 H436 L418 134 H296 Z" fill="#2A201D" stroke="#0E0B0A" stroke-width="2"/>
+        <rect x="354" y="34" width="6" height="78" fill="#18120E"/>
+        <path d="M354 44 Q306 64 354 94 Z" fill="#383232" stroke="#140E0E" stroke-width="2"/>
+        <!-- Fekete kalózlobogó -->
+        <rect x="360" y="34" width="38" height="22" fill="#141414" stroke="#FFF" stroke-width="1"/>
+        <circle cx="379" cy="44" r="5" fill="#FFF"/>
+        <line x1="371" y1="51" x2="387" y2="41" stroke="#FFF" stroke-width="1.6"/>
+        <line x1="371" y1="41" x2="387" y2="51" stroke="#FFF" stroke-width="1.6"/>
+      </svg>`,
+
+      kalozsziget: `<svg viewBox="0 0 480 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fz-ks1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3F6E8A"/><stop offset="100%" stop-color="#E8BA7A"/></linearGradient>
+        </defs>
+        <rect width="480" height="170" fill="url(#fz-ks1)"/>
+        <rect y="116" width="480" height="54" fill="#1A5470"/>
+        <path d="M62 126 Q180 68 310 116 Q380 86 436 126 Z" fill="#467A4B"/>
+        <rect x="174" y="88" width="66" height="34" fill="#A67E52" stroke="#362414" stroke-width="2"/>
+        <polygon points="166,88 207,62 248,88" fill="#6E4624" stroke="#362414" stroke-width="2"/>
+        <rect x="256" y="96" width="48" height="26" fill="#B58E62" stroke="#362414" stroke-width="1.8"/>
+        <line x1="207" y1="62" x2="207" y2="34" stroke="#18120E" stroke-width="2.5"/>
+        <rect x="207" y="34" width="32" height="18" fill="#18120E"/>
+        <circle cx="223" cy="43" r="4.2" fill="#FFF"/>
+      </svg>`,
+
+      europa: `<svg viewBox="0 0 480 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fz-eu1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9EBFD6"/><stop offset="100%" stop-color="#F1E5CB"/></linearGradient>
+        </defs>
+        <rect width="480" height="170" fill="url(#fz-eu1)"/>
+        <rect y="122" width="480" height="48" fill="#2E6382"/>
+        <!-- Atlanti manufaktúra és kikötőváros -->
+        <rect x="34" y="54" width="96" height="72" fill="#E6D2B2" stroke="#473626" stroke-width="2"/>
+        <polygon points="28,54 82,24 136,54" fill="#8A2B24" stroke="#473626" stroke-width="2"/>
+        <rect x="142" y="42" width="114" height="84" fill="#F0E1C6" stroke="#1B4965" stroke-width="2"/>
+        <polygon points="136,42 199,14 262,42" fill="#1B4965" stroke="#1B4965" stroke-width="2"/>
+        <rect x="164" y="64" width="16" height="18" fill="#3B627A"/><rect x="192" y="64" width="16" height="18" fill="#3B627A"/><rect x="220" y="64" width="16" height="18" fill="#3B627A"/>
+        <rect x="268" y="64" width="84" height="62" fill="#E2CCA8" stroke="#473626" stroke-width="2"/>
+        <polygon points="262,64 310,36 358,64" fill="#A16F17" stroke="#473626" stroke-width="2"/>
+        <rect x="366" y="48" width="76" height="78" fill="#EDE0C8" stroke="#473626" stroke-width="2"/>
+        <polygon points="360,48 404,20 448,48" fill="#265C42" stroke="#473626" stroke-width="2"/>
+      </svg>`
+    };
+
+    function renderIllusHtml(key) {
+      const svg = ILLUS[key] || ILLUS.start;
+      const url = SCENE_IMAGES[key];
+      if (url) {
+        return `<img src="${escapeHtml(url)}" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><div style="display:none; width:100%; height:100%;">${svg}</div>`;
+      }
+      return svg;
+    }
+
+    /* ==========================================================================
+       4. JELENETEK (PORTUGÁL KELETI, SPANYOL NYUGATI ÉS KALÓZ ÁG + EURÓPAI VÉG)
+       ========================================================================== */
+    const SCENES = {
+      /* ---------------- 1. INDULÓ HÁTTÉR (SORSDÖNTŐ 1. ÁLLOMÁS) ---------------- */
+      kikoto_hatter: {
+        id: "kikoto_hatter",
+        placeId: "kikoto",
+        badge: "1. állomás • Nyugat-európai kikötőváros",
+        title: "Ki vagy a nagy utazás előtt?",
+        illus: "kikoto",
+        getStory: () =>
+          "A 16. század elején Nyugat-Európában gyorsan nő a népesség, drágul a kenyér, a bérek pedig alacsonyak. A kikötőkben viszont nagy felfedezőutakra toboroznak! Mit tanultál, mielőtt tengerre szállsz?",
+        speaker: "A kikötői toborzó",
+        dialogue: "„Üres kézzel keveset érsz a fedélzeten. Milyen mesterséget és felszerelést hozol magaddal?”",
+        getOptions: () => [
+          {
+            id: "bg_carpenter",
+            label: "Hajóács-inas voltam a műhelyben: magammal hozom az ácsszerszámaimat.",
+            apply: () => ({
+              hp: 0, food: 0, taler: 0,
+              addSkills: ["acs"],
+              addItems: ["szerszam"],
+              flag: { bgName: "Hajóács-inas" },
+              outcome: "Ügyesen bánsz a fával és a kötelekkel. A tarisznyádban ott lapul az ácsszerszám-készlet.",
+              fact: "A hosszú óceáni utakon a hajóácsok nélkülözhetetlenek voltak: viharban vagy harcban tőlük függött a hajó épsége.",
+              next: "kihajozas"
+            })
+          },
+          {
+            id: "bg_navigator",
+            label: "A portugál tengerésziskola kifutója voltam: szereztem egy réz iránytűt.",
+            apply: () => ({
+              hp: 0, food: 0, taler: 0,
+              addSkills: ["navigacio"],
+              addItems: ["iranytu"],
+              flag: { bgName: "Tengerésziskola kifutója" },
+              outcome: "Ismered az [[iránytű|iranytu]] és a térképek alapjait – a nyílt óceánon nagy hasznát veszed.",
+              fact: "A felfedezéseket segítette, hogy Portugáliában [[tengerésziskolát|tengeresziskola]] alapítottak, és elterjedt az [[iránytű|iranytu]].",
+              next: "kihajozas"
+            })
+          },
+          {
+            id: "bg_gunner",
+            label: "Fegyvermester mellett dolgoztam: értek az ágyúkhoz, és van egy kanócos muskétám.",
+            apply: () => ({
+              hp: 0, food: 0, taler: 0,
+              addSkills: ["tuzer"],
+              addItems: ["musketa"],
+              flag: { bgName: "Fegyvermester segédje" },
+              outcome: "Ismered a lőport és a [[muskétát|musketa]] – de jól tudod, hogy az égő kanóc miatt nedves időben vigyázni kell vele.",
+              fact: "A 16. században az oldalsó hajóágyúk és a kanócos [[muskéták|musketa]] átalakították a hadviselést.",
+              next: "kihajozas"
+            })
+          },
+          {
+            id: "bg_printer",
+            label: "Egy vallásüldözés elől menekülő német nyomdász segítője voltam: tőle kaptam egy anyanyelvi Bibliát.",
+            apply: () => ({
+              hp: 0, food: 0, taler: 0,
+              addSkills: ["olvasas"],
+              addItems: ["biblia"],
+              flag: { bgName: "Nyomdász segítője" },
+              outcome: "Tudsz olvasni és nyomtatni, a batyud mélyén pedig ott lapul a német nyomdász [[anyanyelvi Bibliája|reformacio]] – nem minden hajón nézik jó szemmel!",
+              fact: "A 16. században a [[reformáció|reformacio]] és a könyvnyomtatás hatására a Bibliát több nemzet nyelvére lefordították, de a vallási ellentétek üldözésekhez is vezettek.",
+              next: "kihajozas"
+            })
+          },
+          {
+            id: "bg_merchant",
+            label: "Kikötői kereskedősegéd voltam: értek az alkuhoz, és hoztam kézitükröket meg vaskéseket cserére.",
+            apply: () => ({
+              hp: 0, food: 0, taler: 1,
+              addSkills: ["kereskedelem"],
+              addItems: ["cserearu"],
+              flag: { bgName: "Kereskedősegéd" },
+              outcome: "Tartalékod 1 tallérral gyarapodott, a tarisznyádban pedig értékes európai csereáru lapul.",
+              fact: "Az európai hajósok fémkésekkel, tükrökkel és szövetekkel cseréltek élelmet és ritka árukat a távoli partokon.",
+              next: "kihajozas"
+            })
+          }
+        ]
+      },
+
+      /* ---------------- 2. KIHAJÓZÁS (PORTUGÁL VS SPANYOL ÁG) ---------------- */
+      kihajozas: {
+        id: "kihajozas",
+        placeId: "kikoto",
+        badge: "2. állomás • Kihajózás a mólóról",
+        title: "Melyik zászló alatt indulsz?",
+        illus: "kikoto",
+        getStory: () =>
+          "A kikötőben két nagy vállalkozás vár legénységre. A portugálok Afrika megkerülésével keletre, a fűszerek hazájába hajóznak; a spanyolok nyugat felé tartanak az Atlanti-óceánon át.",
+        speaker: "A kikötőmester",
+        dialogue: "„A spanyol főhajón kevés az önkéntes, ezért börtönből hoztak matrózokat. A portugál hajón szigorú a rend, de hosszú az út Afrika körül.”",
+        getOptions: (st) => {
+          const opts = [
+            {
+              id: "kh_portugal",
+              label: "Felszegődöm a portugál karavellára, amely kelet felé, Afrika körül keresi az utat Indiába.",
+              apply: () => ({
+                hp: 0, food: 1, taler: 0,
+                flag: { route: "portugal", routeLabel: "Portugál keleti fűszerút" },
+                outcome: "Kapsz 1 adag kétszersültet útravalóul. A portugál flotta kifut délnek, Afrika partjai felé.",
+                fact: "A portugálok Afrika megkerülésével jutottak el Indiába és a Fűszer-szigetekre, kiiktatva az arab és török közvetítőket.",
+                next: "port_vihar"
+              })
+            },
+            {
+              id: "kh_spain_convict",
+              label: "Ingyen felkéredzkedem a nyugatra induló spanyol hajóra a börtönből toborzott legénység közé.",
+              apply: () => ({
+                hp: 0, food: 1, taler: 0,
+                flag: { route: "spanyol", routeLabel: "Spanyol nyugati út", rough_crew: true },
+                outcome: "Kapsz 1 adag sós húst és kétszersültet. Kemény, babonás társaság gyűlt össze a fedélzeten.",
+                fact: "A rémtörténetek miatt alig akadt önkéntes [[Kolumbusz|kolumbusz]] útjára, ezért elítélt bűnözőkkel is feltöltötték a legénységet.",
+                next: "sp_zendules"
+              })
+            }
+          ];
+          if (st.taler >= 1) {
+            opts.push({
+              id: "kh_spain_good",
+              cost: "1 tallér felszerelésre",
+              label: "Felszerelési pénzzel beállok egy fegyelmezettebb spanyol kereskedő-felfedező hajóra nyugat felé.",
+              apply: () => ({
+                hp: 0, food: 1, taler: -1,
+                flag: { route: "spanyol", routeLabel: "Spanyol nyugati út", rough_crew: false },
+                outcome: "A tallérodért rendes fekhelyet és 1 adag élelmet kaptál. Tapasztaltabb matrózokkal hajózol ki nyugatnak.",
+                fact: "A spanyol és portugál felfedezések miatt a pápa egy függőleges vonallal felosztotta közöttük az újonnan felfedezett világot.",
+                next: "sp_zendules"
+              })
+            });
+          }
+          return opts;
+        }
+      },
+
+      /* ---------------- 3A. PORTUGÁL ÁG – VIHAR ÉS ELSZABADULT ÁGYÚ ---------------- */
+      port_vihar: {
+        id: "port_vihar",
+        placeId: "portugal",
+        oceanCrossing: true,
+        badge: "Portugál út • Afrika partjai előtt",
+        title: "Vihar és elszabadult hajóágyú",
+        illus: "vihar",
+        getStory: () =>
+          "Hónapok óta hajóztok dél felé. Hirtelen orkán csap le a karavellára, ömlik az eső, és az ágyúfedélzeten elszakad egy nehéz bronzágyú rögzítőkötele! A guruló ágyú szétverheti a hajó oldalát.",
+        speaker: "A fedélzetmester",
+        dialogue: "„Feküdj neki a köteleknek, különben elsüllyedünk! Mit teszel?”",
+        getOptions: (st) => {
+          const opts = [];
+          if (st.skills.includes("acs") || st.inventory.includes("szerszam")) {
+            opts.push({
+              id: "pv_carpenter",
+              tag: "🪚 Hajóács-tudásoddal",
+              label: "Gerendákkal kiékelem és új kötéllel rögzítem az elszabadult ágyút a dőlő fedélzeten.",
+              apply: () => ({
+                hp: 0, food: 0, taler: 1,
+                addItems: ["asztrolabium"],
+                failKey: "bukas_vihar",
+                outcome: "Megmentetted a hajótestet! A hálás kapitány 1 tallért és egy tartalék [[asztrolábiumot|asztrolabium]] (csillagászati helyzetmérő műszert) adott.",
+                fact: "A hajóágyúkat erős kötelekkel rögzítették a visszaható erő miatt; egy elszabadult ágyú nagyobb kárt tehetett, mint az ellenség.",
+                next: "port_afrika"
+              })
+            });
+          }
+          if (st.skills.includes("navigacio") || st.inventory.includes("iranytu")) {
+            opts.push({
+              id: "pv_nav",
+              tag: "🧭 Navigációs tudásoddal",
+              label: "A kormányállásnál segítek hullámmal szembe fordítani a hajót, hogy ne dőljön tovább.",
+              apply: () => ({
+                hp: 0, food: 0, taler: 1,
+                addItems: ["asztrolabium"],
+                failKey: "bukas_vihar",
+                outcome: "A hajó kiegyenesedett, a matrózok pedig megfékezték az ágyút! A kormányos átadta neked a régi [[asztrolábiumát|asztrolabium]] (csillagászati helyzetmérő műszerét).",
+                fact: "Az [[iránytű|iranytu]] és az [[asztrolábium|asztrolabium]] segítségével a nyílt tengeren is meghatározták a hajó helyzetét.",
+                next: "port_afrika"
+              })
+            });
+          }
+          if (st.inventory.includes("musketa")) {
+            opts.push({
+              id: "pv_musket_trap",
+              tag: "🔫 Muskétáddal",
+              label: "A pánikoló matrózok megállítására felkapom a kanócos muskétámat a viharos fedélzeten.",
+              apply: () => ({
+                hp: -2, food: 0, taler: 0,
+                failKey: "bukas_vihar",
+                outcome: "A szakadó esőben azonnal elázott a kanóc és a lőpor! Amíg a fegyverrel bajlódtál, egy átsöprő hullám a korlátnak vágott.",
+                fact: "A kanócos [[muskéta|musketa]] esős, nedves időben használhatatlanná vált, mert a kanóc kialudt és a lőpor átnedvesedett.",
+                next: "port_afrika"
+              })
+            });
+          }
+          opts.push({
+            id: "pv_ropes",
+            label: "Puszta kézzel a többiekkel együtt vitorlát húzok és láncokkal próbálom fékezni az ágyút.",
+            apply: () => ({
+              hp: -1, food: 0, taler: 0,
+              failKey: "bukas_vihar",
+              outcome: "Kék-zöld foltokkal és átfagyva, de végül sikerült kikötni a megvadult ágyút.",
+              fact: "A matrózok élete rendkívül kemény volt: viharban a vitorlák és kötelek kezelése állandó életveszéllyel járt.",
+              next: "port_afrika"
+            })
+          });
+          opts.push({
+            id: "pv_hide",
+            label: "Lemenekülök az alsó raktérbe a hordók közé, amíg elül az orkán.",
+            apply: (s) => ({
+              hp: -1, food: s.food > 0 ? -1 : 0, taler: 0,
+              failKey: "bukas_vihar",
+              outcome: "A víz elöntötte a raktár egy részét, az élelmed egy része elázott, a tiszt pedig korbácsütéssel büntetett gyávaságért.",
+              fact: "A 16. századi hajókon vakfegyelmet követeltek a matrózoktól; a parancs megtagadását szigorúan büntették.",
+              next: "port_afrika"
+            })
+          });
+          return opts;
+        }
+      },
+
+      /* ---------------- 4A. PORTUGÁL ÁG – AFRIKAI ERŐD ÉS HOLLAND KÉM ---------------- */
+      port_afrika: {
+        id: "port_afrika",
+        placeId: "portugal",
+        badge: "Portugál út • Afrikai kikötőerőd",
+        title: "Kémek a hajón",
+        illus: "afrika",
+        getStory: () =>
+          "Kiköttök egy tengerparti portugál erődnél. Éjjel észreveszed, hogy egy matróztársad, a holland Willem titokban lemásolja a szigorúan őrzött fűszerút térképét! Közben az erőd parancsnoka ágyútisztításhoz is keres embert.",
+        speaker: "Willem, a holland matróz",
+        dialogue: "„Ne kiálts! A portugálok titkolják az utat, de ha hallgatsz, megkapod az amszterdami ajánlólevelemet és egy kis útravalót.”",
+        getOptions: (st) => {
+          const opts = [];
+          if (st.skills.includes("tuzer")) {
+            opts.push({
+              id: "pa_gunner_fort",
+              tag: "💥 Tüzér-tudásoddal",
+              label: "Nem avatkozom Willem dolgába: inkább elvállalom az erőd bronzágyúinak beállítását jó pénzért.",
+              apply: () => ({
+                hp: 0, food: 0, taler: 2,
+                addItems: ["tiszti_ajanlas"],
+                failKey: "bukas_tropusi_laz",
+                outcome: "A parancsnok elégedett a tüzéri munkáddal: 2 tallért és pecsétes tiszti ajánlólevelet adott. Élelmet viszont nem szereztél itt.",
+                fact: "A portugálok nem hódították meg Afrika belsejét, hanem tengerparti kikötőkből és ágyúkkal védett erődökből álló támaszpontrendszert építettek ki.",
+                next: "port_fuszersziget"
+              })
+            });
+          }
+          if (st.inventory.includes("cserearu")) {
+            opts.push({
+              id: "pa_trade",
+              tag: "🪞 Kézitükreiddel és késeiddel",
+              label: "A parton helyi kereskedőkkel friss gyümölcsre, élelemre és tallérra cserélem a holmimat.",
+              apply: () => ({
+                hp: 1, food: 1, taler: 1,
+                addItems: ["citrom"],
+                removeItems: ["cserearu"],
+                failKey: "bukas_tropusi_laz",
+                outcome: "Tisztességes csere volt: kaptál 1 adag élelmet, 1 tallért és citromot a tengeri betegségek ellen!",
+                fact: "A hosszú hajóutakon a kétszersült és sózott hús mellett a friss gyümölcs hiánya súlyos betegségeket (skorbutot) okozott.",
+                next: "port_fuszersziget"
+              })
+            });
+          }
+          opts.push({
+            id: "pa_report_spy",
+            label: "Jelentem Willemet a portugál parancsnoknak, hátha jutalmat és előléptetést kapok.",
+            apply: () => ({
+              hp: -1, food: 1, taler: 1,
+              addItems: ["tiszti_ajanlas"],
+              failKey: "bukas_kem_bosszu",
+              outcome: "A parancsnok 1 tallérral, élelemmel és ajánlólevéllel jutalmazott – de Willem másik holland társa éjjel sötét sikátorban megsebesített bosszúból!",
+              fact: "A tankönyvi forrás szerint a hollandok valóban kémeket küldtek a portugál hajókra; még a leleplezett kémek is váltságdíjjal szabadultak és hazavitték az útvonalat.",
+              next: "port_fuszersziget"
+            })
+          });
+          opts.push({
+            id: "pa_deal_spy",
+            label: "Hallgatok Willem titkáról: átveszem tőle az amszterdami ajánlólevelet és 1 adag élelmet.",
+            apply: () => ({
+              hp: 0, food: 1, taler: 0,
+              addItems: ["holland_level"],
+              failKey: "bukas_tropusi_laz",
+              outcome: "Willem hálásan átadta a pecsétes levelet és egy csomag kétszersültet, majd eltűnt az éjszakában.",
+              fact: "A 16. század végére a hollandok is megismerték a keleti fűszerutat, és Amszterdam lett Európa egyik legfontosabb kikötője.",
+              next: "port_fuszersziget"
+            })
+          });
+          if (st.skills.includes("olvasas") || st.skills.includes("navigacio")) {
+            opts.push({
+              id: "pa_copy_map",
+              tag: st.skills.includes("olvasas") ? "🖨️ Írástudásoddal" : "🧭 Navigációs tudásoddal",
+              label: "Titokban én is lemásolom Willem fűszertérképét magamnak, cserébe nem árulom el.",
+              apply: () => ({
+                hp: 0, food: 0, taler: 0,
+                addItems: ["masolt_terkep"],
+                failKey: "bukas_portugal_tomloc",
+                outcome: "A tarisznyádban lapul a titkos fűszerút térképe – Európában vagyont ér, de a portugáloknál szigorúan tilos!",
+                fact: "A portugál királyság államtitokként őrizte az Indiába és a Fűszer-szigetekre vezető tengeri térképeket.",
+                next: "port_fuszersziget"
+              })
+            });
+          }
+          return opts;
+        }
+      },
+
+      /* ---------------- 5A. PORTUGÁL ÁG – FŰSZER-SZIGETEK ---------------- */
+      port_fuszersziget: {
+        id: "port_fuszersziget",
+        placeId: "portugal",
+        oceanCrossing: true,
+        badge: "Portugál út • A Fűszer-szigetek",
+        title: "Borsültetvények a világ másik felén",
+        illus: "fuszersziget",
+        getStory: () =>
+          "Elértétek a trópusi Fűszer-szigeteket! A levegőben bors és szegfűszeg illata terjeng – itt egy zsák bors ára töredéke az európainak, ahol súlya arannyal ér fel. A meleg és a trópusi láz viszont több matrózt ledöntött.",
+        speaker: "A portugál kereskedőtiszt",
+        dialogue: "„Hamarosan indulunk vissza Európába! Mit pakolsz a ládádba a hazaútra?”",
+        getOptions: (st) => {
+          const opts = [];
+          if (st.taler >= 2) {
+            opts.push({
+              id: "pf_buy",
+              cost: "2 tallér",
+              label: "Veszek 2 tallérért egy zsák borsot és szegfűszeget, hogy otthon nagy haszonnal adjam el.",
+              apply: () => ({
+                hp: 0, food: 0, taler: -2,
+                addItems: ["bors"],
+                failKey: "bukas_tropusi_laz",
+                outcome: "Megszerezted a becses fűszerzsákot! Élelmed viszont nem nőtt – vigyázz, hogy elég maradjon a hazaútra.",
+                fact: "A fűszerkereskedelem hatalmas hasznot hozott: a befektetett pénz akár négyszeresét is visszakaphatták egy-egy sikeres út végén.",
+                next: "kaloz_csapda"
+              })
+            });
+          }
+          if (st.inventory.includes("masolt_terkep")) {
+            opts.push({
+              id: "pf_map_trap",
+              tag: "🗺️ Titkos fűszertérképeddel",
+              label: "Megmutatom a lemásolt térképet a portugál parancsnoknak, hogy javításokat kérjek rá.",
+              apply: () => ({
+                hp: 0, food: 0, taler: 0,
+                forcedFail: "bukas_portugal_tomloc",
+                outcome: "Súlyos hiba volt! A parancsnok azonnal kémkedéssel vádolt meg a tilosban másolt térkép miatt, és a szigeti erőd tömlöcébe záratott.",
+                fact: "A portugálok szigorúan őrizték a fűszerút titkát; aki engedély nélkül térképet másolt, azt kémként elfogták.",
+                next: "FAIL"
+              })
+            });
+          }
+          if (st.inventory.includes("citrom")) {
+            opts.push({
+              id: "pf_heal_crew",
+              tag: "🍋 Citromoddal és gyógyfüveddel",
+              label: "Ellátom a trópusi láztól gyengélkedő hajóorvost és matrózokat.",
+              apply: () => ({
+                hp: 1, food: 1, taler: 1,
+                removeItems: ["citrom"],
+                addItems: ["bors"],
+                failKey: "bukas_tropusi_laz",
+                outcome: "A hálás tiszt élelemmel, 1 tallérral és egy kisebb zsák borssal köszönte meg a segítségedet!",
+                fact: "A 16. századi hajókon a seborvos mellett minden tapasztalt matróz segített a járványok és lázak idején.",
+                next: "kaloz_csapda"
+              })
+            });
+          }
+          opts.push({
+            id: "pf_load_work",
+            label: "Nehéz rakodómunkát vállalok a fűszerraktárban élelemért és egy kis bérért.",
+            apply: () => ({
+              hp: -1, food: 1, taler: 1,
+              failKey: "bukas_tropusi_laz",
+              outcome: "A fülledt trópusi hőség megviselt, de 1 adag tartós élelemmel és 1 tallérral gazdagabban szállsz vissza a hajóra.",
+              fact: "Az ázsiai fűszerek Európába szállítása nemcsak vagyont, hanem rengeteg fáradságot és betegségkockázatot jelentett.",
+              next: "kaloz_csapda"
+            })
+          });
+          opts.push({
+            id: "pf_forage",
+            label: "A parton vizet, kókuszdiót és friss gyümölcsöt gyűjtök a hazaútra.",
+            apply: () => ({
+              hp: 1, food: 1, taler: 0,
+              failKey: "bukas_tropusi_laz",
+              outcome: "Fűszerre nem telt, de feltöltötted az erődet és szereztél 1 adag élelmet a hosszú visszaútra.",
+              fact: "A tengeri utakon az ivóvíz és a friss élelem pótlása minden kikötéskor életbevágó volt.",
+              next: "kaloz_csapda"
+            })
+          });
+          return opts;
+        }
+      },
+
+      /* ---------------- 3B. SPANYOL ÁG – ZENDÜLÉS AZ ATLANTI-ÓCEÁNON ---------------- */
+      sp_zendules: {
+        id: "sp_zendules",
+        placeId: "spanyol",
+        oceanCrossing: true,
+        badge: "Spanyol út • Két hónap szárazföld nélkül",
+        title: "Babonák és zendülés a fedélzeten",
+        illus: "ocean_spanyol",
+        getStory: (st) =>
+          `Több mint két hónapja nem láttatok szárazföldet. A víz büdös, a kétszersült férges. ${st.flags.rough_crew ? "A börtönből hozott matrózok" : "A kimerült matrózok"} suttognak: tengeri szörnyektől és a világ szélétől félve lázadást terveznek a kapitány ellen!`,
+        speaker: "Egy riadt matróz",
+        dialogue: "„Lezuhanunk a lapos Föld pereméről, ha nem fordulunk vissza! Te kivel tartasz?”",
+        getOptions: (st) => {
+          const opts = [];
+          if (st.skills.includes("navigacio") || st.inventory.includes("iranytu")) {
+            opts.push({
+              id: "sz_globe",
+              tag: "🧭 Navigációs tudásoddal",
+              label: "Elmagyarázom a legénységnek, hogy a Föld gömb alakú, és megmutatom a nyugatra tartó iránytűt.",
+              apply: (s) => {
+                if (s.flags.rough_crew) {
+                  return {
+                    hp: -1, food: 1, taler: 0,
+                    failKey: "bukas_zendules",
+                    outcome: "A börtönből toborzott legénység kinevette a tudományos érveket és dulakodás tört ki – csak a tisztek rendrakása mentett meg, de a havi fejadagodat (+1 🥖) megkaptad.",
+                    fact: "A tudomány fejlődésével terjedt a Föld gömb alakjának elmélete, de a babonás tengerészek sokáig rettegtek az ismeretlen vizektől.",
+                    next: "sp_partraszallas"
+                  };
+                }
+                return {
+                  hp: 0, food: 1, taler: 0,
+                  addItems: ["asztrolabium"],
+                  failKey: "bukas_zendules",
+                  outcome: "A nyugodt szavaid lecsillapították a társaidat! A kapitány megosztotta veled a tartalék [[asztrolábiumát|asztrolabium]] (csillagászati helyzetmérő műszerét) és a fejadagodat.",
+                  fact: "[[Kolumbusz|kolumbusz]] arra számított, hogy mivel a Föld gömb alakú, nyugat felé hajózva elérheti Ázsiát.",
+                  next: "sp_partraszallas"
+                };
+              }
+            });
+          }
+          if (st.inventory.includes("biblia")) {
+            opts.push({
+              id: "sz_bible_trap",
+              tag: "📖 Anyanyelvi Bibliáddal",
+              label: "Előveszem a nyomtatott anyanyelvi Bibliámat, hogy hangosan felolvasva bátorítsam a megrémült matrózokat.",
+              apply: () => ({
+                hp: -2, food: 0, taler: 0,
+                removeItems: ["biblia"],
+                failKey: "bukas_inkvizicio",
+                outcome: "A hajó spanyol főpapja meglátta a tiltott protestáns fordítást, és azonnal jelentette a kapitánynak! A kapitány elkobozta a Bibliát és megkorbácsoltatott.",
+                fact: "Spanyolországban az [[inkvizíció|inkvizicio]] szigorúan üldözte a [[reformáció|reformacio]] tanait és a nem engedélyezett bibliafordításokat.",
+                next: "sp_partraszallas"
+              })
+            });
+          }
+          if (st.inventory.includes("musketa")) {
+            opts.push({
+              id: "sz_musket_trap",
+              tag: "🔫 Muskétáddal",
+              label: "Előlépek a muskétámmal a fedélzet közepére, hogy erővel elhallgattassam a hangadókat.",
+              apply: () => ({
+                hp: -1, food: 0, taler: 0,
+                failKey: "bukas_zendules",
+                outcome: "A sós tengeri párában csütörtököt mondott a kanóc! A dühös hangadók félrelöktek, mielőtt a tisztek közbeléptek volna.",
+                fact: "A korai kézi tűzfegyverek lassan tölthetők és nedvességre érzékenyek voltak, ezért közelharcban könnyen cserben hagyták használójukat.",
+                next: "sp_partraszallas"
+              })
+            });
+          }
+          opts.push({
+            id: "sz_watch",
+            label: "Csendben a kapitány őrsége mellé állok az árbóckosárnál, és a láthatárt figyelem.",
+            apply: (s) => ({
+              hp: s.flags.rough_crew ? -1 : 0,
+              food: 1,
+              taler: 0,
+              failKey: "bukas_zendules",
+              outcome: s.flags.rough_crew
+                ? "A zúgolódó fegyencek megdobáltak, de pár nap múlva földet kiáltottál az árbócból! A kapitány kiadta a havi fejadagodat."
+                : "Pár nap múlva megpillantottad a madarakat és a partvonalat! A kapitány kiadta a jutalom-fejadagodat.",
+              fact: "Több mint két hónap hajózás után, 1492 októberében pillantották meg először Amerika partjait.",
+              next: "sp_partraszallas"
+            })
+          });
+          opts.push({
+            id: "sz_mutiny",
+            label: "A lázadók mellé állok: követeljük a kapitánytól a visszafordulást!",
+            apply: () => ({
+              hp: -2, food: 0, taler: 0,
+              failKey: "bukas_zendules",
+              outcome: "A felfegyverzett tisztek hamar leverték a zendülést: vasra vertek pár napra, és megvonták a fejadagodat.",
+              fact: "A felfedezőutakon (Kolumbusznál és Magellánnál is) valóban törtek ki lázadások, amelyeket a kapitányok kemény kézzel fojtottak el.",
+              next: "sp_partraszallas"
+            })
+          });
+          return opts;
+        }
+      },
+
+      /* ---------------- 4B. SPANYOL ÁG – PARTRASZÁLLÁS ÉS CSERE ---------------- */
+      sp_partraszallas: {
+        id: "sp_partraszallas",
+        placeId: "spanyol",
+        badge: "Spanyol út • Amerika partjai",
+        title: "Első találkozás az őslakókkal",
+        illus: "partraszallas",
+        getStory: () =>
+          "Zöldellő szigeten léptek partra. A barátságos őslakók (akiket a spanyolok tévesen „indiánoknak” neveznek) arany ékszereket és furcsa, Európában ismeretlen növényeket hoznak. A kapitány megtiltotta, hogy törött cseréppel csalják ki az aranyukat.",
+        speaker: "Egy kapzsi spanyol katona",
+        dialogue: "„Nézd, egy marék üvegcserépért is odaadják a színaranyat! A kapitány nem lát ide a pálmák mögé...”",
+        getOptions: (st) => {
+          const opts = [];
+          if (st.inventory.includes("cserearu")) {
+            opts.push({
+              id: "sp_fair_trade",
+              tag: "🪞 Kézitükreiddel és késeiddel",
+              label: "Tisztességesen elcserélem a késeimet és tükreimet friss élelemre és újvilági növények magjaira.",
+              apply: () => ({
+                hp: 0, food: 1, taler: 1,
+                addItems: ["novenyek"],
+                removeItems: ["cserearu"],
+                failKey: "bukas_dzsungel",
+                outcome: "Az őslakók örültek a használható vasnak: kaptál 1 adag élelmet, 1 tallérnyi ezüstöt és burgonyát, kukoricát, paprikát meg kakaóbabot!",
+                fact: "A nemesfémeknél később nagyobb kincsnek bizonyultak az Újvilág növényei: a burgonya, a kukorica, a paprika, a paradicsom és a kakaó.",
+                next: "sp_birodalom"
+              })
+            });
+          }
+          opts.push({
+            id: "sp_plants",
+            label: "Félreteszem az aranyhajszát: bejárom a falvak kertjeit, hogy furcsa újvilági növényeket gyűjtsek.",
+            apply: () => ({
+              hp: -1, food: 1, taler: 0,
+              addItems: ["novenyek"],
+              failKey: "bukas_dzsungel",
+              outcome: "A sűrű, párás erdőben megcsíptek a rovarok és kifáradtál, de szereztél 1 adag élelmet és egy csomag értékes újvilági növényt.",
+              fact: "Az amerikai növények elterjedése később megszüntette a gyakori európai éhínségeket.",
+              next: "sp_birodalom"
+            })
+          });
+          opts.push({
+            id: "sp_cheat_gold",
+            label: "Titokban törött üvegcserepeket adok az őslakóknak egy nagy arany ékszerért cserébe.",
+            apply: () => ({
+              hp: -1, food: 0, taler: 0,
+              addItems: ["arany_taler"],
+              flag: { unfair_trade: true },
+              failKey: "bukas_dzsungel",
+              outcome: "Megszerezted az aranytárgyat, de a kapitány egyik őre rajtakapott és keményen megbüntetett a parancs megszegéséért.",
+              fact: "[[Kolumbusz|kolumbusz]] jelentésében megírta: megtiltotta a matrózoknak, hogy értéktelen cserepekért és szalagokért szerezzenek aranyat a bennszülöttektől.",
+              next: "sp_birodalom"
+            })
+          });
+          opts.push({
+            id: "sp_fruit",
+            label: "A parton maradok, pihenek és friss gyümölcsöt gyűjtök a legyengült szervezetemnek.",
+            apply: () => ({
+              hp: 1, food: 0, taler: 0,
+              addItems: ["citrom"],
+              failKey: "bukas_dzsungel",
+              outcome: "A tiszta víz és gyümölcs visszahozta az erődet, és el is raktál egy adag citromot későbbre.",
+              fact: "A két hónapos tengeri út után a partraszállás friss vize és gyümölcse mentette meg a legénységet a kimerüléstől.",
+              next: "sp_birodalom"
+            })
+          });
+          return opts;
+        }
+      },
+
+      /* ---------------- 5B. SPANYOL ÁG – AZTÉK BIRODALOM ÉS RABSZOLGASÁG ---------------- */
+      sp_birodalom: {
+        id: "sp_birodalom",
+        placeId: "spanyol",
+        badge: "Spanyol út • Közép-Amerika",
+        title: "Hódítás, arany és rabszolgaság",
+        illus: "aztek",
+        getStory: () =>
+          "A spanyol vezér felégette a hajóit, hogy senki ne fordulhasson vissza, majd vasfegyverekkel, lovakkal és a törzsek közti ellentétekkel elfoglalta a tavak közé épült [[azték|aztekok]] fővárost. A hódítók az indiánokat bányákba és [[ültetvényekre|ultetveny]] hajtják [[rabszolgának|rabszolgasag]]. Egy helyi spanyol szerzetes tiltakozik a kegyetlenség ellen.",
+        speaker: "A helyi spanyol szerzetes",
+        dialogue: "„Semmi emberi érzés nincs ezekben a fosztogatókban! Te a zsákmányt választod, vagy segítesz kimenekíteni pár fogoly családot?”",
+        getOptions: (st) => {
+          const opts = [];
+          if (st.inventory.includes("musketa") || st.skills.includes("tuzer")) {
+            opts.push({
+              id: "ah_musket",
+              tag: "🔫 Muskétáddal / Tüzérként",
+              label: "Száraz az idő: a spanyol sereg oldalán fedezem a főtér elfoglalását, cserébe hivatalos elismerést kérek.",
+              apply: () => ({
+                hp: -1, food: 0, taler: 1,
+                addItems: ["tiszti_ajanlas"],
+                failKey: "bukas_aztek",
+                outcome: "A lőfegyverek dörgése megfélemlítette a kőfegyveres harcosokat. Kisebb sebet kaptál, de 1 tallért és tiszti ajánlólevelet szereztél.",
+                fact: "A kevés spanyol hódító a vasfegyverek, a puskapor, a lovak, valamint az indián népek közti ellentétek miatt tudta legyőzni az azték és inka birodalmat.",
+                next: "kaloz_csapda"
+              })
+            });
+          }
+          opts.push({
+            id: "ah_plunder",
+            label: "Részt veszek az azték palota kifosztásában, hogy minél több aranyat szerezzek.",
+            apply: () => ({
+              hp: -1, food: 0, taler: 2,
+              addItems: ["arany_taler"],
+              failKey: "bukas_aztek",
+              outcome: "Két tallért és egy arany dísztárgyat zsákmányoltál, de egy kőszilánkos dárda megsebesített, és élelmet nem hoztál el.",
+              fact: "Az első hódítók aranyra éhes kalandorok voltak; a kirabolt [[gyarmatokról|gyarmat]] hajók százai szállították az aranyat és ezüstöt Európába.",
+              next: "kaloz_csapda"
+            })
+          });
+          opts.push({
+            id: "ah_help_monk",
+            label: "A szerzetes mellé állok: éjjel segítek elszöktetni egy ültetvényre hurcolt indián családot.",
+            apply: () => ({
+              hp: -1, food: 1, taler: 0,
+              addItems: ["novenyek"],
+              flag: { helped_natives: true },
+              failKey: "bukas_aztek",
+              outcome: "A sötétben kiszabadítottátok őket a őrök elől! Kimerültél, de a menekülők 1 adag élelmet és ritka növénymagokat adtak hálából.",
+              fact: "A kegyetlen bánásmód és az európai betegségek miatt az őslakosok száma a tizedére csökkent, ezért a 16. század közepétől Afrikából hurcoltak [[rabszolgákat|rabszolgasag]].",
+              next: "kaloz_csapda"
+            })
+          });
+          opts.push({
+            id: "ah_camp_guard",
+            label: "Távol maradok a vérontástól: a tengerparti ellátótábort őrzöm a következő hazainduló hajóig.",
+            apply: () => ({
+              hp: 0, food: 1, taler: 0,
+              failKey: "bukas_tropusi_laz",
+              outcome: "Aranyat nem szereztél, de sértetlenül megkaptad a 1 adag tartalék élelmet a hazaútra.",
+              fact: "Az amerikai gyarmatokról rendszeres konvojok indultak vissza Spanyolországba, amelyek mágnesként vonzották a kalózokat.",
+              next: "kaloz_csapda"
+            })
+          });
+          return opts;
+        }
+      },
+
+      /* ---------------- 6. KÖZÖS FORDULÓPONT – KALÓZCSAPDA ---------------- */
+      kaloz_csapda: {
+        id: "kaloz_csapda",
+        placeId: "kaloz",
+        oceanCrossing: true,
+        badge: "Hazafelé • Nyílt tengeri rajtaütés",
+        title: "Hamis zászló alatt közeledő hajó!",
+        illus: "kaloz",
+        getStory: () =>
+          "A hazaúton békés kereskedőhajó közeledik baráti lobogóval – a fedélzetén még asszonyok is integetnek. Amikor mellétek érnek, hirtelen lerántják az álruhát, és felhúzzák a fekete, halálfejes kalózlobogót! A kapitányod harcra ad parancsot. Te mit teszel a saját helyeden?",
+        speaker: "A hajód kapitánya",
+        dialogue: "„Mindenki a posztjára! Tüzérek az ágyúkhoz, ácsok a csáklyákhoz – ne engedjétek át őket!”",
+        getOptions: (st) => {
+          const opts = [];
+          if (st.skills.includes("tuzer")) {
+            opts.push({
+              id: "kz_cannon",
+              tag: "💥 Tüzér-tudásoddal",
+              label: "Az oldalsó ágyúsorhoz ugrok, és pontos sortűzzel eltalálom a kalózhajó árbócát.",
+              apply: () => ({
+                hp: 0, food: 0, taler: 1,
+                addItems: ["tiszti_ajanlas"],
+                failKey: "bukas_kaloz_csata",
+                outcome: "A kalózhajó árbóca kettétört és lemaradtak! A kapitány 1 tallérral és tiszti ajánlással jutalmazott.",
+                fact: "A tengeri hadviselés legfontosabb harcmódja az oldalsó ágyúsorok tüzérségi párbaja lett.",
+                next: "europa_hazateres"
+              })
+            });
+          } else {
+            opts.push({
+              id: "kz_fight_deck",
+              label: "Kardot ragadok a fedélzeten, és segítek visszaverni az átugró kalózokat.",
+              apply: () => ({
+                hp: -2, food: 0, taler: 1,
+                failKey: "bukas_kaloz_csata",
+                outcome: "Kemény tusában sikerült elvágni a csáklyákat, de csúnyán megsebesültél, mire a kalózok visszavonultak.",
+                fact: "A kalózok gyakran hamis baráti zászlóval, sőt nőnek öltözve csapták be a kiszemelt kereskedőhajókat.",
+                next: "europa_hazateres"
+              })
+            });
+          }
+          if (st.skills.includes("acs") || st.inventory.includes("szerszam")) {
+            opts.push({
+              id: "kz_cut_hooks",
+              tag: "🪚 Ácsszerszámoddal",
+              label: "A fejszémmel gyorsan elvágom a kalózok csáklyaköteleit és befoltozom a lékeket.",
+              apply: () => ({
+                hp: 0, food: 0, taler: 1,
+                failKey: "bukas_kaloz_csata",
+                outcome: "A hajó kiszabadult a szorításból és szelet fogott! A kapitány 1 tallérral hálálta meg a gyorsaságodat.",
+                fact: "Egy ügyes hajóács a tengeri csatákban éppolyan fontos volt, mint a tüzérek.",
+                next: "europa_hazateres"
+              })
+            });
+          }
+          if (st.skills.includes("navigacio") && (st.inventory.includes("asztrolabium") || st.inventory.includes("iranytu"))) {
+            opts.push({
+              id: "kz_reef_escape",
+              tag: "🧭 Navigáció + műszereddel",
+              label: "A sekély zátonyok közé kiáltok irányt a kormányosnak, ahová a nehezebb kalózhajó nem mer követni.",
+              apply: () => ({
+                hp: 0, food: 0, taler: 0,
+                failKey: "bukas_kaloz_csata",
+                outcome: "Hajszál híján, de sértetlenül átjutottatok a zátonyok közt – a kalózok kénytelenek voltak feladni az üldözést!",
+                fact: "A sekély vizek és áramlatok pontos ismerete gyakran többet ért a puskagolyónál.",
+                next: "europa_hazateres"
+              })
+            });
+          }
+          if (st.inventory.includes("arany_taler")) {
+            opts.push({
+              id: "kz_bribe_trap",
+              tag: "⚱️ Indián aranytárgyaddal",
+              label: "Felmutatom a saját aranytárgyamat a kalózoknak, hogy engem békén hagyjanak a csatában.",
+              apply: (s) => ({
+                hp: -2, food: 0, taler: s.taler > 0 ? -1 : 0,
+                removeItems: ["arany_taler"],
+                failKey: "bukas_kaloz_kapzsisag",
+                outcome: "Végzetes hiba volt! A kalózok vérszemet kaptak az arany láttán: elvették az aranytárgyadat és a pénzed egy részét, majd csúnyán megütöttek, mielőtt a hajód elmenekült.",
+                fact: "Az Amerikából érkező arany és ezüst vonzotta mágnesként a kalózokat – az arany mutogatása csak növelte a veszélyt.",
+                next: "europa_hazateres"
+              })
+            });
+          }
+          opts.push({
+            id: "kz_join_pirates",
+            label: "Elegem van az alacsony matrózbérből: a zűrzavarban átugrok a kalózhajóra és beállok közéjük!",
+            apply: () => ({
+              hp: 0, food: 1, taler: 0,
+              flag: { route: "kaloz", routeLabel: "Karibi kalózág" },
+              failKey: "bukas_kaloz_csata",
+              outcome: "A kalózkapitány elfogadta a bátor ugrásodat! Kapsz 1 adag teknőshúst és kétszersültet, és a Karib-szigetek felé hajóztok.",
+              fact: "A 16–17. században sok elégedetlen matróz állt kalóznak, mert a kalózhajókon egyenlőbb részesedést és szavazati jogot kaptak.",
+              next: "kaloz_sziget"
+            })
+          });
+          return opts;
+        }
+      },
+
+      /* ---------------- 7. KALÓZÁG – KARIBI KALÓZSZIGET ÉS KALÓZTÖRVÉNYEK ---------------- */
+      kaloz_sziget: {
+        id: "kaloz_sziget",
+        placeId: "kaloz",
+        badge: "Kalózág • Karibi kalózsziget",
+        title: "Kalóztörvények és királyi engedély",
+        illus: "kalozsziget",
+        getStory: () =>
+          "A Karib-szigetek egyik kalózkikötőjében kötöttök ki, ahol a kalózok saját „államot” tartanak fenn. A gyűlésen mindenki szavazhat a [[kalóztörvények|kaloztorvenyek]] szerint: spanyol ezüsthajót támadjatok, vagy angol [[kalózjogosítványt|kalozjogositvany]] szerezzetek Francis Drake mintájára?",
+        speaker: "A kalózkapitány",
+        dialogue: "„A 6. törvény világos: aki gyáván elhagyja a hajót harc közben, lakatlan szigetre kerül! Mit választasz?”",
+        getOptions: (st) => {
+          const opts = [
+            {
+              id: "ks_privateer",
+              label: "Elutazom egy angol kikötőbe, hogy királyi kalózjogosítványt szerezzek spanyol hajók ellen.",
+              apply: (s) => {
+                const qualified = s.skills.includes("tuzer") || s.skills.includes("navigacio") || s.inventory.includes("tiszti_ajanlas");
+                if (qualified) {
+                  return {
+                    hp: 0, food: 1, taler: 3,
+                    addItems: ["kaloz_engedely"],
+                    failKey: "bukas_kaloz_csata",
+                    outcome: "A tengeri tapasztalatod meggyőzte az angol tiszteket: megkaptad a hivatalos [[kalózjogosítványt|kalozjogositvany]], 3 tallér zsákmányrészt és élelmet!",
+                    fact: "A leghíresebb angol kalóz, Francis Drake királynői engedéllyel fosztogatta a spanyol hajókat, majd lovaggá ütötték.",
+                    next: "europa_hazateres"
+                  };
+                }
+                return {
+                  hp: -1, food: 1, taler: 0,
+                  failKey: "bukas_kaloz_csata",
+                  outcome: "Harci vagy navigációs tapasztalat nélkül elutasították a kérelmedet. Kisebb csetepaté után 1 adag élelemmel szállsz hazafelé tartó hajóra.",
+                  fact: "Az uralkodók csak tapasztalt hajósoknak adtak hivatalos [[kalózjogosítványt|kalozjogositvany]], a zsákmány egy része pedig a királyi kincstárba került.",
+                  next: "europa_hazateres"
+                };
+              }
+            },
+            {
+              id: "ks_raid",
+              label: "Részt veszek egy spanyol kincshajó megtámadásában a busás zsákmányért.",
+              apply: () => ({
+                hp: -1, food: 1, taler: 3,
+                addItems: ["arany_taler"],
+                failKey: "bukas_kaloz_csata",
+                outcome: "Hatalmas zsákmányt szereztetek! Egy kisebb sebbel megúsztad, a részed 3 tallér, egy aranytárgy és 1 adag élelem.",
+                fact: "A kalózok a kikötőikben eladták a zsákmányt, ellátták a sebesülteket és megjavították a hajóikat.",
+                next: "europa_hazateres"
+              })
+            },
+            {
+              id: "ks_coward_trap",
+              label: "A rajtaütés közepén csendben csónakba szállok, hogy a zsákmányból lemaradva, de sérülés nélkül elmeneküljek.",
+              apply: () => ({
+                hp: 0, food: 0, taler: 0,
+                forcedFail: "bukas_lakatlan_sziget",
+                outcome: "A kalózok utolérték a csónakodat! A 6. kalóztörvény alapján gyávaságért kitettek egy lakatlan szigetre egy kulacs vízzel.",
+                fact: "A 6. [[kalóztörvény|kaloztorvenyek]] kimondta: aki a csatában gyáván viselkedik vagy elhagyja a hajót, halállal lakol vagy lakatlan szigetre száműzik.",
+                next: "FAIL"
+              })
+            },
+            {
+              id: "ks_quiet_leave",
+              label: "Békésen kiszállok a szigeten, kereskedőhajóra kéredzkedem, és hazaindulok Európába.",
+              apply: () => ({
+                hp: 0, food: 1, taler: 1,
+                failKey: "bukas_kaloz_csata",
+                outcome: "Nem szereztél nagy zsákmányt, de békében megváltál a kalózoktól 1 tallérral és 1 adag élelemmel.",
+                fact: "A karibi kikötőkbe nemcsak kalózok, hanem kereskedők és telepesek is érkeztek.",
+                next: "europa_hazateres"
+              })
+            }
+          ];
+          return opts;
+        }
+      },
+
+      /* ---------------- 8. VÉGJÁTÉK – EURÓPA ÉS AZ ÁRFORRADALOM ---------------- */
+      europa_hazateres: {
+        id: "europa_hazateres",
+        placeId: "europa",
+        oceanCrossing: true,
+        badge: "Utolsó állomás • 16. századi Európa",
+        title: "Hazatérés az árforradalom korába",
+        illus: "europa",
+        getStory: () =>
+          "Visszaértél Európába! A gyarmatokról özönlő ezüst miatt a pénz értéke zuhant, az árak a négyszeresére nőttek ([[árforradalom|arforradalom]]), és a kereskedelem központja az Atlanti-óceán kikötőibe helyeződött át. Most a korábban megszerzett tárgyaid, képességeid és tallérjaid döntik el, mi lesz a sorsod!",
+        speaker: "Egy atlanti kikötői bankár",
+        dialogue: "„A régi világ véget ért! Melyik úton próbálsz boldogulni az új világgazdaságban?”",
+        getOptions: () => [
+          {
+            id: "fin_atlantic",
+            label: "Atlanti kikötővárosban (Amszterdam / Sevilla) saját vállalkozást, manufaktúrát vagy kiadót indítok.",
+            apply: (s) => {
+              const hasPrint = s.skills.includes("olvasas") || s.inventory.includes("biblia");
+              const hasPrintMaterial = s.inventory.includes("holland_level") || s.inventory.includes("masolt_terkep") || s.inventory.includes("novenyek");
+              if (hasPrint && hasPrintMaterial) {
+                return {
+                  hp: 0, food: 0, taler: 3,
+                  endingId: "kiado",
+                  outcome: "Tudásodat és ritka irataidat összekötve felkapott térkép- és könyvkiadót alapítottál Amszterdamban!",
+                  fact: "A könyvnyomtatás és az új földrajzi felfedezések nyomán virágzásnak indult a térkép- és könyvkiadás Nyugat-Európában.",
+                  next: "FINISH"
+                };
+              }
+              const hasGoods = s.inventory.includes("bors") || s.inventory.includes("arany_taler") || s.inventory.includes("masolt_terkep") || s.inventory.includes("holland_level");
+              if (hasGoods && (s.taler >= 3 || s.skills.includes("kereskedelem"))) {
+                return {
+                  hp: 0, food: 0, taler: 4,
+                  endingId: "manufaktura",
+                  outcome: "A fűszerhaszonra és tapasztalatodra bankári hitelt kaptál: munkamegosztással működő [[manufaktúrát|manufaktura]] alapítottál!",
+                  fact: "A [[manufaktúrákban|manufaktura]] a munkafolyamatot részekre bontották, így sokkal termelékenyebbek voltak a régi céheknél.",
+                  next: "FINISH"
+                };
+              }
+              if (s.inventory.includes("novenyek")) {
+                return {
+                  hp: 0, food: 0, taler: 2,
+                  endingId: "novenyhonosito",
+                  outcome: "Az amerikai növények (burgonya, kukorica, paprika, kakaó) hatalmas sikert arattak: megbecsült növényhonosító kereskedő lettél!",
+                  fact: "Az Újvilágból hozott haszonnövények gyökeresen átalakították Európa élelmezését.",
+                  next: "FINISH"
+                };
+              }
+              return {
+                hp: 0, food: 0, taler: -s.taler,
+                endingId: "bermunkas",
+                outcome: "Kevés tőkével és különleges áru nélkül az [[árforradalom|arforradalom]] elvitte a maradék tallérjaidat is. Egy manufaktúra olcsó bérmunkásaként dolgozol tovább.",
+                fact: "A 16. században az árak gyors növekedése és az alacsony bérek miatt az emberek nagy része elszegényedett.",
+                next: "FINISH"
+              };
+            }
+          },
+          {
+            id: "fin_navy",
+            label: "Tengeri tisztnek vagy királyi engedélyes hajósnak jelentkezem a nagy flottába.",
+            apply: (s) => {
+              if (s.inventory.includes("kaloz_engedely")) {
+                return {
+                  hp: 0, food: 0, taler: 4,
+                  endingId: "kiralyno_kaloza",
+                  outcome: "Az angol [[kalózjogosítvánnyal|kalozjogositvany]] híres és gazdag kapitány lettél – az uralkodó még lovagi címmel is kitüntetett!",
+                  fact: "Francis Drake angol kalózkapitány hatalmas zsákmánnyal tért haza, és az angol hadiflotta parancsnoka lett.",
+                  next: "FINISH"
+                };
+              }
+              const canCaptain = s.inventory.includes("tiszti_ajanlas") &&
+                (s.inventory.includes("asztrolabium") || s.inventory.includes("iranytu") || s.skills.includes("navigacio") || s.skills.includes("tuzer"));
+              if (canCaptain) {
+                return {
+                  hp: 0, food: 0, taler: 3,
+                  endingId: "kapitany",
+                  outcome: "A pecsétes ajánlásod és tengeri jártasságod meggyőzte a tengerészeti tanácsot: saját hajót kaptál királyi kapitányként!",
+                  fact: "A hajótisztek fokozatosan jutottak egyre magasabb beosztásba; csak a legkiválóbbak kaphattak kapitányi kinevezést.",
+                  next: "FINISH"
+                };
+              }
+              return {
+                hp: 0, food: 0, taler: 0,
+                endingId: "kozmatroz",
+                outcome: "Ajánlólevél vagy megfelelő műszerek nélkül nem neveztek ki tisztnek: alacsony bérű közmatrózként szolgálsz tovább a fedélzeten.",
+                fact: "A közönséges matrózok kemény munkával és kevés fizetséggel töltötték életüket a szűk hajókon.",
+                next: "FINISH"
+              };
+            }
+          },
+          {
+            id: "fin_newworld",
+            label: "Visszahajózom a tengerentúlra, hogy új életet kezdjek az Újvilágban.",
+            apply: (s) => {
+              if (s.inventory.includes("novenyek") || s.skills.includes("acs") || s.flags.helped_natives || s.taler >= 3) {
+                return {
+                  hp: 0, food: 0, taler: 2,
+                  endingId: "telepes",
+                  outcome: "Szaktudásoddal és kapcsolataiddal békés telepes gazdaságot és műhelyt alapítottál az Újvilágban!",
+                  fact: "A 16. századtól európai telepesek ezrei indultak Amerikába egy új élet reményében.",
+                  next: "FINISH"
+                };
+              }
+              return {
+                hp: 0, food: 0, taler: 0,
+                endingId: "kozmatroz",
+                outcome: "Tőke és szakma nélkül nem tudtál letelepedni: az átkelés áráért újra közmatrózként kell dolgoznod a kereskedőhajókon.",
+                fact: "A távolsági kereskedelemben hatalmas volt a különbség a befektetők és a szegény matrózok sorsa között.",
+                next: "FINISH"
+              };
+            }
+          },
+          {
+            id: "fin_venice",
+            label: "A régi hírű Velencébe viszem a pénzemet és áruimat, hogy ott kereskedjek.",
+            apply: (s) => ({
+              hp: 0, food: 0, taler: -s.taler,
+              removeItems: ["bors", "arany_taler"],
+              endingId: "velence_csod",
+              outcome: "Későn érkeztél! A portugál fűszerút hírére [[Velencében|velence]] összeomlott az áruk értéke: minden befektetésed és árukészleted elértéktelenedett!",
+              fact: "Egy korabeli velencei bankár naplója szerint a portugál tengeri út hírére „Velencében az összes áru értéke nagy mértékben esett”.",
+              next: "FINISH"
+            })
+          }
+        ]
+      }
+    };
+
+    /* ==========================================================================
+       5. 9 VÉGSŐ SORS ÉS 13 KONKRÉT BUKÁS-BEFEJEZÉS
+       ========================================================================== */
+    const RANK_LADDER = [
+      { id: "manufaktura",     label: "🏭 Manufaktúra-tulajdonos", sub: "Új világgazdasági vállalkozó" },
+      { id: "kiralyno_kaloza", label: "🏴‍☠️ „A királynő kalóza”", sub: "Lovaggá ütött királyi kalózkapitány" },
+      { id: "kapitany",        label: "⚓ Királyi hajóskapitány", sub: "Saját felfedezőhajó parancsnoka" },
+      { id: "kiado",           label: "📖 Térkép- és könyvkiadó", sub: "Amszterdami nyomdász és kiadó" },
+      { id: "novenyhonosito",  label: "🥔 Újvilági növényhonosító", sub: "Amerikai haszonnövények kereskedője" },
+      { id: "telepes",         label: "🌴 Újvilági telepes", sub: "Új élet a tengerentúlon" },
+      { id: "kozmatroz",       label: "🪢 Örök közmatróz", sub: "Kemény munka alacsony zsoldért" },
+      { id: "bermunkas",       label: "📉 Kikötői bérmunkás", sub: "Az árforradalom elvitte a tartalékod" },
+      { id: "velence_csod",    label: "📉 Velencei csőd", sub: "A Földközi-tenger elvesztette vezető szerepét" }
+    ];
+
+    const ENDINGS = {
+      manufaktura: {
+        title: "🏭 Manufaktúra-tulajdonos",
+        story: "Jól ismerted fel a 16. század változásait! A tengerentúli haszonból és bankári hitelből munkamegosztással működő manufaktúrát alapítottál, amely messze túlszárnyalta a régi céheket."
+      },
+      kiralyno_kaloza: {
+        title: "🏴‍☠️ „A királynő kalóza”",
+        story: "A karibi vizekről hivatalos angol kalózjogosítvánnyal tértél vissza. Francis Drake mintájára hatalmas zsákmánnyal és királyi kitüntetéssel zártad a tengeri éveket."
+      },
+      kapitany: {
+        title: "⚓ Királyi hajóskapitány",
+        story: "Egyszerű matrózként indultál, de a viharokban, csatákban és navigációban bizonyítottál. Saját karavella parancsnokaként írod tovább a felfedezések történetét."
+      },
+      kiado: {
+        title: "📖 Térkép- és könyvkiadó",
+        story: "A német nyomdász öröksége és a tengeren szerzett térképek új utat nyitottak: Amszterdamban virágzó nyomdát és térképkiadót vezetsz."
+      },
+      novenyhonosito: {
+        title: "🥔 Újvilági növényhonosító",
+        story: "Míg mások csak az aranyat hajtották, te felismered a burgonya, kukorica, paprika és kakaó valódi értékét. Az európai piacokon ebből alapoztad meg jövődet."
+      },
+      telepes: {
+        title: "🌴 Újvilági telepes",
+        story: "Az árforradalom drágulása helyett az Újvilágot választottad. Szakmáddal és kitartásoddal békés, önálló életet teremtettél az óceán túlpartján."
+      },
+      kozmatroz: {
+        title: "🪢 Örök közmatróz",
+        story: "Túléltél vihart, éhezést és kalózokat is – ami már önmagában ritkaság volt a 16. században –, de tőke és ajánlólevél híján közmatrózként szolgálsz tovább."
+      },
+      bermunkas: {
+        title: "📉 Kikötői bérmunkás",
+        story: "Hazajutottál ugyan, de a gyarmatokról özönlő ezüst miatt a négyszeresére nőttek az árak. Kevés tartalékod elolvadt, így bérmunkásként keresed a kenyered."
+      },
+      velence_csod: {
+        title: "📉 Velencei csőd",
+        story: "A középkorban Velence volt a világ kereskedelmi központja, de a 16. századra az atlanti kikötők átvették a helyét. A vagyonod és fűszereid elértéktelenedtek."
+      }
+    };
+
+    const FAIL_ENDINGS = {
+      bukas_ehezes: {
+        tag: "Tengeri éhínség és skorbut",
+        title: "🥖 Kifogyott az élelem a nyílt tengeren",
+        story: "A hosszú óceáni átkelésre nem maradt elég élelmed. A kétszersült és friss étel hiánya miatt a tengeri betegség (skorbut) és a kimerülés legyőzött, mielőtt partot értetek volna."
+      },
+      bukas_vihar: {
+        tag: "Atlanti vihar • Afrika előtt",
+        title: "🌊 Az elszabadult ágyú és a vihar",
+        story: "A tomboló orkánban és a dőlő fedélzeten szerzett súlyos sérüléseidet nem élted túl. A nyílt óceán sok 16. századi matróz végzetévé vált."
+      },
+      bukas_kem_bosszu: {
+        tag: "Afrikai kikötőerőd",
+        title: "🗡️ A holland kém cinkosának bosszúja",
+        story: "A leleplezett holland kém társa éjjel lesből támadt rád az erőd sikátorában. A sérülésedbe belehaltál – a fűszerút titkáért folyó háború kegyetlen volt."
+      },
+      bukas_portugal_tomloc: {
+        tag: "Portugál erőd • Fűszer-szigetek",
+        title: "⛓️ A portugál erőd tömlöcében",
+        story: "A tilosban lemásolt fűszertérképpel lebuktál a portugál parancsnok előtt. Kémkedés vádjával évekre börtönbe zártak a világ túlsó felén."
+      },
+      bukas_tropusi_laz: {
+        tag: "Trópusi partok",
+        title: "🤒 Legyőzött a trópusi láz",
+        story: "A fülledt trópusi éghajlat és az ismeretlen lázas betegség felemésztette a megmaradt erődet, így nem térhettél vissza Európába."
+      },
+      bukas_zendules: {
+        tag: "Atlanti-óceán • Spanyol hajó",
+        title: "⚓ A tengeri zendülés áldozata",
+        story: "A két hónapnyi kilátástalan hajózás után kirobbant fedélzeti zendülésben és az azt követő büntetésben végleg elhagyott az erőd."
+      },
+      bukas_inkvizicio: {
+        tag: "Spanyol hajó • Vallási üldözés",
+        title: "🔥 Fogságban a tiltott Biblia miatt",
+        story: "A hajó spanyol főpapja feljelentette a tiltott anyanyelvi Bibliádat. A kapitány láncra veretett és súlyosan megbüntetett – a tengeri utat nem élted túl."
+      },
+      bukas_dzsungel: {
+        tag: "Ismeretlen amerikai part",
+        title: "🌿 Kimerülés az ismeretlen parton",
+        story: "A sűrű tengerparti őserdő, a láz és a büntetés elvette az utolsó erődet is még azelőtt, hogy továbbhajózhattál volna."
+      },
+      bukas_aztek: {
+        tag: "Közép-Amerika • Hódítás",
+        title: "⚔️ Elesve az azték városnál",
+        story: "Az azték főváros körüli véres küzdelmekben vagy az éjszakai szöktetésben súlyos sebet kaptál, és nem jutottál vissza a hajókhoz."
+      },
+      bukas_kaloz_csata: {
+        tag: "Karib-tenger • Tengeri csata",
+        title: "🏴‍☠️ Elesve a kalózok elleni csatában",
+        story: "A hamis zászló alatt érkező kalózok sortüzében és a fedélzeti közelharcban elszenvedett sebek legyőztek."
+      },
+      bukas_kaloz_kapzsisag: {
+        tag: "Karib-tenger • Kalóztámadás",
+        title: "💰 A kalózok fogságában",
+        story: "Az aranytárgyad felkeltette a kalózok kapzsiságát: minden értékedet elvették, és a dulakodásban szerzett sérüléseidbe belehaltál."
+      },
+      bukas_lakatlan_sziget: {
+        tag: "6. kalóztörvény • Büntetés",
+        title: "🏝️ Lakatlan szigetre száműzve",
+        story: "A kalózok nem bocsátották meg a csata közbeni menekülést: a 6. kalóztörvény értelmében kitettek egy kietlen szigetre, ahonnan nem volt visszaút."
+      },
+      bukas_tenger_altalanos: {
+        tag: "Nyílt óceán",
+        title: "⚓ Az óceán próbája",
+        story: "A 16. századi felfedezőutak kegyetlen megpróbáltatásai felőrölték az erődet, így a hajónaplóba csak egy rövid bejegyzés került a neved mellé."
+      }
+    };
+
+    const JOURNAL_ITEMS = [
+      { id: "kikoto", title: "Új útvonalak és műszerek", note: "Az aranyéhség és a keleti fűszerek iránti kereslet indította el a felfedezéseket; az iránytű, az asztrolábium és a tengerésziskola segítette a hajósokat." },
+      { id: "portugal", title: "Portugál fűszerút és kémek", note: "A portugálok Afrika körül jutottak Indiába és a Fűszer-szigetekre, erődöket építettek, de a holland kémek megszerezték a titkos útvonalat." },
+      { id: "spanyol", title: "Amerika, indiánok és rabszolgaság", note: "Kolumbusz 1492-ben fedezte fel Amerikát. A spanyolok leigázták az aztékokat és inkákat; a pusztítás után Afrikából hurcoltak rabszolgákat, de elterjedtek az újvilági növények is." },
+      { id: "kaloz", title: "Tengeri élet és kalózok", note: "Az aranyhajók vonzották a kalózokat, akik hamis zászlóval támadtak és saját kalóztörvények szerint éltek; egyesek királyi engedéllyel hajóztak." },
+      { id: "europa", title: "Világgazdaság, manufaktúra, árforradalom", note: "A kereskedelem az Atlanti-óceánra helyeződött át (Velence lehanyatlott), megjelentek a manufaktúrák, a sok ezüst miatt pedig négyszeresére nőttek az árak." }
+    ];
+
+    /* ==========================================================================
+       6. WEB AUDIO API (ALAPBÓL NÉMÍTOTT)
+       ========================================================================== */
+    let soundOn = false;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === "good") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.09);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === "bad") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.2);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === "win") {
+          [523, 659, 784, 1046].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(freq, now + i * 0.09);
+            g.gain.setValueAtTime(0.07, now + i * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.24);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + i * 0.09);
+            o.stop(now + i * 0.09 + 0.24);
+          });
+        }
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       7. ÁLLAPOTKEZELÉS, FISHER–YATES KEVERÉS, MENTÉS ÉS NAPLÓZÁS
+       ========================================================================== */
+    const SAVE_KEY = "felfedezesek_jatek_v1_state";
+    const SNI_KEY = "felfedezesek_jatek_v1_sni";
+    const RUNS_KEY = "felfedezesek_jatek_v1_runs";
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createFreshState() {
+      return {
+        version: 4,
+        screen: "start", // start | scene | feedback | fail | victory
+        playerName: "Felfedező Matróz",
+        chapterIndex: 0,
+        sceneId: "kikoto_hatter",
+        hp: 5,
+        maxHp: 5,
+        food: 1,
+        taler: 1,
+        skills: [],
+        inventory: [],
+        visitedPlaces: [],
+        flags: {},
+        decisions: [],
+        optionOrders: {},
+        lastFeedback: null,
+        endingId: null,
+        failId: null,
+        runRecorded: false
+      };
+    }
+
+    let state = createFreshState();
+
+    function saveState() {
+      try {
+        if (state.screen === "start") {
+          localStorage.removeItem(SAVE_KEY);
+        } else {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        }
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.version === 4 && typeof parsed.hp === "number" && Array.isArray(parsed.inventory)) {
+          if (!Array.isArray(parsed.skills)) parsed.skills = [];
+          if (!Array.isArray(parsed.decisions)) parsed.decisions = [];
+          if (typeof parsed.runRecorded !== "boolean") parsed.runRecorded = false;
+          return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function loadRuns() {
+      try {
+        const raw = localStorage.getItem(RUNS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordRun(isFail, resultTitle) {
+      if (state.runRecorded) return;
+      state.runRecorded = true;
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      const bg = state.flags.bgName || "Matróz";
+      const rt = state.flags.routeLabel || "Kikötő";
+      const skillsText = state.skills.map(id => SKILLS[id] ? SKILLS[id].name : id).join(", ");
+      const itemsText = state.inventory.map(id => ITEMS[id] ? ITEMS[id].name : id).join(", ");
+
+      const entry = {
+        t: timestamp,
+        g: "Ismeretlen Vizeken",
+        n: state.playerName || "Felfedező Matróz",
+        b: `${bg} • ${rt}`,
+        r: resultTitle,
+        ok: !isFail,
+        s: `Erő: ${state.hp}/${state.maxHp} | Élelem: ${state.food} | Tallér: ${state.taler}`,
+        it: [
+          skillsText ? "Képesség: " + skillsText : "",
+          itemsText ? "Tárgyak: " + itemsText : ""
+        ].filter(Boolean).join(" | "),
+        d: (state.decisions || []).join(" → ")
+      };
+
+      try {
+        const runs = loadRuns();
+        runs.unshift(entry);
+        if (runs.length > MAX_LOCAL_RUNS) runs.length = MAX_LOCAL_RUNS;
+        localStorage.setItem(RUNS_KEY, JSON.stringify(runs));
+      } catch (e) {}
+
+      if (GOOGLE_SHEET_WEBHOOK_URL) {
+        try {
+          fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(entry)
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    function markVisited(placeId) {
+      if (placeId && !state.visitedPlaces.includes(placeId)) {
+        state.visitedPlaces.push(placeId);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatRichText(text) {
+      if (!text) return "";
+      const safe = escapeHtml(text);
+      return safe.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, display, key) => {
+        const cleanKey = key.trim();
+        const cleanDisplay = display.trim();
+        return `<button type="button" class="glossary-term" data-term="${cleanKey}">${cleanDisplay}</button>`;
+      });
+    }
+
+    /* ==========================================================================
+       8. HUD RENDERELÉSE
+       ========================================================================== */
+    const hudGamePart = document.getElementById("hud-game-part");
+    const mainArea = document.getElementById("main-area");
+
+    function renderHUD() {
+      if (state.screen === "start") {
+        hudGamePart.style.display = "none";
+        return;
+      }
+      hudGamePart.style.display = "block";
+
+      let bannerCls = "";
+      let bannerTitle = "⚓ Nyugat-európai kikötő";
+      if (state.flags.route === "portugal") {
+        bannerCls = "flag-portugal";
+        bannerTitle = "⛵ Portugál zászló • Keleti fűszerút";
+      } else if (state.flags.route === "spanyol") {
+        bannerCls = "flag-spain";
+        bannerTitle = "⛵ Spanyol zászló • Nyugati út (Újvilág)";
+      } else if (state.flags.route === "kaloz") {
+        bannerCls = "flag-pirate";
+        bannerTitle = "🏴‍☠️ Fekete lobogó • Karibi kalózág";
+      }
+
+      let heartsStr = "";
+      for (let i = 0; i < state.maxHp; i++) {
+        heartsStr += i < state.hp ? "❤️" : "🤍";
+      }
+
+      const skillChips = state.skills.map(id => {
+        const sk = SKILLS[id];
+        return sk ? `<button type="button" class="chip-btn chip-skill" data-show-skill="${id}">${sk.emoji} ${escapeHtml(sk.name)}</button>` : "";
+      }).join("");
+
+      const itemChips = state.inventory.map(id => {
+        const it = ITEMS[id];
+        if (!it) return "";
+        const usableCls = it.usable && state.hp < state.maxHp && state.screen === "scene" ? "chip-usable" : "";
+        return `<button type="button" class="chip-btn ${usableCls}" data-show-item="${id}">${it.emoji} ${escapeHtml(it.name)}</button>`;
+      }).join("");
+
+      const eatBtn = (state.screen === "scene" && state.food > 0 && state.hp < state.maxHp)
+        ? `<button type="button" id="btn-eat-food" class="chip-btn chip-usable">🥖 Evés (+1 ❤️)</button>`
+        : "";
+
+      hudGamePart.innerHTML = `
+        <div class="voyage-hud">
+          <div class="route-banner ${bannerCls}">
+            <span>${bannerTitle}</span>
+            <span>${state.flags.bgName ? escapeHtml(state.flags.bgName) : "Indulás"}</span>
+          </div>
+          <div class="hud-stats-grid">
+            <div class="hud-box ${state.hp <= 2 ? "low-alert" : ""}">
+              <span>Erő</span>
+              <span class="hearts-wrap">${heartsStr}</span>
+            </div>
+            <div class="hud-box ${state.food <= 0 ? "low-alert" : ""}">
+              <span>Élelem</span>
+              <span>🥖 ${state.food}</span>
+            </div>
+            <div class="hud-box">
+              <span>Tallér</span>
+              <span>🪙 ${state.taler}</span>
+            </div>
+          </div>
+          <div class="bag-bar">
+            <span class="hud-label">🎒</span>
+            ${skillChips}
+            ${itemChips || (!skillChips ? `<span style="color:var(--text-muted);">Üres</span>` : "")}
+            ${eatBtn}
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll("[data-show-skill]").forEach(b => {
+        b.addEventListener("click", () => {
+          playTone("click");
+          const sk = SKILLS[b.getAttribute("data-show-skill")];
+          if (sk) openInfoModal(`${sk.emoji} ${sk.name} (Képesség)`, sk.desc);
+        });
+      });
+
+      document.querySelectorAll("[data-show-item]").forEach(b => {
+        b.addEventListener("click", () => {
+          playTone("click");
+          const itemId = b.getAttribute("data-show-item");
+          const it = ITEMS[itemId];
+          if (it) openItemModal(itemId, it);
+        });
+      });
+
+      const eatEl = document.getElementById("btn-eat-food");
+      if (eatEl) {
+        eatEl.addEventListener("click", () => {
+          if (state.food <= 0 || state.hp >= state.maxHp) return;
+          playTone("good");
+          state.food -= 1;
+          state.hp = Math.min(state.maxHp, state.hp + 1);
+          saveState();
+          render(true);
+          showToast("Ettél 1 adag élelmet (+1 ❤️ Erő).");
+        });
+      }
+    }
+
+    /* ==========================================================================
+       9. KÉPERNYŐK RENDERELÉSE
+       ========================================================================== */
+    function render(noScroll) {
+      renderHUD();
+      if (!noScroll) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      if (state.screen === "start") renderStart();
+      else if (state.screen === "scene") renderScene();
+      else if (state.screen === "feedback") renderFeedback();
+      else if (state.screen === "fail" || state.screen === "victory") renderEnding();
+
+      bindGlossaryClicks();
+    }
+
+    function renderStart() {
+      const saved = loadState();
+      const continueHtml = saved
+        ? `<button type="button" id="btn-continue" class="btn-secondary" style="margin-bottom: 13px;">
+             ▶ Folytatás (${escapeHtml(saved.playerName)} – ${Math.min((saved.chapterIndex || 0) + 1, 8)}. állomás)
+           </button>`
+        : "";
+
+      mainArea.innerHTML = `
+        <div class="scene-illus decor-only">${renderIllusHtml("start")}</div>
+        <span class="place-badge">16. század • Történelmi matróz-RPG</span>
+        <h1 class="scene-title">Ismeretlen Vizeken</h1>
+        <div class="story-card">
+          <p>${formatRichText("A 16. században nyugat-európai matrózként vágsz neki a nagy földrajzi felfedezéseknek! Utad vezethet keletre a fűszerekért, nyugatra az Újvilágba vagy a karibi kalózok közé – és a végén helyt kell állnod az [[árforradalom|arforradalom]] Európájában.")}</p>
+        </div>
+        <div class="warning-note">
+          <strong>⚠️ Fontos tengeri szabály:</strong> minden hosszú óceáni átkelés <strong>1 adag élelmet (🥖)</strong> fogyaszt. Ha <strong>0 élelemmel</strong> vágsz neki a nyílt tengernek, az éhezés és a tengeri betegség azonnal <strong>-2 ❤️ Erőt</strong> vesz el!
+        </div>
+        <div class="glossary-tip">💡 Tipp: a színes, félkövér szavakra koppintva elolvashatod a jelentésüket.</div>
+
+        ${continueHtml}
+
+        <label for="player-name-input" style="font-weight:700; font-size:0.9rem; display:block; margin-bottom:5px;">
+          Neved a hajónaplóhoz (kötelező):
+        </label>
+        <input id="player-name-input" class="input-box" type="text" maxlength="24" required placeholder="Írd be a neved (pl. Ádám vagy Lili)" value="${state.playerName === "Felfedező Matróz" ? "" : escapeHtml(state.playerName)}" />
+        <p id="name-error" style="display:none; color:var(--danger); font-size:0.86rem; font-weight:700; margin:-8px 0 12px;">⚠️ Az induláshoz kérlek, add meg a neved!</p>
+
+        <button type="button" id="btn-start" class="btn-primary">Kihajózás a 16. századba →</button>
+      `;
+
+      if (saved) {
+        document.getElementById("btn-continue").addEventListener("click", () => {
+          playTone("click");
+          state = saved;
+          render();
+        });
+      }
+
+      const nameInputEl = document.getElementById("player-name-input");
+      const nameErrorEl = document.getElementById("name-error");
+
+      // Hibaüzenet eltüntetése, amint a diák elkezd gépelni
+      nameInputEl.addEventListener("input", () => {
+        if (nameInputEl.value.trim()) {
+          nameErrorEl.style.display = "none";
+          nameInputEl.style.borderColor = "";
+        }
+      });
+
+      document.getElementById("btn-start").addEventListener("click", () => {
+        const nameInput = nameInputEl.value.trim();
+        if (!nameInput) {
+          playTone("bad");
+          nameErrorEl.style.display = "block";
+          nameInputEl.style.borderColor = "var(--danger)";
+          nameInputEl.focus();
+          showToast("Kérlek, add meg a neved az induláshoz!");
+          return;
+        }
+        playTone("good");
+        state = createFreshState();
+        state.playerName = nameInput;
+        state.screen = "scene";
+        state.sceneId = "kikoto_hatter";
+        state.chapterIndex = 0;
+        markVisited("kikoto");
+        saveState();
+        render();
+      });
+    }
+
+    function renderScene() {
+      const sc = SCENES[state.sceneId];
+      if (!sc) {
+        state.screen = "victory";
+        render();
+        return;
+      }
+
+      markVisited(sc.placeId);
+
+      const rawOptions = sc.getOptions(state);
+      const orderKey = sc.id + "_" + rawOptions.map(o => o.id).sort().join("|");
+      if (!state.optionOrders[orderKey]) {
+        state.optionOrders[orderKey] = shuffleArray(rawOptions.map(o => o.id));
+        saveState();
+      }
+
+      const orderedOptions = state.optionOrders[orderKey]
+        .map(id => rawOptions.find(o => o.id === id))
+        .filter(Boolean);
+
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const optionsHtml = orderedOptions.map((opt, idx) => {
+        const badges =
+          (opt.tag ? `<span class="opt-tag">${escapeHtml(opt.tag)}</span>` : "") +
+          (opt.cost ? `<span class="cost-tag">🪙 ${escapeHtml(opt.cost)}</span>` : "");
+        return `
+          <button type="button" class="choice-btn" data-opt-id="${opt.id}">
+            <span class="choice-letter">${letters[idx]}</span>
+            <span class="choice-body">
+              ${badges ? `<div>${badges}</div>` : ""}
+              <span>${escapeHtml(opt.label)}</span>
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      const voyageWarningHtml = sc.oceanCrossing
+        ? (state.food > 0
+            ? `<div class="voyage-note">⛵ <strong>Óceáni átkelés:</strong> a nyílt tengeri szakasz ezen a helyszínen <strong>-1 🥖 élelmet</strong> fogyaszt.</div>`
+            : `<div class="warning-note">🚨 <strong>Üres a készleted!</strong> 0 élelemmel érkeztél a nyílt tengerre: az átkelés <strong>-2 ❤️ Erőbe</strong> fog kerülni, ha nem szerzel élelmet!</div>`)
+        : "";
+
+      mainArea.innerHTML = `
+        <div class="scene-illus decor-only">${renderIllusHtml(sc.illus)}</div>
+        <span class="place-badge">${sc.badge}</span>
+        <h2 class="scene-title">${sc.title}</h2>
+        <div class="glossary-tip">💡 Koppints a színes fogalmakra vagy a tarisznya tárgyaira.</div>
+
+        ${voyageWarningHtml}
+
+        <div class="story-card"><p>${formatRichText(sc.getStory(state))}</p></div>
+
+        <div class="dialogue-box">
+          <span class="speaker-name">${escapeHtml(sc.speaker)}</span>
+          <span>${escapeHtml(sc.dialogue)}</span>
+        </div>
+
+        <div class="choices-col">${optionsHtml}</div>
+      `;
+
+      document.querySelectorAll("[data-opt-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const chosen = rawOptions.find(o => o.id === btn.getAttribute("data-opt-id"));
+          if (!chosen) return;
+          applyChoice(sc, chosen);
+        });
+      });
+    }
+
+    function applyChoice(sc, chosen) {
+      const res = chosen.apply(state);
+      const hpDelta = res.hp || 0;
+      const foodDelta = res.food || 0;
+      const talerDelta = res.taler || 0;
+
+      // 1. Döntés saját hatásainak alkalmazása
+      state.hp = Math.max(0, Math.min(state.maxHp, state.hp + hpDelta));
+      state.food = Math.max(0, state.food + foodDelta);
+      state.taler = Math.max(0, state.taler + talerDelta);
+
+      const addedSkills = [];
+      (res.addSkills || []).forEach(id => {
+        if (!state.skills.includes(id)) {
+          state.skills.push(id);
+          if (SKILLS[id]) addedSkills.push(`${SKILLS[id].emoji} ${SKILLS[id].name}`);
+        }
+      });
+
+      const addedItems = [];
+      (res.addItems || []).forEach(id => {
+        if (!state.inventory.includes(id)) {
+          state.inventory.push(id);
+          if (ITEMS[id]) addedItems.push(`${ITEMS[id].emoji} ${ITEMS[id].name}`);
+        }
+      });
+
+      (res.removeItems || []).forEach(id => {
+        state.inventory = state.inventory.filter(x => x !== id);
+      });
+
+      if (res.flag) Object.assign(state.flags, res.flag);
+      if (res.endingId) state.endingId = res.endingId;
+
+      if (!Array.isArray(state.decisions)) state.decisions = [];
+      state.decisions.push(sc.title.slice(0, 18) + ":" + chosen.id);
+
+      // 2. Külön kezelt óceáni átkelés fogyasztása (ha még nem halt meg és nem azonnali bukás)
+      let crossingInfo = null;
+      let diedOfStarvation = false;
+      if (sc.oceanCrossing && res.next !== "FAIL" && res.next !== "FINISH" && state.hp > 0) {
+        if (state.food > 0) {
+          state.food -= 1;
+          crossingInfo = {
+            starved: false,
+            text: "⛵ Óceáni átkelés: elfogyasztottál 1 adag élelmet (-1 🥖)."
+          };
+        } else {
+          state.hp = Math.max(0, state.hp - 2);
+          crossingInfo = {
+            starved: true,
+            text: "🚨 Óceáni éhezés: 0 élelemmel keltél át a nyílt tengeren (-2 ❤️ Erő)!"
+          };
+          if (state.hp <= 0) diedOfStarvation = true;
+        }
+      }
+
+      state.lastFeedback = {
+        choiceLabel: chosen.label,
+        hpDelta,
+        foodDelta,
+        talerDelta,
+        addedSkills,
+        addedItems,
+        crossingInfo,
+        outcome: res.outcome,
+        fact: res.fact,
+        next: res.next
+      };
+
+      if (res.forcedFail) {
+        playTone("bad");
+        state.failId = res.forcedFail;
+        state.screen = "fail";
+      } else if (state.hp <= 0) {
+        playTone("bad");
+        state.failId = diedOfStarvation ? "bukas_ehezes" : (res.failKey || "bukas_tenger_altalanos");
+        state.screen = "fail";
+      } else {
+        playTone(hpDelta < 0 || (crossingInfo && crossingInfo.starved) ? "bad" : "good");
+        state.screen = "feedback";
+      }
+
+      saveState();
+      render();
+    }
+
+    function buildFeedbackPills(fb) {
+      const pills = [];
+      if (fb.hpDelta > 0) pills.push(`<span class="change-pill pill-good">❤️ +${fb.hpDelta} Erő</span>`);
+      else if (fb.hpDelta < 0) pills.push(`<span class="change-pill pill-bad">💔 ${fb.hpDelta} Erő</span>`);
+
+      if (fb.foodDelta > 0) pills.push(`<span class="change-pill pill-good">🥖 +${fb.foodDelta} Élelem</span>`);
+      else if (fb.foodDelta < 0) pills.push(`<span class="change-pill pill-bad">🥖 ${fb.foodDelta} Élelem</span>`);
+
+      if (fb.talerDelta > 0) pills.push(`<span class="change-pill pill-good">🪙 +${fb.talerDelta} Tallér</span>`);
+      else if (fb.talerDelta < 0) pills.push(`<span class="change-pill pill-bad">🪙 ${fb.talerDelta} Tallér</span>`);
+
+      (fb.addedSkills || []).forEach(n => pills.push(`<span class="change-pill pill-info">⭐ Képesség: ${escapeHtml(n)}</span>`));
+      (fb.addedItems || []).forEach(n => pills.push(`<span class="change-pill pill-item">🎒 ${escapeHtml(n)}</span>`));
+      return pills;
+    }
+
+    function renderFeedback() {
+      const fb = state.lastFeedback;
+      const isEnd = fb.next === "FINISH";
+      const pills = buildFeedbackPills(fb);
+
+      const crossingHtml = fb.crossingInfo
+        ? `<div class="${fb.crossingInfo.starved ? "warning-note" : "voyage-note"}">${escapeHtml(fb.crossingInfo.text)}</div>`
+        : "";
+
+      mainArea.innerHTML = `
+        <span class="place-badge">Következmény</span>
+        <h2 class="scene-title">${escapeHtml(fb.choiceLabel)}</h2>
+
+        ${pills.length ? `<div class="changes-row">${pills.join("")}</div>` : ""}
+        ${crossingHtml}
+
+        <div class="story-card"><p>${formatRichText(fb.outcome)}</p></div>
+
+        <div class="fact-box">
+          <div class="fact-title">📜 Történelmi háttér</div>
+          <p style="margin:0; font-size:0.92rem;">${formatRichText(fb.fact)}</p>
+        </div>
+
+        <button type="button" id="btn-next" class="btn-primary">
+          ${isEnd ? "Zárókártya és hajónapló →" : "Tovább →"}
+        </button>
+      `;
+
+      document.getElementById("btn-next").addEventListener("click", () => {
+        if (isEnd) {
+          const isBadEnd = state.endingId === "velence_csod" || state.endingId === "bermunkas";
+          playTone(isBadEnd ? "bad" : "win");
+          state.screen = "victory";
+          state.chapterIndex = 7;
+        } else {
+          playTone("click");
+          state.sceneId = fb.next;
+          state.chapterIndex = Math.min(state.chapterIndex + 1, 7);
+          state.screen = "scene";
+        }
+        saveState();
+        render();
+      });
+    }
+
+    function renderEnding() {
+      const isFail = state.screen === "fail" || Boolean(state.failId);
+      const fb = state.lastFeedback;
+
+      let badge = "Felfedezőút teljesítve";
+      let title = "";
+      let story = "";
+
+      if (isFail) {
+        const f = FAIL_ENDINGS[state.failId] || FAIL_ENDINGS.bukas_tenger_altalanos;
+        badge = f.tag;
+        title = f.title;
+        story = f.story;
+      } else {
+        const e = ENDINGS[state.endingId] || ENDINGS.kozmatroz;
+        title = e.title;
+        story = e.story;
+      }
+
+      recordRun(isFail, title);
+      saveState();
+      if (!teacherPanel.classList.contains("hidden")) renderTeacherRuns();
+
+      const ladderHtml = RANK_LADDER.map(r => {
+        const active = !isFail && state.endingId === r.id;
+        return `
+          <div class="rank-row ${active ? "rank-active" : ""}">
+            <span><strong>${r.label}</strong> <span style="font-size:0.74rem; opacity:0.85;">(${r.sub})</span></span>
+            ${active ? `<span class="rank-badge rb-you">◀ IDE JUTOTTÁL</span>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const failRowHtml = isFail
+        ? `<div class="rank-row rank-fail">
+             <span>${title}</span>
+             <span class="rank-badge rb-fail">◀ ITT ZÁRULT</span>
+           </div>`
+        : "";
+
+      const bagText = state.inventory.length > 0
+        ? state.inventory.map(id => ITEMS[id] ? `${ITEMS[id].emoji} ${ITEMS[id].name}` : "").filter(Boolean).join(", ")
+        : "Üres tarisznya";
+
+      const journalHtml = JOURNAL_ITEMS.map(j => {
+        const seen = state.visitedPlaces.includes(j.id);
+        return `
+          <div class="journal-card ${seen ? "" : "unvisited"}">
+            <strong>${seen ? "✅" : "⬜"} ${j.title}</strong>
+            <div style="color:var(--text-muted); margin-top:2px;">${seen ? j.note : "Erre a részre nem jutottál el ezen az úton."}</div>
+          </div>
+        `;
+      }).join("");
+
+      let failDetailHtml = "";
+      if (isFail && fb) {
+        const pills = buildFeedbackPills(fb);
+        const crossingHtml = fb.crossingInfo
+          ? `<div class="${fb.crossingInfo.starved ? "warning-note" : "voyage-note"}">${escapeHtml(fb.crossingInfo.text)}</div>`
+          : "";
+        failDetailHtml = `
+          ${pills.length ? `<div class="changes-row">${pills.join("")}</div>` : ""}
+          ${crossingHtml}
+          <div class="story-card">
+            <p style="font-size:0.84rem; font-weight:700; color:var(--danger); margin-bottom:4px;">Utolsó döntésed: ${escapeHtml(fb.choiceLabel)}</p>
+            <p style="margin:0;">${formatRichText(fb.outcome)}</p>
+          </div>
+          <div class="fact-box">
+            <div class="fact-title">📜 Történelmi háttér</div>
+            <p style="margin:0; font-size:0.92rem;">${formatRichText(fb.fact)}</p>
+          </div>
+        `;
+      }
+
+      mainArea.innerHTML = `
+        <div class="screenshot-card ${isFail ? "fail-card" : ""}">
+          <span class="place-badge" style="margin-bottom:4px;">${escapeHtml(badge)}</span>
+          <h2 style="color:${isFail ? "var(--danger)" : "var(--ocean)"}; font-size:1.28rem; margin-bottom:3px;">${title}</h2>
+          <p style="font-weight:700; margin-bottom:5px;">${escapeHtml(state.playerName)} • ${escapeHtml(state.flags.bgName || "Matróz")}</p>
+          <p style="font-size:0.83rem; margin-bottom:4px;">
+            Útvonal: <strong>${escapeHtml(state.flags.routeLabel || "Kikötő")}</strong>
+          </p>
+          <p style="font-size:0.83rem; margin-bottom:4px;">
+            ❤️ Erő: <strong>${state.hp}/${state.maxHp}</strong> • 🥖 Élelem: <strong>${state.food}</strong> • 🪙 Tallér: <strong>${state.taler}</strong>
+          </p>
+          <p style="font-size:0.79rem; color:var(--text-muted); margin:0;">Tarisznya: ${escapeHtml(bagText)}</p>
+        </div>
+        <div class="screenshot-hint">📸 Készíts képernyőképet erről a hajónapló-kártyáról!</div>
+
+        <div class="ending-story-box ${isFail ? "fail-box" : ""}">
+          <div class="fact-title" style="${isFail ? "color:var(--danger);" : ""}">Így zárult a felfedezőutad</div>
+          <p style="margin:0; font-size:0.94rem;">${story}</p>
+        </div>
+
+        ${failDetailHtml}
+
+        <div class="rank-box">
+          <div class="rank-heading">Sorsod a 16. századi világgazdaságban</div>
+          <div class="rank-list">
+            ${ladderHtml}
+            ${failRowHtml}
+          </div>
+        </div>
+
+        <h3 style="font-size:1.04rem; color:var(--ocean); margin-bottom:8px;">Hajónapló – Mit tapasztaltál a korból?</h3>
+        <div class="journal-grid">${journalHtml}</div>
+
+        <div class="choices-col">
+          <button type="button" id="btn-copy-end" class="btn-secondary">📋 Eredmény másolása</button>
+          <button type="button" id="btn-restart-end" class="btn-primary">🔄 Új utazás (próbálj ki egy másik zászlót!)</button>
+        </div>
+      `;
+
+      document.getElementById("btn-copy-end").addEventListener("click", () => {
+        const text = [
+          `Ismeretlen Vizeken – 16. századi matróz-RPG`,
+          `Név: ${state.playerName} (${state.flags.bgName || "Matróz"})`,
+          `Útvonal: ${state.flags.routeLabel || "Kikötő"}`,
+          `Eredmény: ${title}`,
+          `Erő: ${state.hp}/${state.maxHp} | Élelem: ${state.food} | Tallér: ${state.taler}`,
+          `Tarisznya: ${bagText}`,
+          `Összegzés: ${story}`
+        ].join("\n");
+        copyToClipboard(text);
+      });
+
+      document.getElementById("btn-restart-end").addEventListener("click", () => {
+        playTone("click");
+        state = createFreshState();
+        saveState();
+        render();
+      });
+    }
+
+    /* ==========================================================================
+       10. MODÁLIS ABLAKOK, VÁGÓLAP, SNI ÉS REJTETT TANÁRI PANEL
+       ========================================================================== */
+    const infoModal = document.getElementById("info-modal");
+    const infoModalTitle = document.getElementById("info-modal-title");
+    const infoModalDesc = document.getElementById("info-modal-desc");
+    const infoModalActions = document.getElementById("info-modal-actions");
+
+    function closeInfoModal() { infoModal.classList.add("hidden"); }
+
+    function openInfoModal(title, desc) {
+      infoModalTitle.textContent = title;
+      infoModalDesc.textContent = desc;
+      infoModalActions.innerHTML = `<button type="button" id="info-close-btn" class="btn-primary">Bezárás</button>`;
+      document.getElementById("info-close-btn").addEventListener("click", closeInfoModal);
+      infoModal.classList.remove("hidden");
+    }
+
+    function openItemModal(itemId, it) {
+      infoModalTitle.textContent = `${it.emoji} ${it.name}`;
+      infoModalDesc.textContent = it.desc;
+      let html = "";
+      if (it.usable && state.screen === "scene") {
+        if (state.hp < state.maxHp) {
+          html += `<button type="button" id="info-use-item" class="btn-secondary">Használat most (+${it.heal} ❤️ Erő)</button>`;
+        } else {
+          html += `<p style="font-size:0.84rem; color:var(--emerald); text-align:center; margin:0 0 8px;">Teljes az erőd, tartogasd későbbre!</p>`;
+        }
+      }
+      html += `<button type="button" id="info-close-btn" class="btn-outline">Bezárás</button>`;
+      infoModalActions.innerHTML = html;
+
+      const useBtn = document.getElementById("info-use-item");
+      if (useBtn) {
+        useBtn.addEventListener("click", () => {
+          playTone("good");
+          state.hp = Math.min(state.maxHp, state.hp + it.heal);
+          state.inventory = state.inventory.filter(x => x !== itemId);
+          closeInfoModal();
+          saveState();
+          render(true);
+          showToast(`${it.emoji} Használva (+${it.heal} ❤️ Erő).`);
+        });
+      }
+      document.getElementById("info-close-btn").addEventListener("click", closeInfoModal);
+      infoModal.classList.remove("hidden");
+    }
+
+    function bindGlossaryClicks() {
+      document.querySelectorAll(".glossary-term").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playTone("click");
+          const key = btn.getAttribute("data-term");
+          const label = btn.textContent.trim();
+          openInfoModal(
+            label ? label.charAt(0).toUpperCase() + label.slice(1) : key,
+            GLOSSARY[key] || "Történelmi fogalom."
+          );
+        });
+      });
+    }
+
+    infoModal.addEventListener("click", (e) => {
+      if (e.target === infoModal) closeInfoModal();
+    });
+
+    const confirmModal = document.getElementById("confirm-modal");
+    document.getElementById("btn-restart-top").addEventListener("click", () => {
+      playTone("click");
+      if (state.screen === "start") {
+        showToast("Már a kezdőképernyőn vagy.");
+        return;
+      }
+      confirmModal.classList.remove("hidden");
+    });
+
+    document.getElementById("confirm-yes").addEventListener("click", () => {
+      playTone("click");
+      confirmModal.classList.add("hidden");
+      state = createFreshState();
+      saveState();
+      render();
+    });
+
+    document.getElementById("confirm-no").addEventListener("click", () => {
+      confirmModal.classList.add("hidden");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeInfoModal();
+        confirmModal.classList.add("hidden");
+      }
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function copyToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Kimásolva!");
+      } catch (e) {
+        showToast("A másolás nem sikerült.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    const btnSni = document.getElementById("btn-sni");
+    const btnSound = document.getElementById("btn-sound");
+
+    function setSniMode(enabled) {
+      document.body.classList.toggle("sni-mode", enabled);
+      btnSni.classList.toggle("active", enabled);
+      btnSni.setAttribute("aria-pressed", String(enabled));
+      btnSni.textContent = enabled ? "✓ Olvasásbarát" : "Olvasásbarát";
+      try { localStorage.setItem(SNI_KEY, enabled ? "1" : "0"); } catch (e) {}
+    }
+
+    btnSni.addEventListener("click", () => {
+      playTone("click");
+      setSniMode(!document.body.classList.contains("sni-mode"));
+    });
+
+    btnSound.addEventListener("click", () => {
+      soundOn = !soundOn;
+      btnSound.classList.toggle("active", soundOn);
+      btnSound.setAttribute("aria-pressed", String(soundOn));
+      btnSound.textContent = soundOn ? "🔊 Hang: Be" : "🔇 Hang: Ki";
+      if (soundOn) playTone("click");
+    });
+
+    /* ==========================================================================
+       11. REJTETT TANÁRI PANEL (5 KATTINTÁS A LÁBLÉCRE VAGY ?tanar=1)
+       ========================================================================== */
+    const teacherPanel = document.getElementById("teacher-panel");
+    const teacherBtnsWrap = document.getElementById("teacher-btns");
+    const runsListEl = document.getElementById("runs-list");
+    const runsCountLabel = document.getElementById("runs-count-label");
+
+    function toggleTeacherPanel(forceShow) {
+      const show = typeof forceShow === "boolean" ? forceShow : teacherPanel.classList.contains("hidden");
+      teacherPanel.classList.toggle("hidden", !show);
+      if (show) renderTeacherRuns();
+    }
+
+    function renderTeacherRuns() {
+      const runs = loadRuns();
+      runsCountLabel.textContent = `Mentett végigjátszások ezen az eszközön: ${runs.length} / ${MAX_LOCAL_RUNS}`;
+      if (runs.length === 0) {
+        runsListEl.innerHTML = "Még nincs befejezett végigjátszás ezen az eszközön.";
+        return;
+      }
+      runsListEl.innerHTML = runs.slice(0, 60).map((r, i) => `
+        <div class="run-entry">
+          <strong>#${runs.length - i} • ${escapeHtml(r.t)} • ${escapeHtml(r.n)}</strong> (${escapeHtml(r.b)})<br>
+          <span>${r.ok ? "✅" : "⚠️"} ${escapeHtml(r.r)} | ${escapeHtml(r.s || "")}</span>
+          ${r.it ? `<div style="opacity:0.82;">🎒 ${escapeHtml(r.it)}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function initTeacherPanel() {
+      const jumps = [
+        { label: "Kezdés", screen: "start" },
+        { label: "1. Háttér", sid: "kikoto_hatter" },
+        { label: "2. Kihajózás", sid: "kihajozas" },
+        { label: "Port. Vihar", sid: "port_vihar" },
+        { label: "Port. Kémek", sid: "port_afrika" },
+        { label: "Fűszer-szig.", sid: "port_fuszersziget" },
+        { label: "Sp. Zendülés", sid: "sp_zendules" },
+        { label: "Partraszállás", sid: "sp_partraszallas" },
+        { label: "Azték & rabsz.", sid: "sp_birodalom" },
+        { label: "Kalózcsapda", sid: "kaloz_csapda" },
+        { label: "Kalózsziget", sid: "kaloz_sziget" },
+        { label: "Európa vég", sid: "europa_hazateres" }
+      ];
+
+      teacherBtnsWrap.innerHTML = "";
+      jumps.forEach(j => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "teacher-btn";
+        b.textContent = j.label;
+        b.addEventListener("click", () => {
+          if (j.screen === "start") {
+            state.screen = "start";
+          } else {
+            state.sceneId = j.sid;
+            state.screen = "scene";
+            state.failId = null;
+            state.runRecorded = false;
+            if (state.hp <= 0) state.hp = 5;
+          }
+          render();
+        });
+        teacherBtnsWrap.appendChild(b);
+      });
+    }
+
+    let secretClicks = 0;
+    let secretResetTimer = null;
+    document.getElementById("secret-teacher-trigger").addEventListener("click", () => {
+      secretClicks += 1;
+      clearTimeout(secretResetTimer);
+      if (secretClicks >= 5) {
+        secretClicks = 0;
+        toggleTeacherPanel();
+        showToast("Tanári panel megnyitva.");
+      } else {
+        secretResetTimer = setTimeout(() => { secretClicks = 0; }, 3500);
+      }
+    });
+
+    document.getElementById("btn-teacher-close").addEventListener("click", () => toggleTeacherPanel(false));
+
+    document.getElementById("btn-export-runs").addEventListener("click", () => {
+      const runs = loadRuns();
+      if (runs.length === 0) {
+        showToast("Nincs mit másolni.");
+        return;
+      }
+      const header = "Időpont\tJáték\tNév\tHáttér és útvonal\tEredmény\tSiker?\tÁllapot\tKépességek és tárgyak\tDöntések";
+      const rows = runs.map(r =>
+        [r.t, r.g || "Ismeretlen Vizeken", r.n, r.b, r.r, r.ok ? "Siker" : "Bukás", r.s || "", r.it || "", r.d || ""].join("\t")
+      );
+      copyToClipboard([header, ...rows].join("\n"));
+    });
+
+    document.getElementById("btn-clear-runs").addEventListener("click", () => {
+      try { localStorage.removeItem(RUNS_KEY); } catch (e) {}
+      renderTeacherRuns();
+      showToast("Helyi napló törölve.");
+    });
+
+    /* ==========================================================================
+       12. INDÍTÁS
+       ========================================================================== */
+    function initApp() {
+      try {
+        if (localStorage.getItem(SNI_KEY) === "1") setSniMode(true);
+      } catch (e) {}
+
+      initTeacherPanel();
+
+      if (window.location.search.includes("tanar=1")) {
+        toggleTeacherPanel(true);
+      }
+
+      render();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
