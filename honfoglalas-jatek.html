@@ -6,24 +6,25 @@
   <title>Út az Új Hazába – Honfoglaló Törzsfő</title>
   <style>
     /* ==========================================================================
-       1. ALAP DESIGN TOKENEK (Meleg pergamen, bordó, arany, fenyőzöld)
+       1. ALAP DESIGN TOKENEK (Pergamen, sztyeppei bordó, arany, fenyőzöld)
        ========================================================================== */
     :root {
-      --bg-page: #ebe2ce;
-      --bg-card: #f8f3e8;
-      --bg-panel: #efe6d4;
-      --bg-panel-hover: #e5d8bf;
-      --text-main: #2a1d15;
+      --bg-page: #e5dcc9;
+      --bg-card: #fbf7ee;
+      --bg-panel: #f1e8d6;
+      --bg-panel-hover: #e6d9be;
+      --text-main: #261a13;
       --text-muted: #5c493d;
-      --border-soft: #d5c4a3;
-      --border-strong: #b39869;
+      --border-soft: #d4c3a3;
+      --border-strong: #ac9268;
 
       --burgundy: #8b1e24;
-      --burgundy-dark: #681419;
-      --gold: #b8860b;
-      --gold-bg: #fcf5e0;
-      --pine: #2d5a3c;
-      --pine-bg: #e2f1e7;
+      --burgundy-dark: #631318;
+      --gold: #b07f12;
+      --gold-bright: #d9a734;
+      --gold-bg: #fdf5df;
+      --pine: #2b593b;
+      --pine-bg: #e1f0e5;
       --danger: #a61c1c;
       --danger-bg: #fce4e4;
       --glossary-color: #8b1e24;
@@ -36,7 +37,7 @@
       --letter-spacing: 0;
       --radius-md: 14px;
       --radius-sm: 10px;
-      --shadow: 0 8px 24px rgba(42, 29, 21, 0.11);
+      --shadow: 0 12px 32px rgba(38, 26, 19, 0.14);
     }
 
     /* ==========================================================================
@@ -87,7 +88,10 @@
       min-height: 100%;
       width: 100%;
       background-color: var(--bg-page);
-      background-image: radial-gradient(circle at 50% 0%, #f5eedf 0%, #dfd2b7 100%);
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(255, 250, 238, 0.85) 0%, transparent 55%),
+        radial-gradient(circle at 80% 100%, rgba(176, 127, 18, 0.12) 0%, transparent 55%),
+        linear-gradient(180deg, #efe7d5 0%, #dcd0b7 100%);
       color: var(--text-main);
       font-family: var(--font-body);
       font-size: var(--base-size);
@@ -98,7 +102,7 @@
 
     .app-shell {
       width: 100%;
-      max-width: 600px;
+      max-width: 630px;
       min-height: 100vh;
       margin: 0 auto;
       background-color: var(--bg-card);
@@ -110,12 +114,20 @@
     }
 
     @media (min-width: 640px) {
-      body { padding: 18px 12px; }
+      body { padding: 20px 12px; }
       .app-shell {
-        min-height: calc(100vh - 36px);
+        min-height: calc(100vh - 40px);
         border-radius: 18px;
-        border: 2px solid var(--border-soft);
+        border: 2px solid var(--border-strong);
       }
+    }
+
+    /* Bordó-arany díszcsík a kártya tetején (SNI módban elrejtve) */
+    .steppe-top-trim {
+      height: 7px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--burgundy) 0%, var(--burgundy-dark) 35%, var(--gold-bright) 50%, var(--burgundy-dark) 65%, var(--burgundy) 100%);
+      flex-shrink: 0;
     }
 
     h1, h2, h3 {
@@ -137,6 +149,7 @@
       background-color: var(--bg-panel);
       border-bottom: 2px solid var(--border-soft);
       padding: 8px 12px;
+      box-shadow: 0 3px 10px rgba(38, 26, 19, 0.06);
     }
 
     .control-btns {
@@ -186,7 +199,8 @@
       background-color: var(--bg-card);
       border: 1.5px solid var(--border-soft);
       border-radius: var(--radius-sm);
-      padding: 5px 7px;
+      padding: 6px 8px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
       transition: border-color 0.2s, background-color 0.2s;
     }
 
@@ -199,17 +213,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
       gap: 2px;
     }
 
     .stat-bar-bg {
-      height: 7px;
+      height: 8px;
       background-color: var(--bg-panel-hover);
       border-radius: 99px;
       overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.06);
     }
 
     .stat-bar-fill {
@@ -218,7 +233,7 @@
       transition: width 0.35s ease, background-color 0.3s ease;
     }
 
-    /* 5 állomásos SVG útvonaltérkép */
+    /* 5 állomásos SVG útvonal */
     .route-svg-wrap {
       margin-top: 8px;
       padding-top: 6px;
@@ -250,52 +265,57 @@
 
     .scene-illus {
       width: 100%;
-      height: 136px;
+      height: 172px;
       background-color: var(--bg-panel);
-      border: 1.5px solid var(--border-soft);
+      border: 2px solid var(--border-strong);
       border-radius: var(--radius-md);
       margin-bottom: 12px;
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(38, 26, 19, 0.09);
     }
 
-    .scene-illus svg {
+    .scene-illus svg,
+    .scene-illus img {
       width: 100%;
       height: 100%;
       display: block;
+      object-fit: cover;
     }
 
     .chapter-badge {
       display: inline-block;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--burgundy);
-      background-color: var(--bg-panel);
-      border: 1px solid var(--border-soft);
-      padding: 3px 10px;
+      background-color: var(--gold-bg);
+      border: 1.5px solid var(--gold);
+      padding: 3px 11px;
       border-radius: 999px;
       margin-bottom: 6px;
     }
 
     .scene-title {
-      font-size: 1.3rem;
+      font-size: 1.32rem;
       color: var(--burgundy);
       margin-bottom: 10px;
     }
 
     .story-card {
-      background-color: var(--bg-panel);
-      border-left: 4px solid var(--gold);
+      background: linear-gradient(180deg, var(--bg-panel) 0%, #ebe0ca 100%);
+      border-left: 4.5px solid var(--burgundy);
       border-top: 1px solid var(--border-soft);
       border-right: 1px solid var(--border-soft);
       border-bottom: 1px solid var(--border-soft);
       border-radius: 0 var(--radius-md) var(--radius-md) 0;
-      padding: 13px 14px;
+      padding: 13px 15px;
       margin-bottom: 14px;
+    }
+
+    body.sni-mode .story-card {
+      background: var(--bg-panel);
     }
 
     .story-card p:last-child { margin-bottom: 0; }
@@ -309,7 +329,7 @@
       gap: 5px;
     }
 
-    /* Kattintható szószedet kulcsfogalom – ALÁHÚZÁS NÉLKÜL, csak félkövér + accent szín */
+    /* Kattintható szószedet kulcsfogalom – ALÁHÚZÁS NÉLKÜL */
     .glossary-term {
       background: transparent;
       border: none;
@@ -333,7 +353,7 @@
     }
 
     /* ==========================================================================
-       5. GOMBOK, DÖNTÉSI OPCIÓK (NORMÁL BETŰVASTAGSÁGGAL) ÉS MINI-FELADATOK
+       5. GOMBOK, DÖNTÉSI OPCIÓK ÉS MINI-FELADATOK
        ========================================================================== */
     .choices-col {
       display: flex;
@@ -350,20 +370,22 @@
       border-radius: var(--radius-md);
       padding: 12px 14px;
       font-family: var(--font-body);
-      font-size: 0.98rem;
+      font-size: 0.97rem;
       font-weight: 400;
-      line-height: 1.5;
+      line-height: 1.48;
       color: var(--text-main);
       cursor: pointer;
       display: flex;
       align-items: flex-start;
       gap: 12px;
-      transition: transform 0.1s, border-color 0.15s, background-color 0.15s;
+      box-shadow: 0 2px 5px rgba(38, 26, 19, 0.05);
+      transition: transform 0.1s, border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
     }
 
     .choice-btn:hover {
       border-color: var(--burgundy);
       background-color: var(--bg-panel);
+      box-shadow: 0 4px 10px rgba(139, 30, 36, 0.1);
     }
 
     .choice-btn:active { transform: scale(0.985); }
@@ -395,9 +417,7 @@
     .choice-hint-tag.good { color: var(--pine); }
     .choice-hint-tag.danger { color: var(--danger); }
 
-    .ability-bar {
-      margin-bottom: 12px;
-    }
+    .ability-bar { margin-bottom: 12px; }
 
     .ability-btn {
       width: 100%;
@@ -470,7 +490,7 @@
       font-weight: 400;
     }
 
-    /* Törzsválasztó gomb */
+    /* 7 törzs választó gomb */
     .tribe-btn {
       width: 100%;
       min-height: 52px;
@@ -565,7 +585,7 @@
       margin-bottom: 14px;
     }
 
-    /* Mini-feladat 1: Pakolás (6 kártya) */
+    /* Mini-feladat 1: Pakolás 2×3 kártyarács */
     .pack-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -573,52 +593,52 @@
       margin-bottom: 14px;
     }
 
-    .pack-item {
-      min-height: 84px;
+    .pack-card {
+      min-height: 92px;
       background-color: var(--bg-card);
-      border: 2px solid var(--border-soft);
-      border-radius: var(--radius-sm);
-      padding: 10px 8px;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px;
       text-align: center;
+      font-family: var(--font-body);
+      color: var(--text-main);
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      font-family: var(--font-body);
-      color: var(--text-main);
+      gap: 4px;
       transition: all 0.15s;
     }
 
-    .pack-item.selected {
-      border-color: var(--pine);
+    .pack-card.selected {
       background-color: var(--pine-bg);
+      border-color: var(--pine);
       box-shadow: 0 0 0 2px var(--pine);
     }
 
-    .pack-item-emoji { font-size: 1.5rem; }
-    .pack-item-name { font-size: 0.86rem; font-weight: 400; line-height: 1.3; }
-    .pack-item.selected .pack-item-name { font-weight: 700; }
+    .pack-emoji { font-size: 1.55rem; line-height: 1; }
+    .pack-name { font-size: 0.9rem; font-weight: 700; }
+    .pack-sub { font-size: 0.76rem; color: var(--text-muted); }
 
-    .pack-review-list {
+    .review-list {
       display: flex;
       flex-direction: column;
       gap: 7px;
       margin-bottom: 14px;
     }
 
-    .pack-review-item {
+    .review-item {
       padding: 9px 11px;
       border-radius: var(--radius-sm);
       font-size: 0.88rem;
       border: 1.5px solid var(--border-soft);
     }
 
-    .pack-review-ok { background-color: var(--pine-bg); border-color: var(--pine); }
-    .pack-review-bad { background-color: var(--danger-bg); border-color: var(--danger); }
+    .review-ok { background-color: var(--pine-bg); border-color: var(--pine); }
+    .review-bad { background-color: var(--danger-bg); border-color: var(--danger); }
 
-    /* Mini-feladat 2: Interaktív Kárpátok SVG térkép */
+    /* Mini-feladat 2: Interaktív Kárpátok térkép */
     .map-container {
       background-color: var(--bg-panel);
       border: 2px solid var(--border-soft);
@@ -630,7 +650,7 @@
     .map-route-btn { cursor: pointer; }
 
     /* ==========================================================================
-       6. VISSZAJELZÉS, TÖRTÉNELMI HÁTTÉR ÉS ZSÁKUTCA
+       6. VISSZAJELZÉS ÉS TÖRTÉNELMI HÁTTÉR
        ========================================================================== */
     .delta-grid {
       display: flex;
@@ -683,30 +703,35 @@
       margin-bottom: 5px;
     }
 
-    .deadend-box {
-      background-color: var(--danger-bg);
-      border: 2px solid var(--danger);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      text-align: center;
-      margin-bottom: 16px;
-    }
-
     /* ==========================================================================
        7. ZÁRÓKÁRTYA ÉS TE VS. TÖRTÉNELEM TÁBLÁZAT
        ========================================================================== */
     .screenshot-card {
-      background-color: var(--bg-panel);
+      background: linear-gradient(180deg, #fbf5e6 0%, var(--bg-panel) 100%);
       border: 3px solid var(--gold);
       border-radius: var(--radius-md);
-      padding: 14px;
+      padding: 16px 14px;
       margin-bottom: 8px;
       text-align: center;
+      box-shadow: 0 6px 16px rgba(176, 127, 18, 0.14);
     }
 
-    .screenshot-card.failed-card {
+    body.sni-mode .screenshot-card {
+      background: var(--bg-panel);
+      box-shadow: none;
+    }
+
+    .screenshot-card.fail-card {
+      background: var(--danger-bg);
       border-color: var(--danger);
-      background-color: var(--danger-bg);
+      box-shadow: none;
+    }
+
+    .seal-emblem {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 6px;
+      display: block;
     }
 
     .screenshot-hint {
@@ -723,6 +748,11 @@
       border-radius: var(--radius-md);
       padding: 13px 14px;
       margin-bottom: 16px;
+    }
+
+    .ending-story-box.fail-story {
+      background-color: var(--danger-bg);
+      border-color: var(--danger);
     }
 
     .path-badge {
@@ -744,17 +774,6 @@
       background-color: var(--gold-bg);
       color: var(--gold);
       border: 1px solid var(--gold);
-    }
-
-    .tribe-bonus {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--pine);
-      background-color: var(--pine-bg);
-      padding: 2px 8px;
-      border-radius: 999px;
     }
 
     .table-wrap {
@@ -887,6 +906,7 @@
 </head>
 <body>
   <div class="app-shell">
+    <div class="steppe-top-trim decor-only" aria-hidden="true"></div>
     <!-- FELSŐ ESZKÖZTÁR -->
     <header class="top-bar">
       <div class="control-btns">
@@ -894,7 +914,7 @@
         <button type="button" id="btn-sound" class="pill-btn" aria-pressed="false">🔇 Hang: Ki</button>
         <button type="button" id="btn-restart-top" class="pill-btn">🔄 Újrakezdés</button>
       </div>
-      <!-- Erőforrás-sáv és 5 állomásos SVG útvonaltérkép -->
+      <!-- Erőforrás-sáv és 5 állomásos útvonal -->
       <div id="hud-game-part" style="display: none;"></div>
     </header>
 
@@ -941,243 +961,390 @@
 
   <script>
     /* ==========================================================================
-       1. ADATOBJEKTUMOK: 24 SZÓSZEDET-FOGALOM, 7 MAGYAR TÖRZS (+5 BÓNUSZ), 8 FEJEZET
+       1. ADATOBJEKTUMOK: SZÓSZEDET, 7 MAGYAR TÖRZS, MINI-FELADATOK, 8 FEJEZET
        ========================================================================== */
 
     const GLOSSARY = {
-      "magna_hungaria": "„Nagy vagy régi Magyarország” a Volga és a Káma folyók találkozásánál.",
-      "nomad": "Állandóan vándorló, állattartó életmód; ha elfogyott a fű, továbbhajtották a nyájat.",
-      "nagycsalad": "A társadalom legkisebb egysége, amelynek tagjait vérségi kötelék és közös nyáj kötötte össze.",
-      "nemzetseg": "Több nagycsaládból álló közösség, amelyet a közös ős tudata tartott össze.",
-      "torzs": "Több nemzetség szövetsége a törzsfő vezetése alatt.",
-      "taltos": "Az ősmagyarok különleges képességű varázslója (sámánja), aki dobolással megidézte a szellemeket és tanácsot adott.",
-      "jurta": "Könnyű, szétszedhető fa vázú sátor, amelyet kívülről meleg nemezlapokkal fedtek be.",
-      "visszacsapo_ij": "A magyar lovasok leghíresebb fegyvere, amely messzire repítette a nyílvesszőt.",
-      "szablya": "Enyhén ívelt pengéjű, egyélű lovas kard.",
-      "tarsoly": "Övre fűzött kis bőrtáska, amelyben tűzszerszámot és kést tartottak.",
-      "suveg": "Nemezből készült, csúcsos kalap, amelyet az előkelők fémdísszel is ékesítettek.",
-      "levedia": "A magyarok 8. századi szálláshelye a Don folyó vidékén, nevét Levedi vajdáról kapta.",
-      "kazarok": "Erős sztyeppei birodalom a Don és a Volga között, amelynek fennhatósága alatt éltek egy ideig őseink.",
-      "besenyok": "Kelet felől érkező, harcias nomád nép, amely többször megtámadta a magyarokat.",
-      "kabarok": "A Kazár Birodalom ellen fellázadt harcos csoport, amely csatlakozott a magyarokhoz.",
-      "etelkoz": "Jelentése „folyóköz”; a honfoglalás előtti utolsó szálláshely a Dnyeper és a Dnyeszter között.",
-      "felnomad": "Olyan életmód, ahol a földművelés miatt állandó szállásaik voltak, csak az állatokat hajtották távolabbra.",
-      "verszerzodes": "A hét magyar törzs ünnepélyes szövetsége Etelközben, ahol Álmost választották fejedelemnek.",
-      "fejedelem": "A hét törzs szövetségének legfőbb vezetője; az első fejedelem Álmos volt.",
-      "arpad": "Álmos fia, aki a honfoglalás idején vezette a magyarokat az új hazába.",
-      "kurszan": "A honfoglalás korának egyik legfontosabb magyar vezetője Árpád mellett.",
-      "honfoglalas": "A Kr. u. 895-ben kezdődött folyamat, amelynek során a magyarok birtokba vették a Kárpát-medencét.",
-      "vereckei_hago": "A Kárpátok egyik legfontosabb északkeleti átjárója, amelyen őseink bevonultak.",
-      "pozsonyi_csata": "A Kr. u. 907-ben megvívott győztes csata, amellyel őseink végleg megvédték az új hazát.",
-      "enns": "Nyugati folyó (ma Ausztriában), amelyig a magyarok a honfoglalás után kiterjesztették hatalmukat."
+      "magna_hungaria": "A magyarok legkorábbi ismert szállásterülete az Urál hegység és a Volga folyó közelében.",
+      "nomad": "Vándorló, legeltető állattartásból élő életmód, amelyben a nép nyájait követve költözik új legelőkre.",
+      "jurta": "Könnyen szétszedhető, nemezből és favázból álló kör alakú sátor, a nomád népek lakóhelye.",
+      "visszacsapo_ij": "Fából, szaruból és ínból készült erős, hajlított íj, amellyel lóhátról is messzire és pontosan lőttek.",
+      "levedia": "A magyarok szállásterülete a Don folyó vidékén, a Kazár Birodalom szomszédságában.",
+      "kazarok": "Hatalmas sztyeppei birodalom népe, amelynek szövetségében és befolyása alatt éltek a magyarok Levédiában.",
+      "kabarok": "A Kazár Birodalom ellen fellázadt törzsek, akik csatlakoztak a hét magyar törzshöz.",
+      "etelkoz": "„Folyóköz” – a magyarok utolsó szállásterülete a honfoglalás előtt, a Dnyeper és az Al-Duna közötti térségben.",
+      "verszerzodes": "A hét magyar törzsfő ünnepélyes szövetsége, amelyben vérüket egy edénybe csorgatva választottak közös fejedelmet.",
+      "almos": "A hét magyar törzs első választott fejedelme, Árpád apja.",
+      "arpad": "Álmos fia, a honfoglaló magyarok fejedelme és az Árpád-ház névadója.",
+      "taltos": "A régi magyar hitvilág bölcs embere, aki gyógyított, tanácsot adott és közvetített a szellemvilággal.",
+      "besenyok": "Kelet felől érkező harcias lovas nép, amely 895-ben megtámadta az etelközi magyar szállásokat.",
+      "bolgarok": "Az Al-Duna vidékén élő erős állam népe, akik 895-ben a besenyőkkel együtt támadtak a magyarokra.",
+      "vereckei_hago": "Az Északkeleti-Kárpátok fontos átjárója, amelyen át 895-ben a magyar főerők bevonultak a Kárpát-medencébe.",
+      "honfoglalas": "A magyar törzsek 895–900 közötti betelepülése és új haza alapítása a Kárpát-medencében.",
+      "cseltaktika": "Színlelt meneküléssel végrehajtott lovas harcmodor: a visszaforduló íjászok nyílzáporral csaptak le az üldözőkre.",
+      "pozsonyi_csata": "907-ben vívott döntő csata, amelyben a magyarok legyőzték a bajor sereget és megvédték az új hazát."
     };
 
-    // Mind a 7 valós magyar törzs – mindegyik egyedi, játék közben megmutatkozó képességgel
+    // A 7 honfoglaló magyar törzs – egyedi, játék közben megmutatkozó képességekkel (számok nélkül)
     const TRIBES = [
       {
         id: "nyek",
-        name: "Nyék",
+        name: "Nyék törzs",
         desc: "Gyors, éles szemű felderítők, akik mindig a sereg élén lovagolnak.",
-        abilityType: "active_scout",
-        abilityName: "Nyék felderítés",
+        abilityType: "active_spy",
+        abilityName: "Felderítők jelentése",
         startBonus: null
       },
       {
         id: "megyer",
-        name: "Megyer",
+        name: "Megyer törzs",
         desc: "Árpád nagy tekintélyű, népes törzse, amelyre a többiek is felnéznek.",
         abilityType: "passive_unity",
-        abilityName: "Vezetői tekintély",
+        abilityName: "Összefogó tekintély",
         startBonus: { stat: "osszetartas", amount: 6 }
       },
       {
-        id: "ker",
-        name: "Kér",
-        desc: "Tapasztalt pásztorok és állattartók, akik a nehéz teleken is megóvják a jószágot.",
-        abilityType: "passive_herd",
-        abilityName: "Pásztormesterek",
-        startBonus: { stat: "nyaj", amount: 8 }
-      },
-      {
         id: "kurtgyarmat",
-        name: "Kürtgyarmat",
+        name: "Kürtgyarmat törzs",
         desc: "Két nagy nemzetség szövetsége, ahol nagy tisztelet övezi a bölcs táltosokat.",
-        abilityType: "active_taltos",
-        abilityName: "Táltos tanácsa",
+        abilityType: "active_oracle",
+        abilityName: "Táltos jóslat",
         startBonus: null
       },
       {
         id: "tarjan",
-        name: "Tarján",
+        name: "Tarján törzs",
         desc: "Ügyes fegyverkovácsok és edzett lovasok, akik erős pajzsokat és pengéket készítenek.",
         abilityType: "passive_warriors",
-        abilityName: "Edzett fegyverzet",
-        startBonus: { stat: "harcos", amount: 8 }
+        abilityName: "Fegyverkovácsok edzettsége",
+        startBonus: { stat: "harcosok", amount: 6 }
       },
       {
         id: "jeno",
-        name: "Jenő",
-        desc: "Bölcs tanácsadók, akik a legnehezebb helyzetben is megnyugtatják és összefogják a népet.",
+        name: "Jenő törzs",
+        desc: "Megfontolt tanácsadók, akik nehéz helyzetben is megtalálják a legfontosabb segítséget.",
         abilityType: "active_counsel",
         abilityName: "Bölcs tanács",
         startBonus: null
       },
       {
+        id: "ker",
+        name: "Kér törzs",
+        desc: "Tapasztalt pásztorok és állattartók, akik a nehéz teleken is megóvják a jószágot.",
+        abilityType: "passive_herd",
+        abilityName: "Tapasztalt pásztorok",
+        startBonus: { stat: "nyaj", amount: 6 }
+      },
+      {
         id: "keszi",
-        name: "Keszi",
-        desc: "Szívós, előrelátó vándorok, akik a legnehezebb órákra mindig félretesznek tartalékot.",
+        name: "Keszi törzs",
+        desc: "Előrelátó, kitartó nép, amely ínséges időkre mindig félretesz tartalékot.",
         abilityType: "passive_reserve",
         abilityName: "Vésztartalék",
         startBonus: null
       }
     ];
 
-    // 2. fejezet – Mini-feladat 1 tárgyai (6-ból 3 választandó, szigorúan logikus hatásokkal)
+    // 2. fejezet – Mini-feladat 1: Pakolás a nagy vándorútra (6 tárgyból 3-at válassz)
     const PACK_ITEMS = [
       {
         id: "jurta",
         emoji: "⛺",
-        name: "Könnyű, szétszedhető [[jurta|jurta]]",
-        plainName: "Könnyű, szétszedhető jurta",
+        name: "Nemez jurta",
+        sub: "Szétszedhető sátor",
         good: true,
-        deltas: { nyaj: 0, harcos: 0, osszetartas: 8 },
-        reason: "Meleg, gyorsan felállítható otthon, amely megóvja a családokat."
+        explain: "Könnyen szállítható, meleg lakóhely volt a vándorlás során."
       },
       {
-        id: "fegyver",
+        id: "ij",
         emoji: "🏹",
-        name: "[[Visszacsapó íj|visszacsapo_ij]] és [[szablya|szablya]]",
-        plainName: "Visszacsapó íj és szablya",
+        name: "Visszacsapó íj",
+        sub: "Lovas harci fegyver",
         good: true,
-        deltas: { nyaj: 0, harcos: 8, osszetartas: 0 },
-        reason: "Tartalék fegyverzet és nyílvesszők, amelyekkel felkészültebbek a harcosok."
+        explain: "Lóhátról is messzire és pontosan lehetett vele lőni."
       },
       {
-        id: "tarsoly",
-        emoji: "👝",
-        name: "[[Tarsoly|tarsoly]] tűzszerszámmal és késsel",
-        plainName: "Tarsoly tűzszerszámmal és késsel",
+        id: "lovak",
+        emoji: "🐎",
+        name: "Nyáj és hátaslovak",
+        sub: "Élelem és közlekedés",
         good: true,
-        deltas: { nyaj: 8, harcos: 0, osszetartas: 0 },
-        reason: "Nélkülözhetetlen a tűzrakáshoz, élelemhez és a nyáj ellátásához."
+        explain: "A nyáj adott tejet, húst és gyapjút, a lovak pedig a gyors mozgást."
       },
       {
-        id: "kaftan",
-        emoji: "🧥",
-        name: "Fémdíszes kaftán és [[süveg|suveg]]",
-        plainName: "Fémdíszes kaftán és süveg",
-        good: true,
-        deltas: { nyaj: -5, harcos: 0, osszetartas: 5 },
-        reason: "Emeli a törzsfő tekintélyét, de hasznos élelem helyét foglalja el."
-      },
-      {
-        id: "ko",
+        id: "komalom",
         emoji: "🪨",
-        name: "Nehéz kőfaragó szerszámok",
-        plainName: "Nehéz kőfaragó szerszámok",
+        name: "Nehéz kőmalom",
+        sub: "Súlyos malomkő",
         good: false,
-        deltas: { nyaj: -15, harcos: -10, osszetartas: -5 },
-        reason: "Rengeteg súlyt cipelnek a lovak: kidőlnek az állatok és kimerülnek a lovasok."
+        explain: "Túl nehéz volt egy vándorló, lovas nép szekereihez."
       },
       {
-        id: "korsok",
-        emoji: "🏺",
-        name: "Törékeny díszkorsók",
-        plainName: "Törékeny díszkorsók",
+        id: "agyagedeny",
+        emoji: "⚱️",
+        name: "Törékeny agyagkorsók",
+        sub: "Sok nagy kerámia",
         good: false,
-        deltas: { nyaj: -10, harcos: 0, osszetartas: -10 },
-        reason: "Összetörnek a szekéren, feleslegesen terhelték a málhás állatokat."
+        explain: "A rázós úton összetörtek; bőr- és fatömlőket használtak helyettük."
+      },
+      {
+        id: "koszek",
+        emoji: "🪑",
+        name: "Faragott kőbútor",
+        sub: "Nehéz díszbútor",
+        good: false,
+        explain: "A jurtákban könnyű szőnyegeket, nemezeket és ládákat tartottak."
       }
     ];
 
-    // 7. fejezet – Mini-feladat 2 útvonalai (Kárpátok térkép, logikus veszteségekkel és bolgár béke szinergiával)
+    // 7. fejezet – Mini-feladat 2: Átkelés a Kárpátokon (895)
     const MAP_ROUTES = [
       {
         id: "verecke",
-        flagValue: "verecke",
-        label: "Északkeleti út: átkelés a Vereckei-hágón a Felső-Tisza vidékére.",
+        flagValue: "verecke_pass",
+        label: "Vereckei-hágó (északkelet): a főerők ezen a jól járható átjárón jutnak a Felső-Tisza vidékére.",
         shortLabel: "Vereckei-hágó",
         historical: true,
         getResult: () => ({
-          deltas: { nyaj: 10, harcos: -5, osszetartas: 5 },
-          outcome: "A [[Vereckei-hágón|vereckei_hago]] néhány kisebb összecsapás árán átkeltünk, de a Felső-Tisza bővizű legelőin megerősödött a nyáj és a nép."
+          deltas: { nyaj: -10, harcosok: -5, osszetartas: 10 },
+          outcome: "Bölcs választás! A [[Vereckei-hágón|vereckei_hago]] átkelve a törzsek együtt érték el a Kárpát-medence biztonságos legelőit. A hegyi út próbára tette a nyájat, de megérkeztünk az új hazába!"
         })
       },
       {
         id: "erdely",
-        flagValue: "erdely",
-        label: "Keleti út: átkelés Erdély szűk hegyi szorosain.",
+        flagValue: "erdely_pass",
+        label: "Erdélyi szorosok (kelet): szűk hegyi ösvényeken próbáljuk átterelni az egész népet és a nyájakat.",
         shortLabel: "Erdélyi szorosok",
         historical: false,
         getResult: () => ({
-          deltas: { nyaj: 5, harcos: -10, osszetartas: 0 },
-          outcome: "A meredek szorosok őrségei ellen több harcosunk elesett, de a dús erdélyi völgyekben jó legelőkre találtunk."
+          deltas: { nyaj: -15, harcosok: -10, osszetartas: 0 },
+          outcome: "A szűk erdélyi hágókon nehezen fértek el a nagy nyájak és szekerek, több jószág elveszett – de végül Erdélyen át bejutottunk a medencébe."
         })
       },
       {
         id: "alduna",
-        flagValue: "alduna",
-        label: "Déli út: átkelés az Al-Duna mentén, a bolgárok határánál.",
-        shortLabel: "Al-Duna (déli út)",
+        flagValue: "alduna_route",
+        label: "Al-Duna mentén (dél): megkerüljük a hegyeket a bolgár határon, vállalva az összecsapást.",
+        shortLabel: "Al-Duna (bolgár határ)",
         historical: false,
         getResult: (flags) => {
-          if (flags && flags.ch6 === "bulgar_peace") {
-            return {
-              deltas: { nyaj: 15, harcos: 0, osszetartas: 10 },
-              outcome: "Mivel korábban békét kötöttél a bolgárokkal, szabadon átengedtek a sík déli kapun! Harc nélkül, gyorsan elértük a gazdag legelőket."
-            };
-          }
-          return {
-            deltas: { nyaj: -20, harcos: -25, osszetartas: -15 },
-            outcome: "Csapda! A bolgár őrségek rajtaütöttek a vonuló oszlopokon. Súlyos harcos- és állatveszteségek árán jutottunk át!"
-          };
+          const peace = flags && flags.ch6 === "peace_neighbors";
+          return peace
+            ? {
+                deltas: { nyaj: -5, harcosok: -15, osszetartas: -5 },
+                outcome: "A korábbi óvatosság miatt elkerültük a teljes pusztulást, de a [[bolgár|bolgarok]] őrségek még így is súlyos harcba kényszerítették harcosainkat az átkelésnél!"
+              }
+            : {
+                deltas: { nyaj: -15, harcosok: -25, osszetartas: -10 },
+                outcome: "Súlyos csapda! A déli határon a [[bolgárok|bolgarok]] felkészülten vártak minket: kemény harcban sok harcosunk és jószágunk veszett oda!"
+              };
         }
       }
     ];
 
-    // Beágyazott, tiszta SVG illusztrációk minden fejezethez
-    const ILLUSTRATIONS = {
-      start: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#EFE6D4"/><path d="M0 95 Q100 78 200 94 T400 88 V135 H0 Z" fill="#C9B382"/><path d="M0 108 Q160 92 400 110 V135 H0 Z" fill="#8C9E6E"/><circle cx="335" cy="34" r="18" fill="#E6B655"/><path d="M72 98 L112 58 L152 98 Z" fill="#F8F3E8" stroke="#8B1E24" stroke-width="2.5"/><path d="M102 98 V78 H122 V98" fill="#8B1E24"/><path d="M210 100 L242 70 L274 100 Z" fill="#F8F3E8" stroke="#5C493D" stroke-width="2"/><ellipse cx="180" cy="108" rx="10" ry="6" fill="#FFFFFF" stroke="#5C493D" stroke-width="1.5"/><ellipse cx="305" cy="106" rx="11" ry="6" fill="#8C5A32"/></svg>`,
-      ch1: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#F2E7CF"/><path d="M0 98 Q180 82 400 96 V135 H0 Z" fill="#9BB07C"/><path d="M60 96 L105 56 L150 96 Z" fill="#FAF4E8" stroke="#8B1E24" stroke-width="2.5"/><rect x="96" y="76" width="18" height="20" fill="#8B1E24"/><ellipse cx="225" cy="104" rx="16" ry="9" fill="#FFFFFF" stroke="#5C493D" stroke-width="1.8"/><circle cx="242" cy="100" r="5" fill="#FFFFFF" stroke="#5C493D" stroke-width="1.5"/><ellipse cx="285" cy="108" rx="14" ry="8" fill="#D9C3A3" stroke="#5C493D" stroke-width="1.8"/><ellipse cx="335" cy="102" rx="15" ry="9" fill="#7A4924"/></svg>`,
-      ch2: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#EFE6D4"/><path d="M0 102 H400 V135 H0 Z" fill="#C9B382"/><rect x="115" y="54" width="150" height="44" rx="6" fill="#8C5A32" stroke="#2A1D15" stroke-width="2.5"/><path d="M125 54 Q190 22 255 54" fill="#F8F3E8" stroke="#8B1E24" stroke-width="2.5"/><circle cx="145" cy="102" r="18" fill="#D5C4A3" stroke="#2A1D15" stroke-width="3"/><circle cx="235" cy="102" r="18" fill="#D5C4A3" stroke="#2A1D15" stroke-width="3"/><circle cx="145" cy="102" r="4" fill="#2A1D15"/><circle cx="235" cy="102" r="4" fill="#2A1D15"/></svg>`,
-      ch3: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#E6EEF2"/><rect y="78" width="400" height="57" fill="#4A7C9B"/><path d="M0 94 Q40 86 80 94 T160 94 T240 94 T320 94 T400 94" stroke="#85B3CE" stroke-width="2"/><path d="M0 78 Q90 62 175 78 H0 Z" fill="#9BB07C"/><path d="M245 78 Q325 60 400 78 H245 Z" fill="#B59E72"/><path d="M35 76 L62 48 L89 76 Z" fill="#F8F3E8" stroke="#8B1E24" stroke-width="2"/><path d="M310 76 L337 48 L364 76 Z" fill="#F8F3E8" stroke="#2D5A3C" stroke-width="2"/></svg>`,
-      ch4: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#F2E5CE"/><rect y="94" width="400" height="41" fill="#D4B46A"/><circle cx="200" cy="64" r="44" fill="#FCF5E0" stroke="#B8860B" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M178 36 H222 L215 70 C212 79 188 79 185 70 Z" fill="#B8860B" stroke="#8B1E24" stroke-width="2.5"/><rect x="196" y="78" width="8" height="14" fill="#B8860B"/><rect x="182" y="92" width="36" height="7" rx="3" fill="#8B1E24"/><path d="M52 94 L82 64 L112 94 Z" fill="#F8F3E8" stroke="#5C493D" stroke-width="2"/><path d="M288 94 L318 64 L348 94 Z" fill="#F8F3E8" stroke="#5C493D" stroke-width="2"/></svg>`,
-      ch5: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#EFE6D4"/><rect y="98" width="400" height="37" fill="#A3B18A"/><ellipse cx="195" cy="82" rx="36" ry="16" fill="#7A4924"/><path d="M224 76 L244 54 L254 62 L242 78 Z" fill="#7A4924"/><line x1="170" y1="92" x2="158" y2="114" stroke="#4A2E19" stroke-width="4"/><line x1="215" y1="92" x2="232" y2="114" stroke="#4A2E19" stroke-width="4"/><circle cx="192" cy="48" r="9" fill="#E8C39E"/><rect x="184" y="57" width="16" height="22" rx="4" fill="#8B1E24"/><path d="M168 44 C156 52 156 68 168 74" stroke="#2A1D15" stroke-width="3"/><line x1="158" y1="59" x2="110" y2="59" stroke="#8B1E24" stroke-width="2.5"/><polygon points="110,59 120,54 120,64" fill="#8B1E24"/></svg>`,
-      ch6: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#F2D7D0"/><path d="M0 96 Q200 80 400 96 V135 H0 Z" fill="#B5936B"/><path d="M150 96 L195 56 L240 96 Z" fill="#F8F3E8" stroke="#5C493D" stroke-width="2.5"/><path d="M185 56 Q195 30 208 42 Q220 20 232 38" stroke="#D9534F" stroke-width="5" stroke-linecap="round" opacity="0.8"/><path d="M68 90 L125 65 M332 90 L275 65" stroke="#8B1E24" stroke-width="3.5" stroke-linecap="round"/><polygon points="125,65 114,64 119,74" fill="#8B1E24"/><polygon points="275,65 286,64 281,74" fill="#8B1E24"/></svg>`,
-      ch8: `<svg viewBox="0 0 400 135" fill="none"><rect width="400" height="135" fill="#DFEFF5"/><path d="M0 78 L75 38 L145 78 L220 45 L300 78 L365 48 L400 72 V135 H0 Z" fill="#8FA88B"/><path d="M0 92 Q120 76 240 92 T400 88 V135 H0 Z" fill="#6F9A64"/><path d="M168 88 Q210 108 182 135 H238 Q252 104 202 88 Z" fill="#4A8BB2"/><path d="M70 100 L98 72 L126 100 Z" fill="#F8F3E8" stroke="#8B1E24" stroke-width="2.5"/><path d="M275 102 L300 76 L325 102 Z" fill="#F8F3E8" stroke="#2D5A3C" stroke-width="2.5"/><circle cx="332" cy="28" r="15" fill="#F2C94C"/></svg>`
+    // Opcionális saját képfájlok (ha később feltöltesz képeket GitHubra, pl. "kepek/magna.jpg")
+    const SCENE_IMAGES = {
+      start: "", ch1: "", ch2: "", ch3: "", ch4: "", ch5: "", ch6: "", ch8: ""
     };
 
-    // A 8 FEJEZET – SZIGORÚ OK-OKOZATI ERŐFORRÁSOKKAL ÉS VALÓDI TÉTJEKKEL
+    // Részletes, gradiens 480×172-es sztyeppei SVG illusztrációk minden fejezethez
+    const ILLUSTRATIONS = {
+      start: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hf-sky0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#A8C7DF"/><stop offset="65%" stop-color="#F2E4C8"/><stop offset="100%" stop-color="#E7C27E"/></linearGradient>
+          <linearGradient id="hf-st0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#96A86E"/><stop offset="100%" stop-color="#607844"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#hf-sky0)"/>
+        <circle cx="404" cy="38" r="22" fill="#F4C75B"/>
+        <circle cx="404" cy="38" r="34" fill="#F4C75B" opacity="0.22"/>
+        <path d="M0 118 Q130 92 260 116 T480 104 V172 H0 Z" fill="#C4AF7E"/>
+        <path d="M0 132 Q190 114 480 134 V172 H0 Z" fill="url(#hf-st0)"/>
+        <!-- Nagy jurta -->
+        <path d="M74 132 V102 Q132 62 190 102 V132 Z" fill="#FBF6EA" stroke="#8B1E24" stroke-width="2.4"/>
+        <path d="M74 104 H190" stroke="#B07F12" stroke-width="3"/>
+        <rect x="120" y="106" width="24" height="26" rx="3" fill="#8B1E24"/>
+        <!-- Kisebb jurta -->
+        <path d="M236 130 V108 Q276 80 316 108 V130 Z" fill="#F4ECE0" stroke="#5C493D" stroke-width="2"/>
+        <rect x="268" y="112" width="16" height="18" rx="2" fill="#5C493D"/>
+        <!-- Nyáj és lovak -->
+        <ellipse cx="212" cy="144" rx="11" ry="6" fill="#FFF" stroke="#5C493D" stroke-width="1.4"/>
+        <ellipse cx="348" cy="142" rx="13" ry="7" fill="#7D4F2D"/>
+        <ellipse cx="380" cy="146" rx="11" ry="6" fill="#FFF" stroke="#5C493D" stroke-width="1.4"/>
+        <!-- Zászló -->
+        <line x1="60" y1="68" x2="60" y2="132" stroke="#4F3524" stroke-width="3"/>
+        <polygon points="60,68 96,76 60,86" fill="#8B1E24"/>
+      </svg>`,
+
+      ch1: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hf-sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9BBED6"/><stop offset="100%" stop-color="#EFE4CA"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#hf-sky1)"/>
+        <polygon points="10,126 78,42 146,126" fill="#89999E"/>
+        <polygon points="94,126 172,28 250,126" fill="#75868C"/>
+        <polygon points="148,58 172,28 196,58" fill="#EFF5F7"/>
+        <path d="M0 116 Q180 96 480 118 V172 H0 Z" fill="#82995E"/>
+        <path d="M0 144 Q190 130 480 148 V172 H0 Z" fill="#3E7496"/>
+        <path d="M306 118 V92 Q346 64 386 92 V118 Z" fill="#FAF4E6" stroke="#8B1E24" stroke-width="2.2"/>
+        <rect x="338" y="98" width="16" height="20" fill="#8B1E24"/>
+        <polygon points="266,122 282,78 298,122" fill="#2B593B"/>
+        <polygon points="402,122 420,72 438,122" fill="#234A31"/>
+      </svg>`,
+
+      ch2: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hf-bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F2E9D5"/><stop offset="100%" stop-color="#DFCFAF"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#hf-bg2)"/>
+        <rect y="126" width="480" height="46" fill="#98A66C"/>
+        <!-- Szekér -->
+        <rect x="128" y="68" width="204" height="54" rx="8" fill="#9E6E3C" stroke="#4A321D" stroke-width="2.4"/>
+        <path d="M138 68 Q230 22 322 68 Z" fill="#FAF4E6" stroke="#8B1E24" stroke-width="2.2"/>
+        <circle cx="170" cy="126" r="24" fill="#C9B28B" stroke="#4A321D" stroke-width="4"/>
+        <circle cx="170" cy="126" r="6" fill="#4A321D"/>
+        <circle cx="290" cy="126" r="24" fill="#C9B28B" stroke="#4A321D" stroke-width="4"/>
+        <circle cx="290" cy="126" r="6" fill="#4A321D"/>
+        <!-- Íj és tegez a szekér mellett -->
+        <path d="M62 42 Q88 84 62 126" stroke="#6B3C1E" stroke-width="4" fill="none"/>
+        <line x1="62" y1="42" x2="62" y2="126" stroke="#4A321D" stroke-width="1.5"/>
+        <line x1="364" y1="86" x2="432" y2="86" stroke="#8B1E24" stroke-width="3"/>
+        <polygon points="436,86 422,80 422,92" fill="#8B1E24"/>
+      </svg>`,
+
+      ch3: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hf-sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D7A77A"/><stop offset="100%" stop-color="#F2E2BE"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#hf-sky3)"/>
+        <path d="M0 116 Q160 96 480 114 V172 H0 Z" fill="#AE9F6B"/>
+        <!-- Kazár erőd -->
+        <rect x="284" y="48" width="144" height="72" fill="#DDD2BC" stroke="#5C493D" stroke-width="2.2"/>
+        <rect x="272" y="34" width="32" height="86" fill="#C9BC9E" stroke="#5C493D" stroke-width="2"/>
+        <rect x="408" y="34" width="32" height="86" fill="#C9BC9E" stroke="#5C493D" stroke-width="2"/>
+        <path d="M340 120 V90 A16 16 0 0 1 372 90 V120 Z" fill="#473325"/>
+        <!-- Magyar és kabar zászlók -->
+        <line x1="92" y1="54" x2="92" y2="128" stroke="#473325" stroke-width="3"/>
+        <polygon points="92,54 134,63 92,72" fill="#8B1E24"/>
+        <line x1="158" y1="62" x2="158" y2="128" stroke="#473325" stroke-width="3"/>
+        <polygon points="158,62 196,70 158,78" fill="#2B593B"/>
+      </svg>`,
+
+      ch4: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hf-bg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3C2320"/><stop offset="100%" stop-color="#753428"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#hf-bg4)"/>
+        <circle cx="240" cy="86" r="64" fill="#F2C25A" opacity="0.16"/>
+        <circle cx="240" cy="86" r="42" fill="#F2C25A" opacity="0.22"/>
+        <!-- Vérszerződés serlege -->
+        <path d="M204 54 H276 L262 96 H218 Z" fill="#D9A734" stroke="#FBF5DF" stroke-width="2.4"/>
+        <rect x="234" y="96" width="12" height="30" fill="#B07F12"/>
+        <ellipse cx="240" cy="128" rx="34" ry="8" fill="#D9A734" stroke="#FBF5DF" stroke-width="1.8"/>
+        <!-- 7 törzs pontjai körben -->
+        <circle cx="116" cy="54" r="9" fill="#FBF5DF"/><circle cx="116" cy="96" r="9" fill="#FBF5DF"/><circle cx="144" cy="130" r="9" fill="#FBF5DF"/>
+        <circle cx="364" cy="54" r="9" fill="#FBF5DF"/><circle cx="364" cy="96" r="9" fill="#FBF5DF"/><circle cx="336" cy="130" r="9" fill="#FBF5DF"/>
+        <circle cx="240" cy="24" r="10" fill="#D9A734" stroke="#FBF5DF" stroke-width="2"/>
+      </svg>`,
+
+      ch5: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hf-sky5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3F2422"/><stop offset="60%" stop-color="#9E4229"/><stop offset="100%" stop-color="#E3A354"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#hf-sky5)"/>
+        <path d="M0 118 Q180 102 480 116 V172 H0 Z" fill="#5E4D39"/>
+        <path d="M64 128 V100 Q106 72 148 100 V128 Z" fill="#E6D8BE" stroke="#3D2618" stroke-width="2"/>
+        <path d="M100 84 Q112 52 128 64 Q140 38 154 60" stroke="#F27E35" stroke-width="6" stroke-linecap="round"/>
+        <path d="M180 130 V106 Q216 84 252 106 V130 Z" fill="#D9C7A7" stroke="#3D2618" stroke-width="2"/>
+        <!-- Besenyő nyilak keletről -->
+        <line x1="434" y1="42" x2="346" y2="76" stroke="#261A13" stroke-width="2.8"/>
+        <line x1="450" y1="62" x2="366" y2="94" stroke="#261A13" stroke-width="2.8"/>
+        <line x1="414" y1="78" x2="332" y2="110" stroke="#261A13" stroke-width="2.8"/>
+      </svg>`,
+
+      ch6: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hf-sky6" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9BC0D9"/><stop offset="100%" stop-color="#EFE6D1"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#hf-sky6)"/>
+        <path d="M0 112 Q120 74 240 108 Q360 72 480 106 V172 H0 Z" fill="#829B62"/>
+        <path d="M0 136 Q180 120 480 140 V172 H0 Z" fill="#3F779B"/>
+        <rect x="44" y="64" width="136" height="44" rx="8" fill="#FAF5EA" stroke="#8B1E24" stroke-width="2"/>
+        <text x="112" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="#8B1E24">KÁRPÁT-MEDENCE</text>
+        <rect x="300" y="64" width="136" height="44" rx="8" fill="#FAF5EA" stroke="#2B593B" stroke-width="2"/>
+        <text x="368" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="#2B593B">ETELKÖZ • KÖVETEK</text>
+        <path d="M294 86 H190" stroke="#B07F12" stroke-width="4" stroke-dasharray="6 4"/>
+        <polygon points="184,86 198,78 198,94" fill="#B07F12"/>
+      </svg>`,
+
+      ch8: `<svg viewBox="0 0 480 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hf-sky8" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8EB4CF"/><stop offset="100%" stop-color="#F2E4C6"/></linearGradient>
+        </defs>
+        <rect width="480" height="172" fill="url(#hf-sky8)"/>
+        <path d="M0 112 Q180 96 480 110 V172 H0 Z" fill="#7D9658"/>
+        <path d="M0 142 Q200 130 480 146 V172 H0 Z" fill="#3B7296"/>
+        <!-- Pozsony vára a dombon -->
+        <rect x="318" y="42" width="102" height="64" fill="#DDD3BE" stroke="#5C493D" stroke-width="2.2"/>
+        <rect x="306" y="30" width="24" height="76" fill="#C9BC9E" stroke="#5C493D" stroke-width="2"/>
+        <rect x="408" y="30" width="24" height="76" fill="#C9BC9E" stroke="#5C493D" stroke-width="2"/>
+        <polygon points="304,30 318,14 332,30" fill="#8B1E24"/>
+        <polygon points="406,30 420,14 434,30" fill="#8B1E24"/>
+        <!-- Cseltaktika ívelt nyíl -->
+        <path d="M214 96 Q128 52 78 96 Q128 128 228 104" stroke="#8B1E24" stroke-width="4.5" stroke-dasharray="7 4" fill="none"/>
+        <polygon points="238,101 222,95 224,111" fill="#8B1E24"/>
+        <text x="148" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="#8B1E24">907 • POZSONY</text>
+      </svg>`
+    };
+
+    function renderIllusHtml(key) {
+      const svg = ILLUSTRATIONS[key] || ILLUSTRATIONS.start;
+      const url = SCENE_IMAGES[key];
+      if (url) {
+        return `<img src="${escapeHtml(url)}" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><div style="display:none; width:100%; height:100%;">${svg}</div>`;
+      }
+      return svg;
+    }
+
+    // A 8 FEJEZET – MAGNA HUNGARIÁTÓL A POZSONYI CSATÁIG
     const CHAPTERS = [
       {
         id: 1,
         type: "choice",
         flagKey: "ch1",
         routeStop: 0,
-        badge: "1. fejezet • Őshaza és Magna Hungaria",
-        title: "Az őshaza és Magna Hungaria",
+        badge: "1. fejezet • Magna Hungaria",
+        title: "Indulás az ősi szállásról",
         illus: "ch1",
         getText: () =>
-          "A Dél-Urál környékén, majd [[Magna Hungaria|magna_hungaria]] vidékén él a népünk. [[Nomád|nomad]] pásztorok vagyunk, de a legelők kimerülnek, és új fegyverekre is szükségünk van.",
-        historyTruth: "Állatokat cseréltek fegyverre, majd a 8. században délnyugat felé vándoroltak.",
+          "Néped [[Magna Hungaria|magna_hungaria]] vidékén él [[nomád|nomad]] pásztorként. Kelet felől idegen törzsek szorongatnak, a legelők pedig szűkösek. A törzsek nyugat felé készülnek indulni. Hogyan készíted elő a vándorlást?",
+        historyTruth: "A magyarok békés cserekereskedelemmel és felkészülten indultak nyugat felé jobb legelőkért.",
         choices: [
           {
             id: "c1_trade",
-            flagValue: "trade_west",
-            label: "Állatokat cserélünk jó fegyverre és szerszámra, majd délnyugat felé indulunk.",
+            flagValue: "peaceful_prep",
+            label: "Békés cserével szerszámokat és lovakat szerzünk a szomszéd népektől, majd együtt indulunk.",
             historical: true,
-            deltas: { nyaj: -10, harcos: 10, osszetartas: 5 },
-            outcome: "Kevesebb állatunk maradt a csere miatt, de a harcosok új fegyvereket kaptak, és bizakodva indultunk el.",
-            fact: "Az ősmagyarok sok állatot tartottak, hogy egy részüket élelmiszerre, szerszámokra és fegyverekre cserélhessék."
+            deltas: { nyaj: 8, harcosok: 0, osszetartas: 8 },
+            outcome: "A békés csere megerősítette a készleteinket, és a nemzetségek nyugodtan, rendezetten indultak el nyugat felé.",
+            fact: "A magyarok [[Magna Hungaria|magna_hungaria]] vidékéről jobb legelők és a keleti népek mozgása miatt indultak nyugat felé."
           },
           {
-            id: "c1_grow",
-            flagValue: "grow_herd",
-            label: "Még egy évig maradunk legeltetni a nyájat, és csak utána indulunk el.",
+            id: "c1_rush",
+            flagValue: "quick_march",
+            label: "Csere nélkül, azonnal útnak indulunk, hogy minél előbb elérjük a nyugati síkságokat.",
             historical: false,
-            deltas: { nyaj: 10, harcos: -5, osszetartas: -5 },
-            outcome: "Szaporodott a nyáj, de a kimerülő legelőkön viták törtek ki, és elöregedett fegyverekkel vágunk neki az útnak.",
-            fact: "A valóságban a magyarok már a Kr. u. 8. században délnyugatra vándoroltak, és állataik egy részét fegyverekre cserélték."
+            deltas: { nyaj: -10, harcosok: 5, osszetartas: -5 },
+            outcome: "Gyorsan elhagytuk a veszélyes határt, de a sietségben a gyengébb állatok lemaradtak, és a családok elégedetlenek.",
+            fact: "A [[nomád|nomad]] vándorlás hatalmas szervezést igényelt: a nyájakat, családokat és sátrakat együtt kellett mozgatni."
+          },
+          {
+            id: "c1_raid",
+            flagValue: "early_raid",
+            label: "Fegyverrel támadjuk meg a szomszédos településeket, hogy zsákmányból induljunk el.",
+            historical: false,
+            deltas: { nyaj: 5, harcosok: -18, osszetartas: -10 },
+            outcome: "A szomszédok keményen ellenálltak: több jó harcosunk elesett, és sietve kellett elmenekülnünk.",
+            fact: "A korai vándorlás során a felesleges összecsapások súlyosan gyengítették volna a törzsek erejét."
           }
         ]
       },
@@ -1185,66 +1352,53 @@
         id: 2,
         type: "pack",
         flagKey: "ch2",
-        routeStop: 1,
+        routeStop: 0,
         badge: "2. fejezet • Mini-feladat",
-        title: "Pakolás a vándorlásra",
+        title: "Mit pakolunk a vándorútra?",
         illus: "ch2",
-        getText: (flags) => {
-          const intro = flags.ch1 === "grow_herd"
-            ? "A megnövelt nyájjal végre elindulunk délnyugat felé."
-            : "Az új fegyverekkel felszerelve készen állunk az útra.";
-          return `${intro} A [[nagycsaládok|nagycsalad]] és [[nemzetségek|nemzetseg]] pakolnak. Válassz pontosan 3 dolgot, amit magatokkal visztek!`;
-        },
-        fact: "A [[nomádok|nomad]] könnyű, nemezzel borított [[jurtákban|jurta]] laktak, övükön [[tarsolyban|tarsoly]] hordták a tűzszerszámot és a kést, fegyverük pedig a [[visszacsapó íj|visszacsapo_ij]] és a [[szablya|szablya]] volt.",
-        historyTruth: "Könnyű jurta, visszacsapó íj és szablya, tarsoly tűzszerszámmal."
+        getText: () =>
+          "Hosszú út áll előttünk a sztyeppén. Válassz ki pontosan 3 olyan dolgot, amelyre egy [[nomád|nomad]], lovas népnek valóban szüksége volt a vándorlás során!",
+        fact: "A honfoglaló magyarok könnyen szétszedhető [[jurtákban|jurta]] laktak, lóhátról [[visszacsapó íjjal|visszacsapo_ij]] harcoltak, és nagy állatnyájakkal vándoroltak.",
+        historyTruth: "Nemez jurta, visszacsapó íj, nyáj és hátaslovak."
       },
       {
         id: 3,
         type: "choice",
         flagKey: "ch3",
-        routeStop: 2,
-        badge: "3. fejezet • Levédia (8. század)",
-        title: "Levédia és a Kazár Birodalom",
+        routeStop: 1,
+        badge: "3. fejezet • Levédia",
+        title: "A Kazár Birodalom és a kabarok",
         illus: "ch3",
         getText: () =>
-          "Megérkezünk [[Levédiába|levedia]], a Don vidékére, a [[Kazár Birodalom|kazarok]] fennhatósága alá. Keletről a [[besenyők|besenyok]] támadnak ránk, miközben a kazároktól elszakadt [[kabarok|kabarok]] hozzánk csatlakoznának.",
-        historyTruth: "Befogadták a kabarokat, és nyugatabbra költöztek a kazárok elől.",
+          "Elértük [[Levédiát|levedia]], a nagy [[Kazár Birodalom|kazarok]] szomszédságát. A kazárok ellen fellázadt három [[kabar|kabarok]] törzs csatlakozna hozzánk, miközben a kazár kagán hűséget követel. Mit teszel?",
+        historyTruth: "A magyarok befogadták a csatlakozó kabarokat, és nyugat felé (Etelközbe) függetlenedtek.",
         choices: [
           {
             id: "c3_kabar",
-            flagValue: "kabar_west",
-            label: "Befogadjuk a kabar harcosokat, és nyugatabbra költözünk a kazárok elől.",
+            flagValue: "kabar_joined",
+            label: "Befogadjuk a bátor kabarokat, és velük együtt nyugat felé, független szállásra vonulunk.",
             historical: true,
-            deltas: { nyaj: -10, harcos: 15, osszetartas: 5 },
-            outcome: "A gyors elvonulásnál elmaradt pár állat, de a csatlakozó [[kabar|kabarok]] harcosokkal megerősödött a seregünk és függetlenek lettünk.",
-            fact: "A [[besenyőktől|besenyok]] elszenvedett vereség után a magyarokhoz csatlakoztak a lázadó [[kabarok|kabarok]], és nyugatabbra költözve kikerültek a kazár fennhatóság alól."
+            deltas: { nyaj: -5, harcosok: 12, osszetartas: 5 },
+            outcome: "A [[kabarok|kabarok]] csatlakozása komoly erősítést adott a seregünknek! Az út kicsit megviselte a nyájat, de szabadon haladunk tovább.",
+            fact: "A [[Kazár Birodalomból|kazarok]] kiváló [[kabarok|kabarok]] csatlakoztak a hét magyar törzshöz, és a sereg elővédjeként harcoltak."
           },
           {
-            id: "c3_kazar",
-            flagValue: "kazar_ally",
-            label: "Elutasítjuk a kabarokat, és a kazárok oldalán harcolunk tovább a besenyők ellen.",
+            id: "c3_tribute",
+            flagValue: "khazar_tribute",
+            label: "Alávetjük magunkat a kazár kagánnak, és sok állatot adózunk a békéért cserébe.",
             historical: false,
-            deltas: { nyaj: -10, harcos: -25, osszetartas: -15 },
-            outcome: "Súlyos vereséget szenvedtünk a [[besenyőktől|besenyok]]! Sok harcosunk elesett, a kazár adó elvitte az állatokat, a nép pedig elkeseredett.",
-            fact: "A valóságban a magyarok nem maradtak a [[kazárok|kazarok]] alatt: befogadták a fellázadt [[kabarokat|kabarok]], és nyugatabbra vonultak."
+            deltas: { nyaj: -18, harcosok: 5, osszetartas: -12 },
+            outcome: "Elkerültük a harcot, de a súlyos adó megfogyasztotta a nyájakat, és a törzsek szégyellik a szolgaságot.",
+            fact: "A valóságban a magyarok csak szövetségesként éltek a kazárok mellett, majd önálló útra léptek."
           },
           {
-            id: "c3_pay",
-            flagValue: "pay_besenyo",
-            label: "Nagy csordával békét veszünk a besenyőktől, a kabarokkal pedig nyugatra megyünk.",
+            id: "c3_war",
+            flagValue: "khazar_war",
+            label: "Elutasítjuk a kabarokat, és egyedül megtámadjuk a hatalmas Kazár Birodalmat.",
             historical: false,
-            deltas: { nyaj: -20, harcos: 15, osszetartas: 5 },
-            outcome: "Rengeteg állatunkba került a béke, de csata nélkül, a [[kabar|kabarok]] harcosokkal megerősödve vonultunk tovább.",
-            fact: "A valóságban fegyveres harc tört ki a [[besenyőkkel|besenyok]], amelyben a magyarok vereséget szenvedtek, majd a kabarokkal nyugatabbra költöztek."
-          },
-          {
-            id: "c3_north",
-            flagValue: "north_detour",
-            label: "Befogadjuk a kabarokat, és a sűrű erdős északi úton kerüljük meg a besenyőket.",
-            historical: false,
-            deltas: { nyaj: -10, harcos: 5, osszetartas: -10 },
-            outcome: "A [[kabarok|kabarok]] erősítettek minket, de az erdős kerülőúton kevés volt a fű az állatoknak, és a fárasztó út vitákat szült.",
-            fact: "A magyarok a Don vidékéről közvetlenül nyugat felé, [[Etelközbe|etelkoz]] költöztek a kabarokkal együtt."
+            deltas: { nyaj: -10, harcosok: -25, osszetartas: -10 },
+            outcome: "A kazár túlerő visszavert minket: súlyos veszteségekkel kényszerültünk menekülésre nyugat felé!",
+            fact: "A Kazár Birodalom a korszak egyik legerősebb kelet-európai állama volt."
           }
         ]
       },
@@ -1252,44 +1406,40 @@
         id: 4,
         type: "choice",
         flagKey: "ch4",
-        routeStop: 3,
-        badge: "4. fejezet • Etelköz (9. század)",
-        title: "Etelköz és a törzsek szövetsége",
+        routeStop: 2,
+        badge: "4. fejezet • Etelköz",
+        title: "A vérszerződés és a közös vezér",
         illus: "ch4",
-        getText: (flags) => {
-          const intro = flags.ch3 === "kazar_ally"
-            ? "A kazár adók és vereségek után végül mi is nyugatabbra, [[Etelközbe|etelkoz]] menekültünk."
-            : "A kabarokkal megerősödve megérkeztünk [[Etelközbe|etelkoz]], a Dnyeper és Dnyeszter közére.";
-          return `${intro} Itt már földet is művelünk ([[félnomád|felnomad]] életmód). Hogyan irányítsuk együtt a hét magyar [[törzset|torzs]]?`;
-        },
-        historyTruth: "Vérszerződéssel Álmost választották fejedelemmé.",
+        getText: () =>
+          "Megérkeztünk [[Etelközbe|etelkoz]]. Hét magyar törzsünk és a kabarok külön-külön még sebezhetőek a nagy szomszédok között. A törzsfők tanácskozásra gyűltek össze. Hogyan irányítsuk tovább a népet?",
+        historyTruth: "Vérszerződéssel közös fejedelmet választottak (Álmost, majd fiát, Árpádot).",
         choices: [
           {
             id: "c4_blood",
             flagValue: "blood_oath",
-            label: "Vérszerződéssel egy fejedelmet (Álmost) választunk a törzsek élére.",
+            label: "Vérszerződéssel szövetségre lépünk, és közös fejedelmet választunk Álmos, majd Árpád személyében.",
             historical: true,
-            deltas: { nyaj: -5, harcos: 0, osszetartas: 15 },
-            outcome: "A közös udvar ellátása pár állatba került, de a hét törzs testvérré fogadta egymást, így az egységünk sziklaszilárd lett.",
-            fact: "[[Etelközben|etelkoz]] a hét törzs [[vérszerződéssel|verszerzodes]] Álmost választotta [[fejedelemmé|fejedelem]], így szoros szövetségben tudtak fellépni."
+            deltas: { nyaj: 0, harcosok: 5, osszetartas: 15 },
+            outcome: "Megköttetett a [[vérszerződés|verszerzodes]]! Egyetlen erős fejedelem alatt a hét törzs végre egységes, ütőképes erővé vált.",
+            fact: "A krónikák szerint a hét törzsfő [[vérszerződéssel|verszerzodes]] választotta meg [[Álmost|almos]], majd fiát, [[Árpádot|arpad]] a magyarok fejedelmévé."
           },
           {
             id: "c4_council",
-            flagValue: "council",
-            label: "Nem választunk fejedelmet, minden törzs a saját földjét és nyáját gyarapítja.",
+            flagValue: "seven_chiefs",
+            label: "Nem választunk egyetlen fejedelmet: maradjon meg minden törzsfő teljes függetlensége.",
             historical: false,
-            deltas: { nyaj: 15, harcos: -5, osszetartas: -15 },
-            outcome: "Bőséges termésünk és nagy nyájunk lett, de közös vezetés nélkül széthúznak a törzsek, és gyengül a fegyelem.",
-            fact: "A valóságban a hét törzs egyetlen [[fejedelmet|fejedelem]] (Álmost) választott, hogy közös vezetéssel védhessék meg magukat."
+            deltas: { nyaj: 5, harcosok: -5, osszetartas: -15 },
+            outcome: "Békében maradtak a törzsi legelők, de minden komoly döntésnél hosszú viták hátráltatják a közös fellépést.",
+            fact: "A valóságban a közös fejedelmi irányítás tette lehetővé a sikeres honfoglalást és az új haza megvédését."
           },
           {
-            id: "c4_war",
-            flagValue: "war_pact",
-            label: "Katonai fővezért választunk, és a fiatalokat mind harcosnak képezzük ki.",
+            id: "c4_byz",
+            flagValue: "foreign_rule",
+            label: "Idegen birodalom (Bizánc) fennhatóságát kérjük, hogy ők jelöljenek ki vezetőt fölénk.",
             historical: false,
-            deltas: { nyaj: -10, harcos: 10, osszetartas: -5 },
-            outcome: "Új harcosokat képeztünk ki, de kevesebb kéz maradt az állatok mellett, és a szigorú parancsok feszültséget szültek.",
-            fact: "A valóságban a [[vérszerződésen|verszerzodes]] választott fejedelem mellett a hadsereget irányító fővezérnek is nagy hatalma volt."
+            deltas: { nyaj: -10, harcosok: -10, osszetartas: -20 },
+            outcome: "A büszke törzsek felháborodtak az idegen beleszólás miatt, a bizalom súlyosan megrendült!",
+            fact: "A magyarok szövetségesként segítettek Bizáncnak, de soha nem mondtak le saját önállóságukról."
           }
         ]
       },
@@ -1297,44 +1447,40 @@
         id: 5,
         type: "choice",
         flagKey: "ch5",
-        routeStop: 3,
-        badge: "5. fejezet • Etelköz",
-        title: "A magyar harcmodor és a felderítés",
+        routeStop: 2,
+        badge: "5. fejezet • Etelközi vész (895)",
+        title: "A besenyő támadás veszélye",
         illus: "ch5",
-        getText: (flags) => {
-          let intro = "Álmos fejedelem vezetése alatt egyre messzebbre eljutunk.";
-          if (flags.ch4 === "council") intro = "A törzsfők tanácsa úgy dönt, megismerjük a nyugati szomszédokat.";
-          else if (flags.ch4 === "war_pact") intro = "Az új katonai fővezér azonnal próbára akarja tenni a sereget.";
-          return `${intro} Idegen uralkodók szövetségesnek hívnak minket, közben a gazdag Kárpát-medencét is felderíthetjük. Melyik utat választod?`;
-        },
-        historyTruth: "Könnyűlovas csellel (színlelt meneküléssel) harcoltak és felderítették a Kárpát-medencét.",
+        getText: () =>
+          "895-öt írunk. A nyugati hadjáratok miatt seregünk egy része távol jár, miközben keletről a harcias [[besenyők|besenyok]] a [[bolgárokkal|bolgarok]] összefogva fenyegetik az etelközi táborokat! Mit teszel?",
+        historyTruth: "A besenyő–bolgár támadás elől a magyarok a Kárpátok felé vonultak, megkezdve a honfoglalást.",
         choices: [
           {
-            id: "c5_retreat",
-            flagValue: "feigned_retreat",
-            label: "Gyors lovasokkal cselhez folyamodunk: menekülést színlelünk, majd bekerítjük az ellenséget.",
-            historical: true,
-            deltas: { nyaj: 15, harcos: -5, osszetartas: 5 },
-            outcome: "A csel bevált! Csak kevés harcosunk esett el, közben gazdag zsákmányt és jószágot hoztunk haza, és megismertük a Kárpát-medencét.",
-            fact: "A könnyűlovas magyarok rettegett csele volt a színlelt menekülés, majd a gyors visszafordulás és nyílzápor."
-          },
-          {
             id: "c5_scouts",
-            flagValue: "scouts_trade",
-            label: "Csata helyett békés felderítőket és kereskedőket küldünk a Kárpát-medencébe.",
-            historical: false,
-            deltas: { nyaj: 5, harcos: 0, osszetartas: 5 },
-            outcome: "Senki sem esett el, csendes üzletekkel kicsit gyarapodtunk, és jól felmértük a Kárpát-medence vidékét.",
-            fact: "A magyarok [[Etelközből|etelkoz]] gyakran indítottak zsákmányszerző és szövetséges hadjáratokat, így ismerték meg a Kárpát-medencét."
+            flagValue: "safe_retreat",
+            label: "Felderítőket állítunk keletre, és időben megindítjuk a családokat meg a nyájakat a Kárpátok felé.",
+            historical: true,
+            deltas: { nyaj: -10, harcosok: -5, osszetartas: 8 },
+            outcome: "Bár a [[besenyők|besenyok]] betörése sok jószágot elragadott, az előrelátásod megmentette a családokat, és a nép elindult a Kárpátok felé!",
+            fact: "895-ben a [[besenyők|besenyok]] és a [[bolgárok|bolgarok]] támadása miatt a magyarok elhagyták [[Etelközt|etelkoz]], és megkezdték a [[honfoglalást|honfoglalas]]."
           },
           {
-            id: "c5_charge",
-            flagValue: "frontal_charge",
-            label: "Csel nélkül, szemtől szembeni nyílt rohammal támadjuk meg a páncélos seregeket.",
+            id: "c5_stand",
+            flagValue: "fight_both",
+            label: "Nem hagyjuk el Etelközt: nyílt csatában egyszerre szállunk szembe a besenyőkkel és a bolgárokkal.",
             historical: false,
-            deltas: { nyaj: -10, harcos: -30, osszetartas: -15 },
-            outcome: "Katasztrófa! A nehézpáncélosok elleni nyílt rohamban rengeteg harcosunk és lovunk odaveszett, gyász borult a táborra.",
-            fact: "A magyarok könnyűfegyverzetű lovasok voltak, ezért a nyílt összecsapás helyett a mozgékonyságra és a cselre támaszkodtak."
+            deltas: { nyaj: -20, harcosok: -25, osszetartas: -10 },
+            outcome: "Két tűz közé szorultunk! Óriási áldozatok árán tudtunk csak elszakadni és a hegyek felé menekülni.",
+            fact: "A két ellenséges sereg túlereje ellen Etelköz nyílt síksága védhetetlen volt – ezért volt szükség a Kárpátok védelmére."
+          },
+          {
+            id: "c5_ignore",
+            flagValue: "unguarded",
+            label: "Elhisszük, hogy távol maradnak: minden harcost nyugati portyára küldünk, őrség nélkül hagyva a tábort.",
+            historical: false,
+            deltas: { nyaj: -28, harcosok: 5, osszetartas: -20 },
+            outcome: "A védtelen szállásokra lecsaptak a [[besenyők|besenyok]]! Hatalmas nyájveszteség érte a népet, és a törzsek téged okolnak.",
+            fact: "A valóságban éppen az volt a nagy baj 895-ben, hogy a magyar fősereg távol járt, amikor a besenyők az etelközi szállásokra törtek."
           }
         ]
       },
@@ -1342,44 +1488,40 @@
         id: 6,
         type: "choice",
         flagKey: "ch6",
-        routeStop: 3,
-        badge: "6. fejezet • Kr. u. 895",
-        title: "Kr. u. 895: Két tűz között",
+        routeStop: 2,
+        badge: "6. fejezet • A Kárpátok előtt",
+        title: "Felderítés az új haza felé",
         illus: "ch6",
-        getText: (flags) => {
-          const intro = flags.ch5 === "scouts_trade"
-            ? "Felderítőink megerősítették: a Kárpát-medence gazdag, és nincs ott erős ellenállás."
-            : "A hadjáratokból már jól tudjuk: a Kárpát-medence gazdag, és jól védhető vidék.";
-          return `${intro} A bizánciak a bolgárok ellen hívnak minket harcba. Ha a sereg elvonul, a bolgárok a [[besenyőkkel|besenyok]] összefogva megtámadhatják az otthon maradt családokat.`;
-        },
-        historyTruth: "Elfogadták a bizánci szövetséget, ami után a bolgárok és a besenyők két tűz közé fogták őket.",
+        getText: () =>
+          "A [[Kárpát-medence|honfoglalas]] dús legelői és hegykoszorúja tökéletes védelmet nyújtanának. Korábbi hadjáratainkból már ismerjük a vidéket, de a határ közelében szomszédos népek élnek. Hogyan készülsz az átkelésre?",
+        historyTruth: "Felderítéssel és óvatos diplomáciával készítették elő a bevonulást a Kárpát-medencébe.",
         choices: [
           {
-            id: "c6_byz",
-            flagValue: "byzantine_trap",
-            label: "Elfogadjuk a bizánci szövetséget a bolgárok ellen a nagy fizetség reményében.",
-            historical: true,
-            deltas: { nyaj: -20, harcos: -15, osszetartas: 5 },
-            outcome: "Két tűz közé kerültünk! Az Al-Dunánál vereséget szenvedtünk, a [[besenyők|besenyok]] pedig elhajtották a nyáj nagy részét – a bajban csak az összetartásunk mentett meg.",
-            fact: "Kr. u. 895-ben pontosan ez történt: a bizánci szövetség után a bolgárok és besenyők két oldalról támadtak, így megindult a [[honfoglalás|honfoglalas]]."
-          },
-          {
             id: "c6_guard",
-            flagValue: "stay_guard",
-            label: "Nem avatkozunk a háborúba: megvédjük a szállásokat, és felkészülve indulunk nyugatra.",
-            historical: false,
-            deltas: { nyaj: -5, harcos: 0, osszetartas: 5 },
-            outcome: "Elkerültük a csapdát! A sietős indulásnál maradt csak el pár jószág, de a családok és a sereg sértetlenek maradtak.",
-            fact: "A valóságban a magyarok elvállalták a bizánci szövetséget a bolgárok ellen, ami a [[besenyő|besenyok]] támadáshoz vezetett."
+            flagValue: "peace_neighbors",
+            label: "Gyors felderítőkkel feltérképezzük a hágókat, és csak a biztos átkelést készítjük elő.",
+            historical: true,
+            deltas: { nyaj: 5, harcosok: 5, osszetartas: 5 },
+            outcome: "A felderítők pontos hírekkel tértek vissza a hágókról és a legelőkről. Felkészülten állunk a Kárpátok kapujában!",
+            fact: "A honfoglalás nem véletlen menekülés volt: a magyarok korábbi szövetséges hadjárataik során már jól megismerték a Kárpát-medencét."
           },
           {
-            id: "c6_peace",
-            flagValue: "bulgar_peace",
-            label: "Állatokat adunk ajándékba a bolgároknak a békéért, hogy ne hívják ránk a besenyőket.",
+            id: "c6_blind",
+            flagValue: "no_scouts",
+            label: "Nem pazarolunk időt felderítésre: pihenünk pár napot, és vaktában indulunk a hegyekbe.",
             historical: false,
-            deltas: { nyaj: -10, harcos: 0, osszetartas: -5 },
-            outcome: "A békéért adott jószág fájó áldozat volt néhány törzsfőnek, de békén hagyták a szállásainkat – sőt a déli határnál is biztonságban kelhetünk át!",
-            fact: "A valóságban a magyarok és a bolgárok ellenségként csaptak össze, ezért szövetkeztek a bolgárok a besenyőkkel."
+            deltas: { nyaj: -10, harcosok: -10, osszetartas: -5 },
+            outcome: "A felkészületlen előőrs eltévedt a hegyi szurdokokban, több ló és harcos megsérült a meredek utakon.",
+            fact: "A Kárpátok hágóinak pontos ismerete kulcsfontosságú volt egy több százezres nép és nyájai átkeléséhez."
+          },
+          {
+            id: "c6_provoke",
+            flagValue: "provoke_all",
+            label: "Minden környező fejedelmet egyszerre megtámadunk, hogy félelemmel nyissuk meg az utat.",
+            historical: false,
+            deltas: { nyaj: -5, harcosok: -20, osszetartas: -10 },
+            outcome: "Feleslegesen vontuk magunkra a szomszédok haragját: megfogyatkozott sereggel érünk a hágókhoz.",
+            fact: "[[Árpád|arpad]] bölcs diplomáciával kerülte el, hogy minden szomszéddal egyszerre kelljen harcolnia."
           }
         ]
       },
@@ -1387,62 +1529,185 @@
         id: 7,
         type: "map",
         flagKey: "ch7",
-        routeStop: 4,
+        routeStop: 3,
         badge: "7. fejezet • Mini-feladat (Térkép)",
-        title: "Átkelés a Kárpátokon",
-        illus: "ch8",
-        getText: (flags) => {
-          let intro = "A besenyő támadás után nincs visszaút: Kr. u. 895-ben [[Árpád|arpad]] és [[Kurszán|kurszan]] vezetésével megindul a [[honfoglalás|honfoglalas]]!";
-          if (flags.ch6 === "stay_guard") {
-            intro = "Sértetlen nyájjal és pihent sereggel indulunk: [[Árpád|arpad]] és [[Kurszán|kurszan]] jelére megkezdődik a [[honfoglalás|honfoglalas]]!";
-          } else if (flags.ch6 === "bulgar_peace") {
-            intro = "A bolgárokkal kötött béke időt adott: rendezett sorokban indulunk át a Kárpátokon az új hazába!";
-          }
-          return `${intro} Válaszd ki a térképen vagy az alábbi gombokkal, merre vezeted át a népet!`;
-        },
-        fact: "Kr. u. 895-ben [[Árpád|arpad]] és [[Kurszán|kurszan]] vezetésével több irányból – főként a [[Vereckei-hágón|vereckei_hago]] – keltek át a Kárpátokon, és először a Felső-Tisza vidékén és Erdélyben pihentek meg.",
-        historyTruth: "Főként a Vereckei-hágón keltek át a Felső-Tisza vidékére."
+        title: "Átkelés a Kárpátokon (895)",
+        illus: "ch6",
+        getText: () =>
+          "Elérkeztünk a történelmi pillanathoz! A Kárpátok hegykoszorúja mögött vár az új haza. Válaszd ki a térképen vagy az alábbi gombokkal, melyik útvonalon vezeted be népedet!",
+        fact: "895-ben [[Árpád|arpad]] vezetésével a magyar főerők a [[Vereckei-hágón|vereckei_hago]] át érkeztek a Felső-Tisza vidékére, majd néhány év alatt az egész Kárpát-medencét birtokba vették.",
+        historyTruth: "Árpád főerői a Vereckei-hágón át vonultak be a Kárpát-medencébe."
       },
       {
         id: 8,
         type: "choice",
         flagKey: "ch8",
         routeStop: 4,
-        badge: "8. fejezet • Kárpát-medence (900–907)",
-        title: "Megtelepedés és az új haza védelme",
+        badge: "8. fejezet • A pozsonyi csata (907)",
+        title: "Az új haza megvédése",
         illus: "ch8",
         getText: (flags) => {
-          let intro = "A Felső-Tiszától kiindulva birtokba vettük a Dunától keletre fekvő síkságot, majd Kr. u. 900-ban a Dunántúlt is.";
-          if (flags.ch7 === "erdely") {
-            intro = "Erdély völgyeiből leereszkedve elfoglaltuk az Alföldet, majd Kr. u. 900-ban a Dunántúlt is.";
-          } else if (flags.ch7 === "alduna") {
-            intro = "Délről felvonulva birtokba vettük az Alföldet, majd Kr. u. 900-ban átkeltünk a Dunántúlra is.";
-          }
-          return `${intro} A [[törzsek|torzs]] sík, folyóparti helyeken telepednek le. Kr. u. 907-ben azonban erős bajor sereg támad ránk Pozsonynál, hogy kiűzzön minket.`;
+          const intro = flags.ch4 === "seven_chiefs"
+            ? "Bár közös fejedelem híján nehezebb az összehangolt védekezés, a törzsek végül felsorakoztak."
+            : "A törzsek már berendezkedtek az új hazában, de 907-ben hatalmas bajor sereg támad ránk Pozsonynál, hogy kiűzze a magyarokat!";
+          return `${intro} Milyen harcmodorral véded meg a [[honfoglalás|honfoglalas]] eredményét?`;
         },
-        historyTruth: "Közösen kiálltak, és a 907-es pozsonyi csatában megvédték az egész Kárpát-medencét.",
+        historyTruth: "907-ben a pozsonyi csatában lovas cseltaktikával döntő győzelmet arattak a bajor sereg felett.",
         choices: [
           {
-            id: "c8_pozsony",
-            flagValue: "pozsony_win",
-            label: "Minden törzs összefog, és megvívjuk a pozsonyi csatát az egész hazáért.",
+            id: "c8_feint",
+            flagValue: "pozsony_feint",
+            label: "Színlelt meneküléssel csapdába csaljuk a nehézpáncélos bajorokat, majd nyílzáporral csapunk le rájuk.",
             historical: true,
-            deltas: { nyaj: 10, harcos: -15, osszetartas: 10 },
-            outcome: "Kemény harcban több bátor harcosunk elesett, de fényes győzelmet arattunk! Az [[Enns|enns]] folyóig biztosítottuk a gazdag Kárpát-medencét.",
-            fact: "A [[honfoglalás|honfoglalas]] a Kr. u. 907-es győztes [[pozsonyi csatával|pozsonyi_csata]] zárult le; a magyarok az [[Enns|enns]] folyóig terjesztették ki hatalmukat, Árpád törzse pedig a Dunántúl északi részén telepedett le."
+            getDeltas: (flags) => ({
+              nyaj: 0,
+              harcosok: flags && flags.ch4 === "seven_chiefs" ? -20 : -12,
+              osszetartas: 15
+            }),
+            deltas: { nyaj: 0, harcosok: -12, osszetartas: 15 },
+            getOutcome: (flags) => (flags && flags.ch4 === "seven_chiefs")
+              ? "Győztünk a [[pozsonyi csatában|pozsonyi_csata]]! Mivel korábban nem választottunk közös fejedelmet, lassabban hangoltuk össze a törzseket és több harcosunk esett el – de az új haza megmaradt!"
+              : "Fényes győzelem a [[pozsonyi csatában|pozsonyi_csata]]! A lovas [[cseltaktika|cseltaktika]] megtörte a bajor sereget – a magyarok örökre megvetették lábukat a Kárpát-medencében!",
+            outcome: "Fényes győzelem a [[pozsonyi csatában|pozsonyi_csata]]! A lovas [[cseltaktika|cseltaktika]] megtörte a bajor sereget – a magyarok örökre megvetették lábukat a Kárpát-medencében!",
+            fact: "907-ben a [[pozsonyi csatában|pozsonyi_csata]] a magyarok megsemmisítették a támadó bajor sereget. Ez a győzelem biztosította évszázadokra a Kárpát-medence birtoklását."
           },
           {
-            id: "c8_danube",
-            flagValue: "danube_border",
-            label: "Elkerüljük a nagy csatát: feladjuk a Dunántúlt, és a Duna keleti partján védjük az Alföldet.",
+            id: "c8_frontal",
+            flagValue: "pozsony_frontal",
+            label: "Szemből, közelharcban rohanjuk meg a nehézpáncélos bajor lovagok zárt sorait.",
             historical: false,
-            deltas: { nyaj: -5, harcos: 0, osszetartas: -20 },
-            outcome: "A seregünk megmaradt, de elveszítettük a dunántúli legelőket, és sok törzsfő csalódottan fogadta a visszavonulást.",
-            fact: "A valóságban a magyarok nem adták fel a Dunántúlt: Kr. u. 907-ben a [[pozsonyi csatában|pozsonyi_csata]] legyőzték a támadókat, így az egész Kárpát-medence a kezükbe került."
+            deltas: { nyaj: -5, harcosok: -28, osszetartas: -10 },
+            outcome: "A nehézpáncélosok ellen a frontális roham borzalmas árat követelt: alig maradt harcosunk a végső kitartáshoz!",
+            fact: "A magyar könnyűlovasság ereje a gyorsaságban, a [[visszacsapó íjban|visszacsapo_ij]] és a [[cseltaktikában|cseltaktika]] rejlett, nem a nehéz közelharcban."
+          },
+          {
+            id: "c8_retreat",
+            flagValue: "pozsony_retreat",
+            label: "Feladjuk a Dunántúlt, és visszavonulunk a Tisza mögé, hogy elkerüljük a nagy csatát.",
+            historical: false,
+            deltas: { nyaj: -15, harcosok: 5, osszetartas: -25 },
+            outcome: "Megkímélted a sereget, de a nyugati legelők elvesztek, a törzsek között pedig keserű vita tört ki a meghátrálás miatt.",
+            fact: "A valóságban a magyarok határozott győzelemmel védték meg az egész Kárpát-medencét 907-ben."
           }
         ]
       }
     ];
+
+    // 24 EGYEDI BUKÁS-BEFEJEZÉS (8 fejezet × 3 erőforrás)
+    const FAIL_ENDINGS = {
+      1: {
+        nyaj: {
+          title: "🐎 Elfogyott a nyáj Magna Hungariánál",
+          story: "Már az indulás előtt elpusztultak az állatok. Élelem és hátasok nélkül a törzsek nem tudtak útnak indulni a sztyeppén."
+        },
+        harcosok: {
+          title: "🏹 Védtelen törzsek az Urálnál",
+          story: "A felesleges harcokban odavesztek a legjobb lovasok. A szomszédos népek elnyomták a védtelenül maradt magyar törzseket."
+        },
+        osszetartas: {
+          title: "🤝 Széthúzó nemzetségek",
+          story: "A nemzetségek összevesztek és külön irányba indultak el. A magyar nép már a keleti síkságon szétszóródott."
+        }
+      },
+      2: {
+        nyaj: {
+          title: "🐎 Elakadt szekerek a sztyeppén",
+          story: "A rossz felszerelés és a hiányzó nyáj miatt a vándorlás hamar elakadt. A törzsek kénytelenek voltak visszafordulni."
+        },
+        harcosok: {
+          title: "🏹 Fegyvertelen vándorok",
+          story: "Megfelelő lovas fegyverek nélkül a törzs nem tudta megvédeni magát az útközbeni portyázóktól."
+        },
+        osszetartas: {
+          title: "🤝 Elégedetlen vándorok",
+          story: "A nehézkes pakolás és a hiányzó jurták miatt a családok fellázadtak a törzsfő vezetése ellen."
+        }
+      },
+      3: {
+        nyaj: {
+          title: "🐎 Kiüresedett legelők Levédiában",
+          story: "A súlyos kazár adó és a veszteségek felemésztették a nyájat. Jószág nélkül a nép éhínségbe süllyedt."
+        },
+        harcosok: {
+          title: "🏹 Vereség a Kazár Birodalomtól",
+          story: "A kazár hadsereg szétverte a megfogyatkozott magyar lovasságot. A törzsek a kazárok fennhatósága alá kerültek."
+        },
+        osszetartas: {
+          title: "🤝 A törzsek elpártolása",
+          story: "A megalázó döntések miatt több törzs elszakadt a szövetségtől, így sosem indult meg együtt a honfoglalás."
+        }
+      },
+      4: {
+        nyaj: {
+          title: "🐎 Ínség Etelközben",
+          story: "A belső zavarokban elhanyagolták a nyájakat, a téli fagy pedig elvitte a maradék állományt is."
+        },
+        harcosok: {
+          title: "🏹 Szétesett haderő Etelközben",
+          story: "Közös vezetés és elég harcos nélkül az etelközi szállások könnyű zsákmányai lettek a szomszédos népeknek."
+        },
+        osszetartas: {
+          title: "🤝 Meghiúsult vérszerződés",
+          story: "A hét törzsfő nem tudott megegyezni. Egységes szövetség és fejedelem nélkül a magyar törzsek külön utakon tűntek el a történelemből."
+        }
+      },
+      5: {
+        nyaj: {
+          title: "🐎 A besenyők elvitték a nyájakat",
+          story: "A váratlan etelközi rajtaütésben minden állomány odaveszett. A megmaradt családok nem tudtak átkelni a Kárpátokon."
+        },
+        harcosok: {
+          title: "🏹 Az etelközi katasztrófa",
+          story: "A besenyők és bolgárok kettős támadásában elestek a magyar harcosok. A honfoglalásra már nem maradt haderő."
+        },
+        osszetartas: {
+          title: "🤝 Pánik és szétszóródás",
+          story: "A besenyő vészben eluralkodott a pánik: a törzsek egymást hátrahagyva, szétszórt csoportokban menekültek szét."
+        }
+      },
+      6: {
+        nyaj: {
+          title: "🐎 Elveszett jószág a hegyek lábánál",
+          story: "A rosszul előkészített vonulásban elfogyott a nyáj, így a nép már a Kárpátok lábánál kimerült."
+        },
+        harcosok: {
+          title: "🏹 Felesleges harcok a határ előtt",
+          story: "A szomszédokkal vívott kimerítő csatákban odaveszett a sereg, még mielőtt átkelhettünk volna a Kárpátokon."
+        },
+        osszetartas: {
+          title: "🤝 Megingott bizalom a kapuban",
+          story: "A törzsfők elvesztették hitüket a közös útban, és megtagadták az átkelést a hegyeken."
+        }
+      },
+      7: {
+        nyaj: {
+          title: "🐎 A Kárpátok elnyelték a nyájat",
+          story: "A rosszul választott átkelési útvonalon odavesztek az állatok és szekerek. Megélhetés nélkül nem sikerült letelepedni."
+        },
+        harcosok: {
+          title: "🏹 Végzetes csata az Al-Dunánál",
+          story: "A bolgárok és a nehéz terep felőrölték a magyar harcosokat: a főerők sosem jutottak be a Kárpát-medencébe."
+        },
+        osszetartas: {
+          title: "🤝 Szétszakadt törzsek a hágókon",
+          story: "A rossz irányítás miatt a törzsek elszakadtak egymástól a hegyek között, és az egységes honfoglalás meghiúsult."
+        }
+      },
+      8: {
+        nyaj: {
+          title: "🐎 Elveszett az új haza gazdagsága",
+          story: "A meghátrálás és a pusztítás elvette a legelőket és nyájakat. Az újonnan szerzett szállások elnéptelenedtek."
+        },
+        harcosok: {
+          title: "🏹 Vereség Pozsonynál (907)",
+          story: "A bajor nehézlovasság szétverte a megfogyatkozott magyar sereget. A magyarokat kiszorították a Kárpát-medencéből."
+        },
+        osszetartas: {
+          title: "🤝 Széthullott szövetség az új hazában",
+          story: "A döntő próbatételnél a törzsek nem tartottak össze, így nem sikerült megtartani a Kárpát-medencét."
+        }
+      }
+    };
 
     /* ==========================================================================
        2. WEB AUDIO API – ALAPBÓL NÉMÍTOTT JELZŐHANGOK
@@ -1506,7 +1771,7 @@
     }
 
     /* ==========================================================================
-       3. FISHER–YATES KEVERÉS, ÁLLAPOTKEZELÉS ÉS VERZIÓZOTT MENTÉS (v5)
+       3. FISHER–YATES KEVERÉS, ÁLLAPOTKEZELÉS ÉS MENTÉS
        ========================================================================== */
     const SAVE_KEY = "honfoglalas_v5_state";
     const SNI_KEY = "honfoglalas_v5_sni";
@@ -1536,12 +1801,12 @@
 
     function createFreshState() {
       return {
-        version: 5,
+        version: 6,
         screen: "start", // start | chapter | feedback | deadend | victory
-        playerName: "Ifjú Törzsfő",
+        playerName: "Honfoglaló Törzsfő",
         tribeId: null,
         chapterIndex: 0,
-        stats: { nyaj: 45, harcos: 40, osszetartas: 40 },
+        stats: { nyaj: 45, harcosok: 45, osszetartas: 40 },
         flags: {},
         log: [],
         shuffledOrders: buildShuffledOrders(),
@@ -1578,7 +1843,7 @@
         const parsed = JSON.parse(raw);
         if (
           parsed &&
-          parsed.version === 5 &&
+          parsed.version === 6 &&
           parsed.stats &&
           typeof parsed.stats.nyaj === "number" &&
           typeof parsed.chapterIndex === "number" &&
@@ -1588,7 +1853,6 @@
           if (!parsed.flags || typeof parsed.flags !== "object") parsed.flags = {};
           if (typeof parsed.abilityUsed !== "boolean") parsed.abilityUsed = false;
           if (!parsed.activeHint) parsed.activeHint = null;
-          if (typeof parsed.failedChapterId === "undefined") parsed.failedChapterId = null;
           return parsed;
         }
       } catch (e) {}
@@ -1599,28 +1863,39 @@
       return TRIBES.find(t => t.id === state.tribeId) || TRIBES[1];
     }
 
-    // Aktív törzsi tanács / felderítés kiszámítása egy döntéses vagy térképes fejezethez
+    /* ==========================================================================
+       4. TÖRZSI KÉPESSÉGEK ÉS SZÓSZEDET-PARSER
+       ========================================================================== */
+    const STAT_META = {
+      nyaj: { label: "Nyáj", emoji: "🐎" },
+      harcosok: { label: "Harcosok", emoji: "🏹" },
+      osszetartas: { label: "Összetartás", emoji: "🤝" }
+    };
+
     function computeTribeHint(ch, abilityType) {
       let candidates = [];
       if (ch.type === "choice") {
-        candidates = ch.choices.map(c => ({
-          id: c.id,
-          historical: c.historical,
-          net: (c.deltas.nyaj || 0) + (c.deltas.harcos || 0) + (c.deltas.osszetartas || 0)
-        }));
+        candidates = ch.choices.map(c => {
+          const d = typeof c.getDeltas === "function" ? c.getDeltas(state.flags) : c.deltas;
+          return {
+            id: c.id,
+            historical: c.historical,
+            net: (d.nyaj || 0) + (d.harcosok || 0) + (d.osszetartas || 0)
+          };
+        });
       } else if (ch.type === "map") {
         candidates = MAP_ROUTES.map(r => {
           const d = r.getResult(state.flags).deltas;
           return {
             id: r.id,
             historical: r.historical,
-            net: (d.nyaj || 0) + (d.harcos || 0) + (d.osszetartas || 0)
+            net: (d.nyaj || 0) + (d.harcosok || 0) + (d.osszetartas || 0)
           };
         });
       }
       if (candidates.length === 0) return null;
 
-      if (abilityType === "active_scout") {
+      if (abilityType === "active_spy") {
         const worst = candidates.reduce((a, b) => (b.net < a.net ? b : a), candidates[0]);
         if (worst.net <= -10) {
           return {
@@ -1628,7 +1903,7 @@
             optionId: worst.id,
             kind: "danger",
             banner: "🔭 Nyék felderítők jelentése: nagy veszélyt szúrtak ki! A pirossal jelölt döntés súlyos veszteséggel jár.",
-            tag: "⚠️ Felderítők figyelmeztetése: nagy veszteség várható!"
+            tag: "⚠️ Felderítők figyelmeztetése: súlyos veszteség várható!"
           };
         }
         const best = candidates.reduce((a, b) => (b.net > a.net || (b.net === a.net && b.historical) ? b : a), candidates[0]);
@@ -1636,19 +1911,19 @@
           chapterId: ch.id,
           optionId: best.id,
           kind: "good",
-          banner: "🔭 Nyék felderítők jelentése: itt egyik út sem halálos csapda, a legbiztonságosabb utat zölddel jelölték.",
-          tag: "🔭 Felderítők ajánlása: legkisebb kockázatú út"
+          banner: "🔭 Nyék felderítők jelentése: itt nincs halálos csapda, a legbiztonságosabb utat zölddel jelölték.",
+          tag: "🔭 Felderítők ajánlása: biztos döntés"
         };
       }
 
-      if (abilityType === "active_taltos") {
+      if (abilityType === "active_oracle") {
         const best = candidates.reduce((a, b) => (b.net > a.net || (b.net === a.net && b.historical) ? b : a), candidates[0]);
         return {
           chapterId: ch.id,
           optionId: best.id,
           kind: "good",
-          banner: "🥁 A [[táltos|taltos]] dobolással megidézte az ősök szellemét, és megmutatta a legbölcsebb utat!",
-          tag: "🥁 A táltos tanácsa: ez az út segíti legjobban a népedet!"
+          banner: "🔥 A Kürtgyarmat táltosa megidézte az ősök bölcsességét: a zölddel jelölt döntés vezeti legjobban a törzseket!",
+          tag: "🔥 Táltos jóslat: ez a legjobb út!"
         };
       }
       return null;
@@ -1656,31 +1931,33 @@
 
     function renderActiveAbilityHtml(ch) {
       const tribe = getCurrentTribe();
-      if (
-        tribe.abilityType !== "active_scout" &&
-        tribe.abilityType !== "active_taltos" &&
-        tribe.abilityType !== "active_counsel"
-      ) {
-        return "";
-      }
+      const isHintAbility = tribe.abilityType === "active_oracle" || tribe.abilityType === "active_spy";
+      const isCounselAbility = tribe.abilityType === "active_counsel";
+
       if (state.activeHint && state.activeHint.chapterId === ch.id) {
-        const boxClass = state.activeHint.kind === "counsel" ? "tribe-trigger-box" : "hint-banner";
-        return `<div class="${boxClass}">${formatRichText(state.activeHint.banner)}</div>`;
+        return `<div class="hint-banner">${formatRichText(state.activeHint.banner)}</div>`;
       }
       if (state.abilityUsed) {
         return "";
       }
-      let btnText = "🔭 Nyék felderítők kiküldése (1× használható a játékban)";
-      if (tribe.abilityType === "active_taltos") {
-        btnText = "🥁 Táltos tanácsának kérése (1× használható a játékban)";
-      } else if (tribe.abilityType === "active_counsel") {
-        btnText = "🧠 Jenő bölcs tanácsa: a leggyengébb erőforrás erősítése (1× használható)";
+      if (isHintAbility && (ch.type === "choice" || ch.type === "map")) {
+        const btnText = tribe.abilityType === "active_oracle"
+          ? "🔥 Táltos jóslat kérése (1× használható a játékban)"
+          : "🔭 Nyék felderítők kiküldése (1× használható a játékban)";
+        return `
+          <div class="ability-bar">
+            <button type="button" id="btn-use-ability" class="ability-btn">${btnText}</button>
+          </div>
+        `;
       }
-      return `
-        <div class="ability-bar">
-          <button type="button" id="btn-use-ability" class="ability-btn">${btnText}</button>
-        </div>
-      `;
+      if (isCounselAbility) {
+        return `
+          <div class="ability-bar">
+            <button type="button" id="btn-use-ability" class="ability-btn">🧠 Jenő bölcs tanácsa: +12 a leggyengébb erőforrásnak (1× használható)</button>
+          </div>
+        `;
+      }
+      return "";
     }
 
     function bindActiveAbilityBtn(ch) {
@@ -1693,14 +1970,14 @@
         state.abilityUsed = true;
 
         if (tribe.abilityType === "active_counsel") {
-          const lowestKey = Object.keys(STAT_META)
+          const weakestKey = Object.keys(STAT_META)
             .sort((a, b) => state.stats[a] - state.stats[b])[0];
-          state.stats[lowestKey] = clampStat(state.stats[lowestKey] + 12);
+          state.stats[weakestKey] = clampStat(state.stats[weakestKey] + 12);
           state.activeHint = {
             chapterId: ch.id,
             optionId: null,
-            kind: "counsel",
-            banner: `🧠 Jenő bölcs tanácsadói megszervezték a tartalékokat és bátorították a népet (+12 ${STAT_META[lowestKey].emoji} ${STAT_META[lowestKey].label}).`
+            kind: "boost",
+            banner: `🧠 Jenő bölcs tanácsa aktiválódott! Megerősödött a leggyengébb támaszod (+12 ${STAT_META[weakestKey].emoji} ${STAT_META[weakestKey].label}).`
           };
         } else {
           state.activeHint = computeTribeHint(ch, tribe.abilityType);
@@ -1711,9 +1988,6 @@
       });
     }
 
-    /* ==========================================================================
-       4. BIZTONSÁGOS SZÓSZEDET-PARSER: [[megjelenő szó|kulcs]]
-       ========================================================================== */
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -1733,23 +2007,17 @@
     }
 
     /* ==========================================================================
-       5. HUD: 3 ERŐFORRÁS + 5 ÁLLOMÁSOS SVG ÚTVONALTÉRKÉP
+       5. HUD: 3 ERŐFORRÁS (NYÁJ, HARCOSOK, ÖSSZETARTÁS) + 5 ÁLLOMÁSOS ÚTVONAL
        ========================================================================== */
     const hudGamePart = document.getElementById("hud-game-part");
     const mainArea = document.getElementById("main-area");
 
-    const STAT_META = {
-      nyaj: { label: "Nyáj", emoji: "🐎" },
-      harcos: { label: "Harcosok", emoji: "🏹" },
-      osszetartas: { label: "Összetartás", emoji: "🤝" }
-    };
-
     const ROUTE_STOPS = [
-      { short: "Őshaza", x: 38 },
-      { short: "Magna H.", x: 118 },
-      { short: "Levédia", x: 198 },
-      { short: "Etelköz", x: 278 },
-      { short: "Kárpát-m.", x: 358 }
+      { short: "Magna H.", x: 38 },
+      { short: "Levédia", x: 118 },
+      { short: "Etelköz", x: 198 },
+      { short: "Verecke", x: 278 },
+      { short: "Új Haza", x: 358 }
     ];
 
     function renderHUD() {
@@ -1787,13 +2055,13 @@
       const nodesSvg = ROUTE_STOPS.map((stop, idx) => {
         const isDone = idx < currentStop;
         const isCurr = idx === currentStop;
-        const fill = isCurr ? "#8b1e24" : (isDone ? "#2d5a3c" : "#d5c4a3");
+        const fill = isCurr ? "#8b1e24" : (isDone ? "#2b593b" : "#d4c3a3");
         const r = isCurr ? 7.5 : 5.5;
         const textFill = isCurr ? "#8b1e24" : "#5c493d";
         const weight = isCurr ? "700" : "600";
         return `
           ${isCurr ? `<circle cx="${stop.x}" cy="15" r="11" fill="#8b1e24" opacity="0.18"/>` : ""}
-          <circle cx="${stop.x}" cy="15" r="${r}" fill="${fill}" stroke="#f8f3e8" stroke-width="1.5"/>
+          <circle cx="${stop.x}" cy="15" r="${r}" fill="${fill}" stroke="#fbf7ee" stroke-width="1.5"/>
           <text x="${stop.x}" y="34" text-anchor="middle" font-size="9.5" font-weight="${weight}" fill="${textFill}">${stop.short}</text>
         `;
       }).join("");
@@ -1801,9 +2069,9 @@
       hudGamePart.innerHTML = `
         <div class="stats-row">${statsHtml}</div>
         <div class="route-svg-wrap">
-          <svg viewBox="0 0 396 40" role="img" aria-label="Vándorlás útvonala: Őshaza, Magna Hungaria, Levédia, Etelköz, Kárpát-medence">
-            <line x1="38" y1="15" x2="358" y2="15" stroke="#d5c4a3" stroke-width="3.5" stroke-linecap="round"/>
-            <line x1="38" y1="15" x2="${activeLineX}" y2="15" stroke="#2d5a3c" stroke-width="3.5" stroke-linecap="round"/>
+          <svg viewBox="0 0 396 40" role="img" aria-label="Vándorlás állomásai: Magna Hungaria, Levédia, Etelköz, Verecke, Új Haza">
+            <line x1="38" y1="15" x2="358" y2="15" stroke="#d4c3a3" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="38" y1="15" x2="${activeLineX}" y2="15" stroke="#2b593b" stroke-width="3.5" stroke-linecap="round"/>
             ${nodesSvg}
           </svg>
         </div>
@@ -1820,7 +2088,7 @@
       if (state.screen === "start") renderStart();
       else if (state.screen === "chapter") renderChapter();
       else if (state.screen === "feedback") renderFeedback();
-      else if (state.screen === "deadend") renderDeadEnd();
+      else if (state.screen === "deadend") renderFailEnding();
       else if (state.screen === "victory") renderVictory();
 
       bindGlossaryClicks();
@@ -1837,13 +2105,13 @@
 
       const tribesHtml = TRIBES.map(t => `
         <button type="button" class="tribe-btn" data-tribe="${t.id}">
-          <span class="tribe-name">${t.name} törzs</span>
+          <span class="tribe-name">${t.name}</span>
           <span class="tribe-desc">${t.desc}</span>
         </button>
       `).join("");
 
       mainArea.innerHTML = `
-        <div class="scene-illus decor-only">${ILLUSTRATIONS.start}</div>
+        <div class="scene-illus decor-only">${renderIllusHtml("start")}</div>
         <span class="chapter-badge">5. osztály • Történelmi döntésjáték</span>
         <h1 class="scene-title">Út az Új Hazába – Honfoglaló Törzsfő</h1>
         <div class="story-card">
@@ -1856,7 +2124,7 @@
         <label for="player-name-input" style="font-weight:700; font-size:0.9rem; display:block; margin-bottom:5px;">
           Neved a zárókártyához (nem kötelező):
         </label>
-        <input id="player-name-input" class="input-box" type="text" maxlength="24" placeholder="Pl. Bence vagy Anna" value="${state.playerName === "Ifjú Törzsfő" ? "" : escapeHtml(state.playerName)}" />
+        <input id="player-name-input" class="input-box" type="text" maxlength="24" placeholder="Pl. Bence vagy Anna" value="${state.playerName === "Honfoglaló Törzsfő" ? "" : escapeHtml(state.playerName)}" />
 
         <h2 style="font-size:1.05rem; margin-bottom:8px;">Válassz egyet a 7 magyar törzs közül (mindegyik egyedi erősséggel bír):</h2>
         <div class="choices-col">${tribesHtml}</div>
@@ -1878,7 +2146,7 @@
           const tribe = TRIBES.find(t => t.id === tribeId) || TRIBES[1];
 
           state = createFreshState();
-          state.playerName = nameInput || "Ifjú Törzsfő";
+          state.playerName = nameInput || "Honfoglaló Törzsfő";
           state.tribeId = tribeId;
           if (tribe.startBonus) {
             state.stats[tribe.startBonus.stat] = clampStat(
@@ -1928,7 +2196,7 @@
         }).join("");
 
         mainArea.innerHTML = `
-          <div class="scene-illus decor-only">${ILLUSTRATIONS[ch.illus]}</div>
+          <div class="scene-illus decor-only">${renderIllusHtml(ch.illus)}</div>
           <span class="chapter-badge">${ch.badge}</span>
           <h2 class="scene-title">${ch.title}</h2>
           <div class="glossary-tip">💡 Tipp: a színes, félkövér szavakra koppintva elolvashatod a jelentésüket.</div>
@@ -1944,12 +2212,14 @@
             const cId = btn.getAttribute("data-choice-id");
             const c = ch.choices.find(x => x.id === cId);
             if (!c) return;
+            const deltas = typeof c.getDeltas === "function" ? c.getDeltas(state.flags) : c.deltas;
+            const outcome = typeof c.getOutcome === "function" ? c.getOutcome(state.flags) : c.outcome;
             applyOutcomeAndAdvance(ch, {
               flagValue: c.flagValue,
               choiceLabel: c.label,
               historical: c.historical,
-              deltas: c.deltas,
-              outcome: c.outcome,
+              deltas,
+              outcome,
               fact: c.fact,
               extraHtml: ""
             });
@@ -1962,7 +2232,7 @@
       }
     }
 
-    // 2. FEJEZET – MINI-FELADAT 1: PAKOLÁS (6 MEGKEVERT TÁRGY, ÖSSZEADÓDÓ HATÁSOK)
+    // 2. FEJEZET – MINI-FELADAT 1: PAKOLÁS A VÁNDORÚTRA (3 / 6)
     function renderPackMiniGame(ch) {
       const orderKey = "ch_" + ch.id;
       if (!state.shuffledOrders[orderKey]) {
@@ -1976,18 +2246,20 @@
       const itemsHtml = orderedItems.map(item => {
         const isSel = selectedPackIds.includes(item.id);
         return `
-          <button type="button" class="pack-item ${isSel ? "selected" : ""}" data-pack="${item.id}">
-            <span class="pack-item-emoji">${item.emoji}</span>
-            <span class="pack-item-name">${escapeHtml(item.plainName)}</span>
+          <button type="button" class="pack-card ${isSel ? "selected" : ""}" data-pack="${item.id}" aria-pressed="${isSel}">
+            <span class="pack-emoji">${item.emoji}</span>
+            <span class="pack-name">${escapeHtml(item.name)}</span>
+            <span class="pack-sub">${escapeHtml(item.sub)}</span>
           </button>
         `;
       }).join("");
 
       mainArea.innerHTML = `
-        <div class="scene-illus decor-only">${ILLUSTRATIONS.ch2}</div>
+        <div class="scene-illus decor-only">${renderIllusHtml("ch2")}</div>
         <span class="chapter-badge">${ch.badge}</span>
         <h2 class="scene-title">${ch.title}</h2>
         <div class="story-card"><p>${formatRichText(ch.getText(state.flags))}</p></div>
+        ${renderActiveAbilityHtml(ch)}
 
         <p style="font-weight:700; font-size:0.92rem; text-align:center; margin-bottom:8px;">
           Kiválasztva: <span style="color:var(--pine);">${selectedPackIds.length} / 3</span>
@@ -1996,9 +2268,11 @@
         <div class="pack-grid">${itemsHtml}</div>
 
         <button type="button" id="btn-pack-submit" class="btn-primary" ${selectedPackIds.length !== 3 ? "disabled" : ""}>
-          Kész, induljunk!
+          ${selectedPackIds.length !== 3 ? `Válassz még ${3 - selectedPackIds.length} tárgyat!` : "Kész, induljunk!"}
         </button>
       `;
+
+      bindActiveAbilityBtn(ch);
 
       document.querySelectorAll("[data-pack]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -2008,6 +2282,9 @@
             selectedPackIds = selectedPackIds.filter(x => x !== id);
           } else if (selectedPackIds.length < 3) {
             selectedPackIds.push(id);
+          } else {
+            showToast("Legfeljebb 3 tárgyat választhatsz!");
+            return;
           }
           renderPackMiniGame(ch);
           bindGlossaryClicks();
@@ -2015,40 +2292,43 @@
       });
 
       document.getElementById("btn-pack-submit").addEventListener("click", () => {
-        const chosen = PACK_ITEMS.filter(i => selectedPackIds.includes(i.id));
-        const totalDeltas = { nyaj: 0, harcos: 0, osszetartas: 0 };
-        chosen.forEach(item => {
-          totalDeltas.nyaj += item.deltas.nyaj;
-          totalDeltas.harcos += item.deltas.harcos;
-          totalDeltas.osszetartas += item.deltas.osszetartas;
-        });
+        if (selectedPackIds.length !== 3) return;
+        let goodCount = 0;
+        const pickedObjs = selectedPackIds.map(id => PACK_ITEMS.find(p => p.id === id)).filter(Boolean);
+        const reviewHtml = pickedObjs.map(it => {
+          if (it.good) goodCount++;
+          return `
+            <div class="review-item ${it.good ? "review-ok" : "review-bad"}">
+              <strong>${it.good ? "✅" : "⚠️"} ${it.emoji} ${escapeHtml(it.name)}:</strong> ${escapeHtml(it.explain)}
+            </div>
+          `;
+        }).join("");
 
-        const isClassic = ["jurta", "fegyver", "tarsoly"].every(id => selectedPackIds.includes(id));
-        const goodCount = chosen.filter(i => i.good).length;
-        const outcome = goodCount === 3
-          ? "Remek felszerelést válogattál össze! A törzsed jól felkészülve indulhat tovább nyugat felé."
-          : "Néhány nehéz vagy törékeny holmi is a szekérre került, de a nép így is útnak indul.";
+        let deltas = { nyaj: -12, harcosok: -10, osszetartas: -10 };
+        let outcome = "Túl sok nehéz vagy törékeny holmit pakoltál fel – a szekerek lelassultak és a vándorút nehezebb lett.";
+        if (goodCount === 3) {
+          deltas = { nyaj: 8, harcosok: 8, osszetartas: 5 };
+          outcome = "Tökéletes felszerelés! A [[jurták|jurta]], a [[visszacsapó íjak|visszacsapo_ij]] és a nyáj biztosítják a gyors, sikeres vándorlást.";
+        } else if (goodCount === 2) {
+          deltas = { nyaj: 0, harcosok: 0, osszetartas: -5 };
+          outcome = "Egy felesleges teher lelassította a menetet, de a két jó választás segített továbbhaladni.";
+        }
 
-        const reviewHtml = `<div class="pack-review-list">` + chosen.map(item => `
-          <div class="pack-review-item ${item.good ? "pack-review-ok" : "pack-review-bad"}">
-            <strong>${item.good ? "✅" : "⚠️"} ${formatRichText(item.name)}:</strong> ${escapeHtml(item.reason)}
-          </div>
-        `).join("") + `</div>`;
-
+        const pickedNames = pickedObjs.map(it => it.name).join(", ");
         applyOutcomeAndAdvance(ch, {
-          flagValue: isClassic ? "classic_pack" : "custom_pack",
-          choiceLabel: chosen.map(c => c.plainName).join(", "),
-          historical: isClassic,
-          deltas: totalDeltas,
+          flagValue: goodCount === 3 ? "pack_perfect" : "pack_mixed",
+          choiceLabel: `Pakolás (${goodCount}/3 jó): ${pickedNames}`,
+          historical: goodCount === 3,
+          deltas,
           outcome,
           fact: ch.fact,
-          extraHtml: reviewHtml
+          extraHtml: `<div class="review-list">${reviewHtml}</div>`
         });
         selectedPackIds = [];
       });
     }
 
-    // 7. FEJEZET – MINI-FELADAT 2: ÁTKELÉS A KÁRPÁTOKON (TÉRKÉP + 3 MEGKEVERT GOMB)
+    // 7. FEJEZET – MINI-FELADAT 2: ÁTKELÉS A KÁRPÁTOKON (INTERAKTÍV TÉRKÉP)
     function renderMapMiniGame(ch) {
       const orderKey = "ch_" + ch.id;
       if (!state.shuffledOrders[orderKey]) {
@@ -2087,38 +2367,46 @@
         ${renderActiveAbilityHtml(ch)}
 
         <div class="map-container">
-          <svg viewBox="0 0 360 205" style="width:100%; height:auto; display:block;" role="img" aria-label="Kárpátok átkelési térkép">
-            <rect width="360" height="205" rx="10" fill="#efe6d4"/>
-            <ellipse cx="135" cy="112" rx="92" ry="60" fill="#b7d1a3" stroke="#7a9e65" stroke-width="2"/>
-            <text x="130" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#2d5a3c">KÁRPÁT-MEDENCE</text>
-            <text x="130" y="124" text-anchor="middle" font-size="9" font-weight="600" fill="#2d5a3c">(Felső-Tisza, Erdély)</text>
+          <svg viewBox="0 0 380 218" style="width:100%; height:auto; display:block;" role="img" aria-label="Kárpátok átkelési térkép">
+            <defs>
+              <linearGradient id="km-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F2E9D5"/><stop offset="100%" stop-color="#DFCFAF"/></linearGradient>
+              <linearGradient id="km-basin" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#B9D4A4"/><stop offset="100%" stop-color="#90B577"/></linearGradient>
+            </defs>
+            <rect width="380" height="218" rx="10" fill="url(#km-bg)"/>
+            <ellipse cx="142" cy="116" rx="98" ry="64" fill="url(#km-basin)" stroke="#6C9157" stroke-width="2"/>
+            <!-- Duna és Tisza jelzése -->
+            <path d="M98 76 Q116 112 110 162" stroke="#4D88AD" stroke-width="3.2" fill="none" opacity="0.75"/>
+            <path d="M162 72 Q156 116 146 164" stroke="#5A96BA" stroke-width="2.6" fill="none" opacity="0.75"/>
+            <text x="136" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#1F452C">KÁRPÁT-MEDENCE</text>
+            <text x="136" y="128" text-anchor="middle" font-size="9" font-weight="600" fill="#2B593B">(Felső-Tisza, Erdély)</text>
 
-            <path d="M72 48 Q182 18 242 80 Q268 138 205 174" fill="none" stroke="#827060" stroke-width="14" stroke-linecap="round" stroke-dasharray="2 12"/>
-            <path d="M72 48 Q182 18 242 80 Q268 138 205 174" fill="none" stroke="#5c493d" stroke-width="4" stroke-linecap="round"/>
-            <text x="314" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#8b1e24">ETELKÖZ</text>
+            <!-- Kárpátok hegykoszorúja -->
+            <path d="M74 52 Q188 20 254 84 Q282 144 214 182" fill="none" stroke="#8A7663" stroke-width="15" stroke-linecap="round" stroke-dasharray="2 12"/>
+            <path d="M74 52 Q188 20 254 84 Q282 144 214 182" fill="none" stroke="#5A483C" stroke-width="4" stroke-linecap="round"/>
+            <text x="330" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#8B1E24">ETELKÖZ</text>
 
             <!-- Vereckei-hágó (északkelet) -->
             <g class="map-route-btn" data-route-svg="verecke">
-              <path d="M292 88 Q232 32 192 44" fill="none" stroke="${selectedMapRouteId === 'verecke' ? '#2d5a3c' : '#b8860b'}" stroke-width="3.5" stroke-dasharray="5 3"/>
-              <circle cx="192" cy="44" r="16" fill="${selectedMapRouteId === 'verecke' ? '#2d5a3c' : '#f8f3e8'}" stroke="#8b1e24" stroke-width="2.5"/>
-              <text x="192" y="49" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapRouteId === 'verecke' ? '#fff' : '#8b1e24'}">${letterById.verecke}</text>
-              <text x="192" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="#8b1e24">Vereckei-hágó</text>
+              <path d="M306 92 Q244 34 202 46" fill="none" stroke="${selectedMapRouteId === 'verecke' ? '#2b593b' : '#b07f12'}" stroke-width="3.5" stroke-dasharray="5 3"/>
+              <circle cx="202" cy="46" r="16" fill="${selectedMapRouteId === 'verecke' ? '#2b593b' : '#fbf7ee'}" stroke="#8b1e24" stroke-width="2.5"/>
+              <text x="202" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapRouteId === 'verecke' ? '#fff' : '#8b1e24'}">${letterById.verecke}</text>
+              <text x="202" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#8b1e24">Vereckei-hágó</text>
             </g>
 
             <!-- Erdélyi szorosok (kelet) -->
             <g class="map-route-btn" data-route-svg="erdely">
-              <path d="M292 100 Q262 104 238 112" fill="none" stroke="${selectedMapRouteId === 'erdely' ? '#2d5a3c' : '#b8860b'}" stroke-width="3.5" stroke-dasharray="5 3"/>
-              <circle cx="238" cy="112" r="16" fill="${selectedMapRouteId === 'erdely' ? '#2d5a3c' : '#f8f3e8'}" stroke="#8b1e24" stroke-width="2.5"/>
-              <text x="238" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapRouteId === 'erdely' ? '#fff' : '#8b1e24'}">${letterById.erdely}</text>
-              <text x="292" y="132" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2a1d15">Erdélyi szorosok</text>
+              <path d="M306 104 Q274 108 250 116" fill="none" stroke="${selectedMapRouteId === 'erdely' ? '#2b593b' : '#b07f12'}" stroke-width="3.5" stroke-dasharray="5 3"/>
+              <circle cx="250" cy="116" r="16" fill="${selectedMapRouteId === 'erdely' ? '#2b593b' : '#fbf7ee'}" stroke="#8b1e24" stroke-width="2.5"/>
+              <text x="250" y="121" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapRouteId === 'erdely' ? '#fff' : '#8b1e24'}">${letterById.erdely}</text>
+              <text x="312" y="138" text-anchor="middle" font-size="9.5" font-weight="700" fill="#261a13">Erdélyi szorosok</text>
             </g>
 
             <!-- Al-Duna (dél) -->
             <g class="map-route-btn" data-route-svg="alduna">
-              <path d="M292 114 Q262 178 198 176" fill="none" stroke="${selectedMapRouteId === 'alduna' ? '#2d5a3c' : '#b8860b'}" stroke-width="3.5" stroke-dasharray="5 3"/>
-              <circle cx="198" cy="176" r="16" fill="${selectedMapRouteId === 'alduna' ? '#2d5a3c' : '#f8f3e8'}" stroke="#8b1e24" stroke-width="2.5"/>
-              <text x="198" y="181" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapRouteId === 'alduna' ? '#fff' : '#8b1e24'}">${letterById.alduna}</text>
-              <text x="198" y="200" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2a1d15">Al-Duna (bolgár határ)</text>
+              <path d="M306 118 Q274 186 208 184" fill="none" stroke="${selectedMapRouteId === 'alduna' ? '#2b593b' : '#b07f12'}" stroke-width="3.5" stroke-dasharray="5 3"/>
+              <circle cx="208" cy="184" r="16" fill="${selectedMapRouteId === 'alduna' ? '#2b593b' : '#fbf7ee'}" stroke="#8b1e24" stroke-width="2.5"/>
+              <text x="208" y="189" text-anchor="middle" font-size="13" font-weight="700" fill="${selectedMapRouteId === 'alduna' ? '#fff' : '#8b1e24'}">${letterById.alduna}</text>
+              <text x="208" y="211" text-anchor="middle" font-size="9.5" font-weight="700" fill="#261a13">Al-Duna (bolgár határ)</text>
             </g>
           </svg>
         </div>
@@ -2126,7 +2414,7 @@
         <div class="choices-col" style="margin-bottom: 14px;">${routeBtnsHtml}</div>
 
         <button type="button" id="btn-map-go" class="btn-primary" ${!activeRoute ? "disabled" : ""}>
-          ${activeRoute ? `Indulás: ${activeRoute.shortLabel}` : "Válassz egy útvonalat!"}
+          ${activeRoute ? `Indulás: ${activeRoute.shortLabel}` : "Válassz egy átkelési útvonalat!"}
         </button>
       `;
 
@@ -2164,7 +2452,7 @@
       });
     }
 
-    // Döntés alkalmazása, passzív törzsi képességek, flags mentése és zsákutca ellenőrzés
+    // Döntés alkalmazása, passzív törzsi képességek és egyedi bukás-ellenőrzés
     function applyOutcomeAndAdvance(ch, result) {
       if (ch.flagKey && result.flagValue) {
         state.flags[ch.flagKey] = result.flagValue;
@@ -2173,24 +2461,25 @@
       const tribe = getCurrentTribe();
       const effectiveDeltas = {
         nyaj: result.deltas.nyaj || 0,
-        harcos: result.deltas.harcos || 0,
+        harcosok: result.deltas.harcosok || 0,
         osszetartas: result.deltas.osszetartas || 0
       };
       const tribeNotes = [];
 
-      // Passzív törzsi képességek veszteség-csillapítása
+      if (tribe.abilityType === "passive_herd" && effectiveDeltas.nyaj < 0) {
+        const saved = Math.min(5, -effectiveDeltas.nyaj);
+        effectiveDeltas.nyaj += saved;
+        tribeNotes.push(`✨ Kér pásztorok: tapasztalt csikósaid megóvták a jószág egy részét (+${saved} 🐎 Nyáj).`);
+      }
+      if (tribe.abilityType === "passive_warriors" && effectiveDeltas.harcosok < 0) {
+        const saved = Math.min(5, -effectiveDeltas.harcosok);
+        effectiveDeltas.harcosok += saved;
+        tribeNotes.push(`✨ Tarján fegyverkovácsok: erős pajzsaitok csökkentették a veszteséget (+${saved} 🏹 Harcosok).`);
+      }
       if (tribe.abilityType === "passive_unity" && effectiveDeltas.osszetartas < 0) {
         const saved = Math.min(5, -effectiveDeltas.osszetartas);
         effectiveDeltas.osszetartas += saved;
-        tribeNotes.push(`✨ Megyer törzsi erősség: a törzs tekintélye megóvta az egységet (+${saved} 🤝 Összetartás).`);
-      } else if (tribe.abilityType === "passive_herd" && effectiveDeltas.nyaj < 0) {
-        const saved = Math.min(5, -effectiveDeltas.nyaj);
-        effectiveDeltas.nyaj += saved;
-        tribeNotes.push(`✨ Kér törzsi erősség: ügyes pásztoraid megmentettek pár állatot (+${saved} 🐎 Nyáj).`);
-      } else if (tribe.abilityType === "passive_warriors" && effectiveDeltas.harcos < 0) {
-        const saved = Math.min(5, -effectiveDeltas.harcos);
-        effectiveDeltas.harcos += saved;
-        tribeNotes.push(`✨ Tarján törzsi erősség: az erős fegyverzet megóvott néhány harcost (+${saved} 🏹 Harcosok).`);
+        tribeNotes.push(`✨ Megyer tekintély: a többi törzs bízott bennetek a nehéz pillanatban (+${saved} 🤝 Összetartás).`);
       }
 
       let net = 0;
@@ -2200,7 +2489,7 @@
         state.stats[k] = clampStat(state.stats[k] + d);
       });
 
-      // Keszi vésztartalék: 1 alkalommal megmenti a 15 vagy az alá süllyedő erőforrást (+15)
+      // Keszi vésztartalék: 1 alkalommal megmenti a 15 vagy az alá eső erőforrást (+15)
       if (tribe.abilityType === "passive_reserve" && !state.abilityUsed) {
         const criticalKey = Object.keys(STAT_META)
           .filter(k => state.stats[k] <= 15)
@@ -2209,7 +2498,7 @@
           state.abilityUsed = true;
           state.stats[criticalKey] = clampStat(state.stats[criticalKey] + 15);
           tribeNotes.push(
-            `✨ Keszi vésztartalék aktiválódott! A legnehezebb órában előkerült a félretett tartalék (+15 ${STAT_META[criticalKey].emoji} ${STAT_META[criticalKey].label}).`
+            `✨ Keszi vésztartalék aktiválódott! A legnehezebb pillanatban kisegítetted a törzset (+15 ${STAT_META[criticalKey].emoji} ${STAT_META[criticalKey].label}).`
           );
         }
       }
@@ -2291,7 +2580,6 @@
         </button>
       `;
 
-      // Simán látható helyre görgetjük a Történelmi háttér dobozt
       setTimeout(() => {
         const factEl = document.getElementById("fact-box-el");
         if (factEl && factEl.scrollIntoView) {
@@ -2312,122 +2600,19 @@
       });
     }
 
-    // 15 EGYEDI BEFEJEZÉS (HELYSZÍN × ELFOGYOTT ERŐFORRÁS ALAPJÁN)
-    function getUniqueFailEnding(chapterId, reasonKey) {
-      let stageKey = "etelkoz";
-      let placeName = "Etelköz";
-      if (chapterId <= 2) {
-        stageKey = "oshaza";
-        placeName = "Őshaza és Magna Hungaria";
-      } else if (chapterId === 3) {
-        stageKey = "levedia";
-        placeName = "Levédia (Don vidéke)";
-      } else if (chapterId <= 6) {
-        stageKey = "etelkoz";
-        placeName = "Etelköz";
-      } else if (chapterId === 7) {
-        stageKey = "karpatok";
-        placeName = "A Kárpátok hágói";
-      } else {
-        stageKey = "medence";
-        placeName = "Kárpát-medence (Pozsony)";
-      }
-
-      const endings = {
-        oshaza: {
-          nyaj: {
-            title: "🐑 A keleti sztyeppe foglyai",
-            story: "Még [[Magna Hungaria|magna_hungaria]] vidékén elfogyott a nyájad és az élelmed. Nagy vándorlásra már nem maradt erőtök, így a törzsed a Volga és a Káma mentén maradt letelepedve – messze a Kárpát-medencétől."
-          },
-          harcos: {
-            title: "🏹 Védtelen tábor a Volga mentén",
-            story: "Elfogytak a harcosaid, mielőtt elindulhattatok volna délnyugat felé. Őrzők nélkül nem vághattatok neki a veszélyes sztyeppének, ezért a törzsed szomszédos népek védelme alá húzódott [[Magna Hungaria|magna_hungaria]] területén."
-          },
-          osszetartas: {
-            title: "⛺ Szétszóródó nagycsaládok",
-            story: "Még az indulás előtt megbomlott az egység a [[nagycsaládok|nagycsalad]] és [[nemzetségek|nemzetseg]] között. Mindenki a maga útját járta a Dél-Urál vidékén, így a törzs sosem indult el közösen nyugat felé."
-          }
-        },
-        levedia: {
-          nyaj: {
-            title: "🌊 Halászok a Don partján",
-            story: "A levédiai küzdelmek és az adók felemésztették az egész nyájat. Állatok nélkül nem tudtatok továbbvándorolni, így a törzsed [[Levédiában|levedia]], a Don folyó partján maradt szerény halászként és földművesként."
-          },
-          harcos: {
-            title: "🛡️ A kazárok árnyékában",
-            story: "A [[besenyők|besenyok]] elleni súlyos vereségben odavesztek a harcosaid. Fegyveres erő nélkül nem tudtatok elszakadni a [[Kazár Birodalomtól|kazarok]], így a néped továbbra is a kazárok fennhatósága alatt maradt."
-          },
-          osszetartas: {
-            title: "🧭 Kettészakadt törzsszövetség",
-            story: "A [[kazárokról|kazarok]] és [[kabarokról|kabarok]] szóló vita szétszakította a törzset [[Levédiában|levedia]]. A nép egyik fele keleten maradt, a másik dél felé vándorolt, így sosem jutottatok el [[Etelközbe|etelkoz]]."
-          }
-        },
-        etelkoz: {
-          nyaj: {
-            title: "🔥 Kiürült etelközi szállások",
-            story: "[[Etelközben|etelkoz]] elfogyott a nyáj és az élelem a rajtaütések vagy a rossz gazdálkodás miatt. Tartalékok nélkül a családok nem bírták volna ki az átkelést a hegyeken, így a törzs szétszóródott a Dnyeper mentén."
-          },
-          harcos: {
-            title: "⚔️ Elbukott az etelközi sereg",
-            story: "A nyugati harcokban vagy a két tűz közötti csapdában elestek az utolsó lovasaid is. Védők nélkül a [[besenyők|besenyok]] és a bolgárok elzárták az utat, így a törzs nem tudott megindulni a [[honfoglalásra|honfoglalas]]."
-          },
-          osszetartas: {
-            title: "💔 Elmaradt a vérszerződés egysége",
-            story: "Széthúzás és viszály uralkodott el [[Etelközben|etelkoz]]. Közös [[fejedelem|fejedelem]] és összetartás nélkül a hét [[törzs|torzs]] egymástól elszakadva sodródott el, így nem született meg az egységes honfoglaló nép."
-          }
-        },
-        karpatok: {
-          nyaj: {
-            title: "🏔️ Elakadt szekerek a hágókon",
-            story: "A Kárpátok meredek szorosaiban vagy a bolgár rajtaütésben odaveszett a nyáj és az élelem. Már majdnem láttátok az új hazát, de élelem nélkül vissza kellett fordulnotok a hegyek keleti lábához."
-          },
-          harcos: {
-            title: "⚔️ Vereség a Kárpátok kapujában",
-            story: "Kr. u. 895-ben az átkelés közbeni harcokban elestek az utolsó lovasaid is. Sereg nélkül nem tudtátok áttörni a szorosok védelmét, így a Kárpát-medence kapujában véget ért a vándorlás."
-          },
-          osszetartas: {
-            title: "🌲 Szétszéledés a hegyi völgyekben",
-            story: "A nehéz átkelés közben a [[nemzetségek|nemzetseg]] egymást hibáztatták a bajokért. A törzs apró csoportokra szakadva rejtőzött el a Kárpátok erdős völgyeiben, és sosem érte el az Alföldet."
-          }
-        },
-        medence: {
-          nyaj: {
-            title: "🌾 Ínséges évek az új hazában",
-            story: "Bár eljutottatok a Kárpát-medencébe, a háborúk közben elfogyott minden állat és tartalék. Az ínség miatt a törzsed kénytelen volt a szomszédos népek szolgálatába állni a túlélésért."
-          },
-          harcos: {
-            title: "🏰 Vesztes csata Pozsonynál",
-            story: "Már az új hazában voltatok, de Kr. u. 907-ben, a [[pozsonyi csata|pozsonyi_csata]] idején elfogytak a harcosaid. A támadó bajor sereg visszaszorította a népedet, így elveszett a Dunántúl és az egységes ország."
-          },
-          osszetartas: {
-            title: "⚖️ Széthúzó törzsek a Duna partján",
-            story: "A viták és a Dunántúl feladása miatt a [[törzsek|torzs]] hátat fordítottak egymásnak az új hazában. Összefogás nélkül különálló kis szállásokra estetek szét, és nem született erős magyar állam."
-          }
-        }
-      };
-
-      const selected = (endings[stageKey] && endings[stageKey][reasonKey]) || {
-        title: "🧭 Elakadt a vándorlás",
-        story: "Elfogyott egy nélkülözhetetlen erőforrásod, így a néped nem tudta befejezni az utat a Kárpát-medencéig."
-      };
-
-      return {
-        placeName,
-        title: selected.title,
-        story: selected.story
-      };
-    }
-
-    // EGYEDI BEFEJEZÉS KÉPERNYŐ (VISSZALÉPÉS NÉLKÜL, HA ELFOGY EGY ERŐFORRÁS)
-    function renderDeadEnd() {
-      const reasonKey = state.deadEndReason;
-      const reasonMeta = STAT_META[reasonKey] || { label: "Erőforrás", emoji: "⚠️" };
-      const failCh = CHAPTERS.find(c => c.id === state.failedChapterId)
-        || CHAPTERS[Math.min(state.chapterIndex, CHAPTERS.length - 1)]
-        || CHAPTERS[0];
-      const uniqueEnd = getUniqueFailEnding(failCh.id, reasonKey);
+    // EGYEDI BUKÁS-BEFEJEZÉS KÉPERNYŐ (Visszalépés nélkül)
+    function renderFailEnding() {
       const s = state.stats;
       const tribe = getCurrentTribe();
+      const chId = state.failedChapterId || (state.chapterIndex + 1);
+      const statKey = state.deadEndReason || "nyaj";
+      const chObj = CHAPTERS.find(c => c.id === chId) || CHAPTERS[0];
+      const statMeta = STAT_META[statKey] || { label: "Erőforrás", emoji: "⚠️" };
+      const ending = (FAIL_ENDINGS[chId] && FAIL_ENDINGS[chId][statKey]) || {
+        title: "⚠️ A vándorlás elakadt",
+        story: "Elfogyott egy kulcsfontosságú támaszod, így a törzsek nem jutottak el az új hazába."
+      };
+
       const fb = state.lastFeedback;
       const histCount = state.log.filter(x => x.historical).length;
 
@@ -2440,70 +2625,58 @@
           }).join("")
         : "";
 
-      const tribeNotesHtml = (fb && fb.tribeNotes && fb.tribeNotes.length > 0)
-        ? fb.tribeNotes.map(n => `<div class="tribe-trigger-box">${escapeHtml(n)}</div>`).join("")
-        : "";
-
       const rowsHtml = CHAPTERS.map(ch => {
         const entry = state.log.find(item => item.chapterId === ch.id);
-        let userCell = `<span style="color:var(--text-muted);">— (Ide már nem jutott el a nép)</span>`;
-        if (entry) {
-          const badge = entry.historical
-            ? `<span class="path-badge path-hist">Történelmi út</span><br>`
-            : `<span class="path-badge path-alt">Alternatív út</span><br>`;
-          userCell = `${badge}${escapeHtml(entry.choiceLabel)}`;
-        }
+        const userChoice = entry ? escapeHtml(entry.choiceLabel) : "— (Nem jutott el idáig)";
+        const badge = entry
+          ? (entry.historical
+              ? `<span class="path-badge path-hist">Történelmi út</span><br>`
+              : `<span class="path-badge path-alt">Alternatív út</span><br>`)
+          : "";
         return `
           <tr>
             <td><strong>${ch.id}. ${ch.title}</strong></td>
-            <td>${userCell}</td>
+            <td>${badge}${userChoice}</td>
             <td style="color:var(--text-muted);">${ch.historyTruth}</td>
           </tr>
         `;
       }).join("");
 
-      const plainUniqueStory = uniqueEnd.story.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, "$1");
-
       mainArea.innerHTML = `
-        <div class="screenshot-card failed-card">
-          <span class="chapter-badge" style="margin-bottom:4px;">Alternatív befejezés • ${failCh.id}. fejezet</span>
-          <h2 style="color:var(--danger); font-size:1.32rem; margin-bottom:2px;">${uniqueEnd.title}</h2>
-          <p style="font-weight:700; margin-bottom:6px;">${escapeHtml(state.playerName)} • ${tribe.name} törzs</p>
-          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:10px;">
-            Helyszín: <strong>${uniqueEnd.placeName}</strong> • Elfogyott: <strong>${reasonMeta.emoji} ${reasonMeta.label}</strong>
+        <div class="screenshot-card fail-card">
+          <span class="chapter-badge" style="margin-bottom:4px;">Alternatív befejezés • ${chObj.id}. fejezet</span>
+          <h2 style="color:var(--danger); font-size:1.28rem; margin-bottom:2px;">${ending.title}</h2>
+          <p style="font-weight:700; margin-bottom:4px;">${escapeHtml(state.playerName)} • ${tribe.name}</p>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
+            Elfogyott: <strong>${statMeta.emoji} ${statMeta.label}</strong> (${chObj.title})
           </p>
 
           <div class="stats-row" style="margin-bottom:10px;">
             <div class="stat-card ${s.nyaj <= 0 ? "low" : ""}"><strong>🐎 ${s.nyaj}</strong><div style="font-size:0.74rem;">Nyáj</div></div>
-            <div class="stat-card ${s.harcos <= 0 ? "low" : ""}"><strong>🏹 ${s.harcos}</strong><div style="font-size:0.74rem;">Harcosok</div></div>
+            <div class="stat-card ${s.harcosok <= 0 ? "low" : ""}"><strong>🏹 ${s.harcosok}</strong><div style="font-size:0.74rem;">Harcosok</div></div>
             <div class="stat-card ${s.osszetartas <= 0 ? "low" : ""}"><strong>🤝 ${s.osszetartas}</strong><div style="font-size:0.74rem;">Összetartás</div></div>
           </div>
 
           <p style="font-size:0.86rem; font-weight:700; margin:0; color:var(--danger);">
-            Elért fejezet: ${failCh.id} / ${CHAPTERS.length} • Történelmi utak: ${histCount}
+            Elért állomás: ${chObj.id} / ${CHAPTERS.length}. fejezet • Történelmi utak: ${histCount}
           </p>
         </div>
         <div class="screenshot-hint">📸 Készíts képernyőképet erről a zárókártyáról!</div>
 
+        <div class="ending-story-box fail-story">
+          <div class="fact-title" style="color:var(--danger);">📜 Így végződött a törzsek története</div>
+          <p style="margin:0; font-size:0.95rem;">${ending.story}</p>
+        </div>
+
         ${fb ? `
           <div class="delta-grid">${deltasHtml}</div>
-          ${tribeNotesHtml}
-          <div class="story-card">
-            <p style="font-size:0.84rem; font-weight:700; color:var(--danger); margin-bottom:4px;">Utolsó döntésed: ${escapeHtml(fb.choiceLabel)}</p>
-            <p style="margin:0;">${formatRichText(fb.outcome)}</p>
-          </div>
+          <div class="story-card"><p>${formatRichText(fb.outcome)}</p></div>
           ${fb.extraHtml || ""}
+          <div class="fact-box">
+            <div class="fact-title">📜 Történelmi háttér</div>
+            <p style="margin:0; font-size:0.94rem;">${formatRichText(fb.fact)}</p>
+          </div>
         ` : ""}
-
-        <div class="ending-story-box">
-          <div class="fact-title">✨ Egyedi befejezés – Így alakult a néped sorsa</div>
-          <p style="margin:0; font-size:0.95rem;">${formatRichText(uniqueEnd.story)}</p>
-        </div>
-
-        <div class="fact-box">
-          <div class="fact-title">📜 Mi történt a valóságban itt?</div>
-          <p style="margin:0; font-size:0.94rem;">${formatRichText((fb && fb.fact) || failCh.historyTruth)}</p>
-        </div>
 
         <h3 style="font-size:1.08rem; color:var(--burgundy); margin-bottom:8px;">Te vs. Történelem</h3>
         <div class="table-wrap">
@@ -2521,23 +2694,22 @@
 
         <div class="choices-col">
           <button type="button" id="btn-copy-fail" class="btn-secondary">📋 Eredmény másolása</button>
-          <button type="button" id="btn-restart-deadend" class="btn-primary">🔄 Új játék (újra megkevert opciókkal)</button>
+          <button type="button" id="btn-restart-fail" class="btn-primary">🔄 Új játék (újra megkevert opciókkal)</button>
         </div>
       `;
 
       document.getElementById("btn-copy-fail").addEventListener("click", () => {
         const text = [
           `Út az Új Hazába – Honfoglaló Törzsfő`,
-          `Név: ${state.playerName} (${tribe.name} törzs)`,
-          `Befejezés: ${uniqueEnd.title} (${failCh.id}. fejezet – ${uniqueEnd.placeName})`,
-          `Elfogyott erőforrás: ${reasonMeta.emoji} ${reasonMeta.label}`,
-          `Végső erőforrások: 🐎 Nyáj: ${s.nyaj} | 🏹 Harcosok: ${s.harcos} | 🤝 Összetartás: ${s.osszetartas}`,
-          `Történet vége: ${plainUniqueStory}`
+          `Név: ${state.playerName} (${tribe.name})`,
+          `Befejezés (${chObj.id}. fejezet): ${ending.title}`,
+          `Végső erőforrások: 🐎 Nyáj: ${s.nyaj} | 🏹 Harcosok: ${s.harcosok} | 🤝 Összetartás: ${s.osszetartas}`,
+          `Történet vége: ${ending.story}`
         ].join("\n");
         copyToClipboard(text);
       });
 
-      document.getElementById("btn-restart-deadend").addEventListener("click", () => {
+      document.getElementById("btn-restart-fail").addEventListener("click", () => {
         playTone("click");
         state = createFreshState();
         selectedPackIds = [];
@@ -2547,45 +2719,45 @@
       });
     }
 
-    // DINAMIKUS ZÁRÓTÖRTÉNET ÖSSZEÁLLÍTÁSA A FLAGS ALAPJÁN
+    // DINAMIKUS ZÁRÓTÖRTÉNET ÖSSZEÁLLÍTÁSA
     function buildEndingStory(flags) {
       const parts = [];
 
-      if (flags.ch6 === "byzantine_trap") {
-        parts.push("A besenyő támadás után gyorsan, de összetartva indultatok el az új hazába.");
-      } else if (flags.ch6 === "bulgar_peace") {
-        parts.push("A bolgárokkal kötött bölcs béke miatt nyugodtan és rendezetten érkeztetek meg a Kárpát-medencébe.");
-      } else {
-        parts.push("Elkerülve a bizánci csapdát, sértetlen nyájjal és pihent sereggel foglaltátok el az új hazát.");
-      }
-
       if (flags.ch4 === "blood_oath") {
-        parts.push("Az országot a vérszerződéssel választott fejedelem irányítja erős egységben.");
-      } else if (flags.ch4 === "council") {
-        parts.push("Az új hazában a törzsfők tanácsa közösen dönt, és a békés gazdálkodás virágzik.");
+        parts.push("A vérszerződéssel egyesített hét magyar törzs közös fejedelem alatt vágott neki a nagy útnak.");
       } else {
-        parts.push("A törzseket egy erős katonai fővezér fogja össze, akitől a szomszédok is tartanak.");
+        parts.push("Bár a törzsek külön-külön őrizték önállóságukat, a nagy veszély végül összekovácsolta őket.");
       }
 
-      if (flags.ch8 === "danube_border") {
-        parts.push("A nagy csatát elkerülve a Duna keleti partján, az Alföld bőséges síkságán építettetek biztonságos, bár kisebb hazát.");
+      if (flags.ch7 === "verecke_pass") {
+        parts.push("895-ben a Vereckei-hágón át biztonságban megérkeztetek a Kárpát-medence termékeny legelőire.");
+      } else if (flags.ch7 === "erdely_pass") {
+        parts.push("Az erdélyi szorosokon átkelve, nehéz hegyi utakon jutottatok be az új hazába.");
       } else {
-        parts.push("A 907-es pozsonyi győzelemmel az egész Kárpát-medencét az Enns folyóig biztosítottátok a jövő nemzedékei számára.");
+        parts.push("Az Al-Duna menti kemény harcok árán, délről sikerült benyomulni a medencébe.");
+      }
+
+      if (flags.ch8 === "pozsony_feint") {
+        parts.push("907-ben a pozsonyi csatában a lovas cseltaktikával megvédtétek az országot – a magyar nép otthonra talált Európában!");
+      } else if (flags.ch8 === "pozsony_retreat") {
+        parts.push("Bár a Dunántúl egy részét átmenetileg fel kellett adni, a Tisza mentén fennmaradtak a magyar szállások.");
+      } else {
+        parts.push("Súlyos áldozatok árán sikerült feltartani a támadókat, így az új haza megmaradt a következő nemzedékeknek.");
       }
 
       return parts.join(" ");
     }
 
-    // ZÁRÓKÉPERNYŐ (Képernyőképre szabott zárókártya + Dinamikus vég + Te vs. Történelem)
+    // ZÁRÓKÉPERNYŐ
     function renderVictory() {
       const s = state.stats;
-      const avg = Math.round((s.nyaj + s.harcos + s.osszetartas) / 3);
+      const avg = Math.round((s.nyaj + s.harcosok + s.osszetartas) / 3);
       const histCount = state.log.filter(x => x.historical).length;
-      const tribe = TRIBES.find(t => t.id === state.tribeId) || TRIBES[1];
+      const tribe = getCurrentTribe();
 
-      let rank = "🧭 Kitartó Vándor";
-      if (avg >= 68) rank = "🏆 Bölcs Honfoglaló Vezér";
-      else if (avg >= 55) rank = "🛡️ Bátor Törzsfő";
+      let rank = "📜 Kitartó Vándor";
+      if (avg >= 62) rank = "🏆 Bölcs Honfoglaló Fejedelem";
+      else if (avg >= 50) rank = "🏹 Bátor Törzsfő";
       else if (s.osszetartas >= 75) rank = "🤝 A Törzsek Egyesítője";
 
       const endingStory = buildEndingStory(state.flags);
@@ -2609,13 +2781,19 @@
 
       mainArea.innerHTML = `
         <div class="screenshot-card">
+          <svg class="seal-emblem decor-only" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="#FDF5DF" stroke="#B07F12" stroke-width="2.5"/>
+            <path d="M18 44 L32 16 L46 44 Z" fill="#FBF7EE" stroke="#8B1E24" stroke-width="2.5"/>
+            <path d="M27 44 V33 H37 V44" fill="#8B1E24"/>
+            <text x="32" y="55" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2B593B">895–907</text>
+          </svg>
           <span class="chapter-badge" style="margin-bottom:4px;">Honfoglalás teljesítve!</span>
           <h2 style="color:var(--burgundy); font-size:1.32rem; margin-bottom:2px;">${rank}</h2>
-          <p style="font-weight:700; margin-bottom:10px;">${escapeHtml(state.playerName)} • ${tribe.name} törzs</p>
+          <p style="font-weight:700; margin-bottom:10px;">${escapeHtml(state.playerName)} • ${tribe.name}</p>
 
           <div class="stats-row" style="margin-bottom:10px;">
             <div class="stat-card"><strong>🐎 ${s.nyaj}</strong><div style="font-size:0.74rem;">Nyáj</div></div>
-            <div class="stat-card"><strong>🏹 ${s.harcos}</strong><div style="font-size:0.74rem;">Harcosok</div></div>
+            <div class="stat-card"><strong>🏹 ${s.harcosok}</strong><div style="font-size:0.74rem;">Harcosok</div></div>
             <div class="stat-card"><strong>🤝 ${s.osszetartas}</strong><div style="font-size:0.74rem;">Összetartás</div></div>
           </div>
 
@@ -2653,9 +2831,9 @@
       document.getElementById("btn-copy").addEventListener("click", () => {
         const text = [
           `Út az Új Hazába – Honfoglaló Törzsfő`,
-          `Név: ${state.playerName} (${tribe.name} törzs)`,
+          `Név: ${state.playerName} (${tribe.name})`,
           `Elért rang: ${rank}`,
-          `Végső erőforrások: 🐎 Nyáj: ${s.nyaj} | 🏹 Harcosok: ${s.harcos} | 🤝 Összetartás: ${s.osszetartas}`,
+          `Végső erőforrások: 🐎 Nyáj: ${s.nyaj} | 🏹 Harcosok: ${s.harcosok} | 🤝 Összetartás: ${s.osszetartas}`,
           `Történelmi utak: ${histCount} / ${CHAPTERS.length}`,
           `A te történelmed vége: ${endingStory}`
         ].join("\n");
@@ -2731,7 +2909,6 @@
       confirmModal.classList.add("hidden");
     });
 
-    // Escape billentyűvel zárható modálok
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeGlossaryModal();
@@ -2749,16 +2926,6 @@
     }
 
     function copyToClipboard(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text)
-          .then(() => showToast("Kimásolva!"))
-          .catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
-    }
-
-    function fallbackCopy(text) {
       const ta = document.createElement("textarea");
       ta.value = text;
       ta.setAttribute("readonly", "");
@@ -2802,7 +2969,6 @@
       if (soundOn) playTone("click");
     });
 
-    // Tanári fejezetugró mód (?tanar=1 vagy lábléc gomb)
     const teacherPanel = document.getElementById("teacher-panel");
     const teacherBtnsWrap = document.getElementById("teacher-btns");
 
@@ -2824,6 +2990,8 @@
             state.chapterIndex = idx;
             state.screen = "chapter";
             state.activeHint = null;
+            state.deadEndReason = null;
+            state.failedChapterId = null;
             selectedPackIds = [];
             selectedMapRouteId = null;
           }
@@ -2832,6 +3000,8 @@
           label: "Zárókártya",
           action: () => {
             if (!state.tribeId) state.tribeId = "megyer";
+            state.deadEndReason = null;
+            state.failedChapterId = null;
             state.screen = "victory";
           }
         }
@@ -2857,7 +3027,7 @@
     /* ==========================================================================
        9. INDÍTÁS
        ========================================================================== */
-    window.addEventListener("DOMContentLoaded", () => {
+    function initApp() {
       try {
         if (localStorage.getItem(SNI_KEY) === "1") setSniMode(true);
       } catch (e) {}
@@ -2869,7 +3039,13 @@
       }
 
       render();
-    });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
