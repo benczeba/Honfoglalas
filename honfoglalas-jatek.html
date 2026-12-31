@@ -6,25 +6,25 @@
   <title>Út az Új Hazába – Honfoglaló Törzsfő</title>
   <style>
     /* ==========================================================================
-       1. ALAP DESIGN TOKENEK (Pergamen, sztyeppei bordó, arany, fenyőzöld)
+       1. ALAP DESIGN TOKENEK (Sztyeppei pergamen, honfoglaló bordó, fenyőzöld, arany)
        ========================================================================== */
     :root {
-      --bg-page: #e5dcc9;
+      --bg-page: #e6decb;
       --bg-card: #fbf7ee;
-      --bg-panel: #f1e8d6;
-      --bg-panel-hover: #e6d9be;
+      --bg-panel: #f1e9d7;
+      --bg-panel-hover: #e6dac1;
       --text-main: #261a13;
       --text-muted: #5c493d;
       --border-soft: #d4c3a3;
-      --border-strong: #ac9268;
+      --border-strong: #ad946b;
 
       --burgundy: #8b1e24;
       --burgundy-dark: #631318;
+      --pine: #2b593b;
+      --pine-bg: #e1f0e6;
       --gold: #b07f12;
       --gold-bright: #d9a734;
       --gold-bg: #fdf5df;
-      --pine: #2b593b;
-      --pine-bg: #e1f0e5;
       --danger: #a61c1c;
       --danger-bg: #fce4e4;
       --glossary-color: #8b1e24;
@@ -55,10 +55,10 @@
 
       --burgundy: #0b4f8c;
       --burgundy-dark: #073863;
-      --gold: #7a5200;
-      --gold-bg: #fff9e6;
       --pine: #14532d;
       --pine-bg: #e6f7ec;
+      --gold: #7a5200;
+      --gold-bg: #fff9e6;
       --danger: #991b1b;
       --danger-bg: #fee2e2;
       --glossary-color: #0b4f8c;
@@ -91,7 +91,7 @@
       background-image:
         radial-gradient(circle at 20% 0%, rgba(255, 250, 238, 0.85) 0%, transparent 55%),
         radial-gradient(circle at 80% 100%, rgba(176, 127, 18, 0.12) 0%, transparent 55%),
-        linear-gradient(180deg, #efe7d5 0%, #dcd0b7 100%);
+        linear-gradient(180deg, #efe7d5 0%, #dcd0b8 100%);
       color: var(--text-main);
       font-family: var(--font-body);
       font-size: var(--base-size);
@@ -122,7 +122,7 @@
       }
     }
 
-    /* Bordó-arany díszcsík a kártya tetején (SNI módban elrejtve) */
+    /* Bordó-arany díszcsík a kártya tetején (SNI módban rejtve) */
     .steppe-top-trim {
       height: 7px;
       width: 100%;
@@ -140,7 +140,7 @@
     p { margin: 0 0 0.85rem 0; }
 
     /* ==========================================================================
-       3. FELSŐ ESZKÖZTÁR, ERŐFORRÁSOK ÉS 5 ÁLLOMÁSOS SVG ÚTVONALTÉRKÉP
+       3. FELSŐ ESZKÖZTÁR, ERŐFORRÁSOK ÉS 5 ÁLLOMÁSOS VÁNDORLÁSI ÚTVONAL
        ========================================================================== */
     .top-bar {
       position: sticky;
@@ -187,7 +187,6 @@
       border-color: var(--pine);
     }
 
-    /* Erőforrás-sáv (0–100 skála) */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -213,7 +212,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       font-weight: 700;
       margin-bottom: 5px;
       gap: 2px;
@@ -233,7 +232,6 @@
       transition: width 0.35s ease, background-color 0.3s ease;
     }
 
-    /* 5 állomásos SVG útvonal */
     .route-svg-wrap {
       margin-top: 8px;
       padding-top: 6px;
@@ -304,7 +302,7 @@
     }
 
     .story-card {
-      background: linear-gradient(180deg, var(--bg-panel) 0%, #ebe0ca 100%);
+      background: linear-gradient(180deg, var(--bg-panel) 0%, #ebe1cd 100%);
       border-left: 4.5px solid var(--burgundy);
       border-top: 1px solid var(--border-soft);
       border-right: 1px solid var(--border-soft);
@@ -329,7 +327,6 @@
       gap: 5px;
     }
 
-    /* Kattintható szószedet kulcsfogalom – ALÁHÚZÁS NÉLKÜL */
     .glossary-term {
       background: transparent;
       border: none;
@@ -353,7 +350,7 @@
     }
 
     /* ==========================================================================
-       5. GOMBOK, DÖNTÉSI OPCIÓK ÉS MINI-FELADATOK
+       5. GOMBOK, DÖNTÉSI OPCIÓK, TÖRZSVÁLASZTÓ ÉS MINI-FELADATOK
        ========================================================================== */
     .choices-col {
       display: flex;
@@ -490,7 +487,6 @@
       font-weight: 400;
     }
 
-    /* 7 törzs választó gomb */
     .tribe-btn {
       width: 100%;
       min-height: 52px;
@@ -585,7 +581,7 @@
       margin-bottom: 14px;
     }
 
-    /* Mini-feladat 1: Pakolás 2×3 kártyarács */
+    /* Mini-feladat 1: Pakolás a vándorútra */
     .pack-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -593,12 +589,17 @@
       margin-bottom: 14px;
     }
 
+    @media (min-width: 520px) {
+      .pack-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
     .pack-card {
-      min-height: 92px;
       background-color: var(--bg-card);
       border: 2px solid var(--border-strong);
       border-radius: var(--radius-md);
-      padding: 10px;
+      padding: 12px 10px;
       text-align: center;
       font-family: var(--font-body);
       color: var(--text-main);
@@ -606,10 +607,16 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       gap: 4px;
-      transition: all 0.15s;
+      transition: transform 0.1s, border-color 0.15s, background-color 0.15s;
     }
+
+    .pack-card:hover {
+      border-color: var(--burgundy);
+      background-color: var(--bg-panel);
+    }
+
+    .pack-card:active { transform: scale(0.98); }
 
     .pack-card.selected {
       background-color: var(--pine-bg);
@@ -617,9 +624,9 @@
       box-shadow: 0 0 0 2px var(--pine);
     }
 
-    .pack-emoji { font-size: 1.55rem; line-height: 1; }
-    .pack-name { font-size: 0.9rem; font-weight: 700; }
-    .pack-sub { font-size: 0.76rem; color: var(--text-muted); }
+    .pack-emoji { font-size: 1.7rem; line-height: 1.2; }
+    .pack-name { font-weight: 700; font-size: 0.92rem; color: var(--text-main); }
+    .pack-sub { font-size: 0.78rem; color: var(--text-muted); }
 
     .review-list {
       display: flex;
@@ -650,7 +657,7 @@
     .map-route-btn { cursor: pointer; }
 
     /* ==========================================================================
-       6. VISSZAJELZÉS ÉS TÖRTÉNELMI HÁTTÉR
+       6. VISSZAJELZÉS, TÖRTÉNELMI HÁTTÉR ÉS ZÁRÓKÁRTYA
        ========================================================================== */
     .delta-grid {
       display: flex;
@@ -703,9 +710,6 @@
       margin-bottom: 5px;
     }
 
-    /* ==========================================================================
-       7. ZÁRÓKÁRTYA ÉS TE VS. TÖRTÉNELEM TÁBLÁZAT
-       ========================================================================== */
     .screenshot-card {
       background: linear-gradient(180deg, #fbf5e6 0%, var(--bg-panel) 100%);
       border: 3px solid var(--gold);
@@ -728,8 +732,8 @@
     }
 
     .seal-emblem {
-      width: 58px;
-      height: 58px;
+      width: 60px;
+      height: 60px;
       margin: 0 auto 6px;
       display: block;
     }
@@ -808,7 +812,7 @@
     .compare-table tr:last-child td { border-bottom: none; }
 
     /* ==========================================================================
-       8. MODÁLIS ABLAKOK, TOAST ÉS TANÁRI FEJEZETUGRÓ SÁV
+       7. MODÁLIS ABLAKOK, TOAST ÉS REJTETT TANÁRI PANEL
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -858,26 +862,25 @@
     }
 
     .footer-bar {
-      padding: 10px 14px;
+      padding: 11px 14px;
       text-align: center;
       border-top: 1px solid var(--border-soft);
       background-color: var(--bg-panel);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      user-select: none;
     }
 
-    .teacher-toggle-link {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 8px;
+    .secret-footer-trigger {
+      cursor: default;
+      display: inline-block;
+      padding: 2px 6px;
     }
 
     .teacher-panel {
       background-color: #232323;
       color: #ffffff;
-      padding: 10px 12px;
+      padding: 12px;
       border-top: 3px solid var(--gold);
     }
 
@@ -887,7 +890,8 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 6px;
+      margin-top: 8px;
+      margin-bottom: 10px;
     }
 
     .teacher-btn {
@@ -902,6 +906,25 @@
     }
 
     .teacher-btn:hover { background-color: var(--gold); color: #111; }
+
+    .runs-list {
+      max-height: 220px;
+      overflow-y: auto;
+      background-color: #161616;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    .run-entry {
+      padding: 6px 4px;
+      border-bottom: 1px solid #303030;
+    }
+
+    .run-entry:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
@@ -914,24 +937,34 @@
         <button type="button" id="btn-sound" class="pill-btn" aria-pressed="false">🔇 Hang: Ki</button>
         <button type="button" id="btn-restart-top" class="pill-btn">🔄 Újrakezdés</button>
       </div>
-      <!-- Erőforrás-sáv és 5 állomásos útvonal -->
+      <!-- Erőforrás-sáv és 5 állomásos vándorlási útvonal -->
       <div id="hud-game-part" style="display: none;"></div>
     </header>
 
     <!-- FŐ TARTALOM -->
     <main id="main-area" class="main-area"></main>
 
-    <!-- LÁBLÉC ÉS TANÁRI FEJEZETUGRÓ MÓD -->
+    <!-- LÁBLÉC (Rejtett 5 kattintásos tanári mód belépő) -->
     <footer class="footer-bar">
-      <button type="button" id="btn-teacher-toggle" class="teacher-toggle-link">Tanári mód</button>
+      <span id="secret-teacher-trigger" class="secret-footer-trigger">🏹 Út az Új Hazába • Magyar őstörténet (895–907)</span>
     </footer>
 
     <div id="teacher-panel" class="teacher-panel hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-weight:700;">
-        <span>Tanári fejezetugró mód</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.82rem; font-weight:700;">
+        <span>🔐 Tanári panel (ugrósáv és futásnapló)</span>
         <button type="button" id="btn-teacher-close" class="teacher-btn">Bezárás ✕</button>
       </div>
       <div class="teacher-btns" id="teacher-btns"></div>
+      <div style="border-top:1px solid #444; padding-top:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; font-size:0.8rem;">
+          <strong id="runs-count-label">Mentett végigjátszások: 0</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btn-export-runs" class="teacher-btn">📋 Napló másolása (Táblázat)</button>
+            <button type="button" id="btn-clear-runs" class="teacher-btn">🗑️ Napló törlése</button>
+          </div>
+        </div>
+        <div id="runs-list" class="runs-list">Még nincs befejezett végigjátszás ezen az eszközön.</div>
+      </div>
     </div>
   </div>
 
@@ -960,6 +993,12 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
+    /* ==========================================================================
+       0. KÖZPONTI GOOGLE TÁBLÁZAT NAPLÓZÁS (Beépített Webalkalmazás URL)
+       ========================================================================== */
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxZ9bZvklajyxjxOLZpxjhYXT6iy50PIYzJOybGogD9A8B1Vs8i8Qj_S5R8ZB3p0zue/exec";
+    const MAX_LOCAL_RUNS = 1000;
+
     /* ==========================================================================
        1. ADATOBJEKTUMOK: SZÓSZEDET, 7 MAGYAR TÖRZS, MINI-FELADATOK, 8 FEJEZET
        ========================================================================== */
@@ -1775,6 +1814,7 @@
        ========================================================================== */
     const SAVE_KEY = "honfoglalas_v5_state";
     const SNI_KEY = "honfoglalas_v5_sni";
+    const RUNS_KEY = "honfoglalas_v5_runs";
 
     function shuffleArray(arr) {
       const copy = arr.slice();
@@ -1814,7 +1854,8 @@
         activeHint: null,
         lastFeedback: null,
         deadEndReason: null,
-        failedChapterId: null
+        failedChapterId: null,
+        runRecorded: false
       };
     }
 
@@ -1853,10 +1894,65 @@
           if (!parsed.flags || typeof parsed.flags !== "object") parsed.flags = {};
           if (typeof parsed.abilityUsed !== "boolean") parsed.abilityUsed = false;
           if (!parsed.activeHint) parsed.activeHint = null;
+          if (typeof parsed.runRecorded !== "boolean") parsed.runRecorded = false;
           return parsed;
         }
       } catch (e) {}
       return null;
+    }
+
+    function loadRuns() {
+      try {
+        const raw = localStorage.getItem(RUNS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordRun(isFail, resultTitle) {
+      if (state.runRecorded) return;
+      state.runRecorded = true;
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      const tribe = getCurrentTribe();
+      const s = state.stats;
+      const histCount = state.log.filter(x => x.historical).length;
+
+      const entry = {
+        t: timestamp,
+        g: "Út az Új Hazába",
+        n: state.playerName || "Honfoglaló Törzsfő",
+        b: tribe ? tribe.name : "Magyar törzs",
+        r: resultTitle,
+        ok: !isFail,
+        s: `Nyáj: ${s.nyaj} | Harcosok: ${s.harcosok} | Összetartás: ${s.osszetartas}`,
+        it: `Történelmi utak: ${histCount}/${CHAPTERS.length}`,
+        d: state.log.map(x => `${x.chapterId}. ${x.choiceLabel.slice(0, 26)}`).join(" → ")
+      };
+
+      try {
+        const runs = loadRuns();
+        runs.unshift(entry);
+        if (runs.length > MAX_LOCAL_RUNS) runs.length = MAX_LOCAL_RUNS;
+        localStorage.setItem(RUNS_KEY, JSON.stringify(runs));
+      } catch (e) {}
+
+      if (GOOGLE_SHEET_WEBHOOK_URL) {
+        try {
+          fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(entry)
+          }).catch(() => {});
+        } catch (e) {}
+      }
     }
 
     function getCurrentTribe() {
@@ -2122,9 +2218,10 @@
         ${continueHtml}
 
         <label for="player-name-input" style="font-weight:700; font-size:0.9rem; display:block; margin-bottom:5px;">
-          Neved a zárókártyához (nem kötelező):
+          Neved a zárókártyához (kötelező):
         </label>
-        <input id="player-name-input" class="input-box" type="text" maxlength="24" placeholder="Pl. Bence vagy Anna" value="${state.playerName === "Honfoglaló Törzsfő" ? "" : escapeHtml(state.playerName)}" />
+        <input id="player-name-input" class="input-box" type="text" maxlength="24" required placeholder="Írd be a neved (pl. Bence vagy Anna)" value="${state.playerName === "Honfoglaló Törzsfő" ? "" : escapeHtml(state.playerName)}" />
+        <p id="name-error" style="display:none; color:var(--danger); font-size:0.86rem; font-weight:700; margin:-8px 0 12px;">⚠️ Az induláshoz kérlek, add meg a neved!</p>
 
         <h2 style="font-size:1.05rem; margin-bottom:8px;">Válassz egyet a 7 magyar törzs közül (mindegyik egyedi erősséggel bír):</h2>
         <div class="choices-col">${tribesHtml}</div>
@@ -2138,15 +2235,34 @@
         });
       }
 
+      const nameInputEl = document.getElementById("player-name-input");
+      const nameErrorEl = document.getElementById("name-error");
+
+      // Hibaüzenet eltüntetése, amint a diák gépelni kezd
+      nameInputEl.addEventListener("input", () => {
+        if (nameInputEl.value.trim()) {
+          nameErrorEl.style.display = "none";
+          nameInputEl.style.borderColor = "";
+        }
+      });
+
       document.querySelectorAll("[data-tribe]").forEach(btn => {
         btn.addEventListener("click", () => {
+          const nameInput = nameInputEl.value.trim();
+          if (!nameInput) {
+            playTone("bad");
+            nameErrorEl.style.display = "block";
+            nameInputEl.style.borderColor = "var(--danger)";
+            nameInputEl.focus();
+            showToast("Kérlek, add meg a neved az induláshoz!");
+            return;
+          }
           playTone("good");
-          const nameInput = document.getElementById("player-name-input").value.trim();
           const tribeId = btn.getAttribute("data-tribe");
           const tribe = TRIBES.find(t => t.id === tribeId) || TRIBES[1];
 
           state = createFreshState();
-          state.playerName = nameInput || "Honfoglaló Törzsfő";
+          state.playerName = nameInput;
           state.tribeId = tribeId;
           if (tribe.startBonus) {
             state.stats[tribe.startBonus.stat] = clampStat(
@@ -2616,6 +2732,10 @@
       const fb = state.lastFeedback;
       const histCount = state.log.filter(x => x.historical).length;
 
+      recordRun(true, ending.title);
+      saveState();
+      if (!teacherPanel.classList.contains("hidden")) renderTeacherRuns();
+
       const deltasHtml = fb
         ? Object.keys(STAT_META).map(k => {
             const d = fb.deltas[k] || 0;
@@ -2761,6 +2881,10 @@
       else if (s.osszetartas >= 75) rank = "🤝 A Törzsek Egyesítője";
 
       const endingStory = buildEndingStory(state.flags);
+
+      recordRun(false, rank);
+      saveState();
+      if (!teacherPanel.classList.contains("hidden")) renderTeacherRuns();
 
       const rowsHtml = CHAPTERS.map(ch => {
         const entry = state.log.find(item => item.chapterId === ch.id);
@@ -2971,13 +3095,29 @@
 
     const teacherPanel = document.getElementById("teacher-panel");
     const teacherBtnsWrap = document.getElementById("teacher-btns");
+    const runsListEl = document.getElementById("runs-list");
+    const runsCountLabel = document.getElementById("runs-count-label");
 
     function toggleTeacherPanel(forceShow) {
-      if (typeof forceShow === "boolean") {
-        teacherPanel.classList.toggle("hidden", !forceShow);
-      } else {
-        teacherPanel.classList.toggle("hidden");
+      const show = typeof forceShow === "boolean" ? forceShow : teacherPanel.classList.contains("hidden");
+      teacherPanel.classList.toggle("hidden", !show);
+      if (show) renderTeacherRuns();
+    }
+
+    function renderTeacherRuns() {
+      const runs = loadRuns();
+      runsCountLabel.textContent = `Mentett végigjátszások ezen az eszközön: ${runs.length} / ${MAX_LOCAL_RUNS}`;
+      if (runs.length === 0) {
+        runsListEl.innerHTML = "Még nincs befejezett végigjátszás ezen az eszközön.";
+        return;
       }
+      runsListEl.innerHTML = runs.slice(0, 60).map((r, i) => `
+        <div class="run-entry">
+          <strong>#${runs.length - i} • ${escapeHtml(r.t)} • ${escapeHtml(r.n)}</strong> (${escapeHtml(r.b)})<br>
+          <span>${r.ok ? "✅" : "⚠️"} ${escapeHtml(r.r)} | ${escapeHtml(r.s || "")}</span>
+          ${r.it ? `<div style="opacity:0.82;">📜 ${escapeHtml(r.it)}</div>` : ""}
+        </div>
+      `).join("");
     }
 
     function initTeacherPanel() {
@@ -2992,6 +3132,7 @@
             state.activeHint = null;
             state.deadEndReason = null;
             state.failedChapterId = null;
+            state.runRecorded = false;
             selectedPackIds = [];
             selectedMapRouteId = null;
           }
@@ -3002,6 +3143,7 @@
             if (!state.tribeId) state.tribeId = "megyer";
             state.deadEndReason = null;
             state.failedChapterId = null;
+            state.runRecorded = true;
             state.screen = "victory";
           }
         }
@@ -3021,8 +3163,40 @@
       });
     }
 
-    document.getElementById("btn-teacher-toggle").addEventListener("click", () => toggleTeacherPanel());
+    let secretClicks = 0;
+    let secretResetTimer = null;
+    document.getElementById("secret-teacher-trigger").addEventListener("click", () => {
+      secretClicks += 1;
+      clearTimeout(secretResetTimer);
+      if (secretClicks >= 5) {
+        secretClicks = 0;
+        toggleTeacherPanel();
+        showToast("Tanári panel megnyitva.");
+      } else {
+        secretResetTimer = setTimeout(() => { secretClicks = 0; }, 3500);
+      }
+    });
+
     document.getElementById("btn-teacher-close").addEventListener("click", () => toggleTeacherPanel(false));
+
+    document.getElementById("btn-export-runs").addEventListener("click", () => {
+      const runs = loadRuns();
+      if (runs.length === 0) {
+        showToast("Nincs mit másolni.");
+        return;
+      }
+      const header = "Időpont\tJáték\tNév\tTörzs\tEredmény\tSiker?\tÁllapot\tTörténelmi utak\tDöntések";
+      const rows = runs.map(r =>
+        [r.t, r.g || "Út az Új Hazába", r.n, r.b, r.r, r.ok ? "Siker" : "Bukás", r.s || "", r.it || "", r.d || ""].join("\t")
+      );
+      copyToClipboard([header, ...rows].join("\n"));
+    });
+
+    document.getElementById("btn-clear-runs").addEventListener("click", () => {
+      try { localStorage.removeItem(RUNS_KEY); } catch (e) {}
+      renderTeacherRuns();
+      showToast("Helyi napló törölve.");
+    });
 
     /* ==========================================================================
        9. INDÍTÁS
