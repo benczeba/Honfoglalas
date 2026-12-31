@@ -878,26 +878,25 @@
     }
 
     .footer-bar {
-      padding: 10px 14px;
+      padding: 11px 14px;
       text-align: center;
       border-top: 1px solid var(--border-soft);
       background-color: var(--bg-panel);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      user-select: none;
     }
 
-    .teacher-toggle-link {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 8px;
+    .secret-footer-trigger {
+      cursor: default;
+      display: inline-block;
+      padding: 2px 6px;
     }
 
     .teacher-panel {
       background-color: #232323;
       color: #ffffff;
-      padding: 10px 12px;
+      padding: 12px;
       border-top: 3px solid var(--gold);
     }
 
@@ -907,7 +906,8 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 6px;
+      margin-top: 8px;
+      margin-bottom: 10px;
     }
 
     .teacher-btn {
@@ -922,6 +922,25 @@
     }
 
     .teacher-btn:hover { background-color: var(--gold); color: #111; }
+
+    .runs-list {
+      max-height: 220px;
+      overflow-y: auto;
+      background-color: #161616;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    .run-entry {
+      padding: 6px 4px;
+      border-bottom: 1px solid #303030;
+    }
+
+    .run-entry:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
@@ -939,17 +958,27 @@
     <!-- FŐ TARTALOM -->
     <main id="main-area" class="main-area"></main>
 
-    <!-- LÁBLÉC ÉS TANÁRI MÓD -->
+    <!-- LÁBLÉC (Rejtett 5 kattintásos tanári mód belépő) -->
     <footer class="footer-bar">
-      <button type="button" id="btn-teacher-toggle" class="teacher-toggle-link">Tanári mód</button>
+      <span id="secret-teacher-trigger" class="secret-footer-trigger">🏰 A Vándor Jobbágy • Középkori kaland-RPG</span>
     </footer>
 
     <div id="teacher-panel" class="teacher-panel hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-weight:700;">
-        <span>Tanári ugrósáv</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.82rem; font-weight:700;">
+        <span>🔐 Tanári panel (ugrósáv és futásnapló)</span>
         <button type="button" id="btn-teacher-close" class="teacher-btn">Bezárás ✕</button>
       </div>
       <div class="teacher-btns" id="teacher-btns"></div>
+      <div style="border-top:1px solid #444; padding-top:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; font-size:0.8rem;">
+          <strong id="runs-count-label">Mentett végigjátszások: 0</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btn-export-runs" class="teacher-btn">📋 Napló másolása (Táblázat)</button>
+            <button type="button" id="btn-clear-runs" class="teacher-btn">🗑️ Napló törlése</button>
+          </div>
+        </div>
+        <div id="runs-list" class="runs-list">Még nincs befejezett végigjátszás ezen az eszközön.</div>
+      </div>
     </div>
   </div>
 
@@ -978,6 +1007,12 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
+    /* ==========================================================================
+       0. KÖZPONTI GOOGLE TÁBLÁZAT NAPLÓZÁS (Beépített Webalkalmazás URL)
+       ========================================================================== */
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxZ9bZvklajyxjxOLZpxjhYXT6iy50PIYzJOybGogD9A8B1Vs8i8Qj_S5R8ZB3p0zue/exec";
+    const MAX_LOCAL_RUNS = 1000;
+
     /* ==========================================================================
        1. SZÓSZEDET (23., 25., 26., 27., 28. LECKE KULCSFOGALMAI)
        ========================================================================== */
@@ -2219,48 +2254,6 @@
               }
             });
           }
-          if (st.inventory.includes("iranytu")) {
-            opts.push({
-              id: "vel_compass",
-              special: "🧭 Iránytűddel",
-              label: "Felajánlom az iránytűmet a kereskedőhajó kormányosának segédként.",
-              apply: () => ({
-                hp: 0, silver: 2, addItems: [], removeItems: [],
-                flag: { velence: "kormanyos" },
-                outcome: "A kapitány örömmel felvesz a fedélzetre és 2 ezüstöt is fizet.",
-                fact: "A távolsági tengeri kereskedelem kockázatos volt, ezért a tapasztalt navigátorok nagy megbecsülésnek örvendtek.",
-                next: "tengeri_vihar"
-              })
-            });
-          }
-          if (st.inventory.includes("keresztes_kopeny")) {
-            opts.push({
-              id: "vel_crusade",
-              special: "🛡️ Keresztes ajánlásoddal",
-              label: "Jelentkezem a lovagok keresztes gályáján, és velük indulok keletre.",
-              apply: () => ({
-                hp: 0, silver: 0, addItems: [], removeItems: [],
-                flag: { velence: "galya" },
-                outcome: "A lovagok helyet adtak a fedélzeten, a gálya pedig vitorlát bontott a Szentföld felé.",
-                fact: "Sok európai lovag itáliai kikötővárosok, főként [[Velence|velence]] hajóin jutott el a Szentföldre a [[keresztes hadjáratok|keresztes]] idején.",
-                next: "kaloz_tamadas"
-              })
-            });
-          }
-          if (st.inventory.includes("menlevel")) {
-            opts.push({
-              id: "vel_pass_trap",
-              special: "📜 Menleveleddel",
-              label: "A földesúri menlevelemet mutogatva kérek helyet egy velencei hajón.",
-              apply: (s) => ({
-                hp: -1, silver: s.silver > 0 ? -1 : 0, addItems: [], removeItems: [],
-                flag: { velence: "menlevel_haszontalan" },
-                outcome: "Velencében egy távoli falu földesurának pecsétje senkit nem érdekelt! A zűrzavarban egy zsebtolvaj is meglopott, és csak evezősnek fértél fel egy zarándokhajóra.",
-                fact: "[[Velence|velence]] önálló, gazdag tengeri köztársaság volt, ahol a földesúri papírok helyett a pénz és a kereskedői ajánlás számított.",
-                next: "kaloz_tamadas"
-              })
-            });
-          }
           if (st.silver >= 3) {
             opts.push({
               id: "vel_pay",
@@ -2919,6 +2912,7 @@
        ========================================================================== */
     const SAVE_KEY = "kozepkor_jatek_v1_state";
     const SNI_KEY = "kozepkor_jatek_v1_sni";
+    const RUNS_KEY = "kozepkor_jatek_v1_runs";
 
     const ALL_SCENE_IDS = [
       "falu_kapu", "lovagvar", "utvalaszto_1",
@@ -2950,10 +2944,12 @@
         inventory: [],
         visitedPlaces: [],
         flags: {},
+        decisions: [],
         optionOrders: {},
         lastFeedback: null,
         endingId: null,
-        deathPlaceId: null
+        deathPlaceId: null,
+        runRecorded: false
       };
     }
 
@@ -2975,10 +2971,64 @@
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (parsed && parsed.version === 4 && typeof parsed.hp === "number" && Array.isArray(parsed.inventory)) {
+          if (!Array.isArray(parsed.decisions)) parsed.decisions = [];
+          if (typeof parsed.runRecorded !== "boolean") parsed.runRecorded = false;
           return parsed;
         }
       } catch (e) {}
       return null;
+    }
+
+    function loadRuns() {
+      try {
+        const raw = localStorage.getItem(RUNS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordRun(isFail, endTitle, tierLabelText) {
+      if (state.runRecorded) return;
+      state.runRecorded = true;
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      const bagText = state.inventory.map(id => ITEMS[id] ? ITEMS[id].name : id).join(", ");
+
+      const entry = {
+        t: timestamp,
+        g: "A Vándor Jobbágy",
+        n: state.playerName || "Vándor Jobbágy",
+        b: tierLabelText || "Jobbágy",
+        r: endTitle,
+        ok: !isFail,
+        s: `Erő: ${state.hp}/${state.maxHp} | Ezüst: ${state.silver} | Helyszínek: ${state.visitedPlaces.length}/${JOURNEY_PLACES.length}`,
+        it: bagText ? "Tarisznya: " + bagText : "Üres tarisznya",
+        d: (state.decisions || []).join(" → ")
+      };
+
+      try {
+        const runs = loadRuns();
+        runs.unshift(entry);
+        if (runs.length > MAX_LOCAL_RUNS) runs.length = MAX_LOCAL_RUNS;
+        localStorage.setItem(RUNS_KEY, JSON.stringify(runs));
+      } catch (e) {}
+
+      if (GOOGLE_SHEET_WEBHOOK_URL) {
+        try {
+          fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(entry)
+          }).catch(() => {});
+        } catch (e) {}
+      }
     }
 
     function markPlaceVisited(placeId) {
@@ -3107,9 +3157,10 @@
         ${continueHtml}
 
         <label for="player-name-input" style="font-weight:700; font-size:0.9rem; display:block; margin-bottom:5px;">
-          Neved a zárókártyához (nem kötelező):
+          Neved a zárókártyához (kötelező):
         </label>
-        <input id="player-name-input" class="input-box" type="text" maxlength="24" placeholder="Pl. Dávid vagy Zsófi" value="${state.playerName === "Vándor Jobbágy" ? "" : escapeHtml(state.playerName)}" />
+        <input id="player-name-input" class="input-box" type="text" maxlength="24" required placeholder="Írd be a neved (pl. Dávid vagy Zsófi)" value="${state.playerName === "Vándor Jobbágy" ? "" : escapeHtml(state.playerName)}" />
+        <p id="name-error" style="display:none; color:var(--danger); font-size:0.86rem; font-weight:700; margin:-8px 0 12px;">⚠️ Az induláshoz kérlek, add meg a neved!</p>
 
         <button type="button" id="btn-start-journey" class="btn-primary">Útnak indulok →</button>
       `;
@@ -3122,11 +3173,30 @@
         });
       }
 
+      const nameInputEl = document.getElementById("player-name-input");
+      const nameErrorEl = document.getElementById("name-error");
+
+      // Hibaüzenet eltüntetése, amint a diák gépelni kezd
+      nameInputEl.addEventListener("input", () => {
+        if (nameInputEl.value.trim()) {
+          nameErrorEl.style.display = "none";
+          nameInputEl.style.borderColor = "";
+        }
+      });
+
       document.getElementById("btn-start-journey").addEventListener("click", () => {
+        const nameInput = nameInputEl.value.trim();
+        if (!nameInput) {
+          playTone("bad");
+          nameErrorEl.style.display = "block";
+          nameInputEl.style.borderColor = "var(--danger)";
+          nameInputEl.focus();
+          showToast("Kérlek, add meg a neved az induláshoz!");
+          return;
+        }
         playTone("good");
-        const nameInput = document.getElementById("player-name-input").value.trim();
         state = createFreshState();
-        state.playerName = nameInput || "Vándor Jobbágy";
+        state.playerName = nameInput;
         state.screen = "scene";
         state.sceneId = "falu_kapu";
         state.chapterIndex = 0;
@@ -3226,6 +3296,9 @@
       if (res.endingId) {
         state.endingId = res.endingId;
       }
+
+      if (!Array.isArray(state.decisions)) state.decisions = [];
+      state.decisions.push(sc.title.slice(0, 18) + ":" + chosen.id);
 
       state.lastFeedback = {
         choiceLabel: chosen.label,
@@ -3400,6 +3473,10 @@
         ? state.inventory.map(id => ITEMS[id] ? `${ITEMS[id].emoji} ${ITEMS[id].name}` : "").filter(Boolean).join(", ")
         : "Üres tarisznya";
       const fb = state.lastFeedback;
+
+      recordRun(isDead || activeTier === "jobbagy", endTitle, tierLabelText);
+      saveState();
+      if (!teacherPanel.classList.contains("hidden")) renderTeacherRuns();
 
       mainArea.innerHTML = `
         <div class="${cardCls}">
@@ -3608,10 +3685,29 @@
 
     const teacherPanel = document.getElementById("teacher-panel");
     const teacherBtnsWrap = document.getElementById("teacher-btns");
+    const runsListEl = document.getElementById("runs-list");
+    const runsCountLabel = document.getElementById("runs-count-label");
 
     function toggleTeacherPanel(forceShow) {
-      if (typeof forceShow === "boolean") teacherPanel.classList.toggle("hidden", !forceShow);
-      else teacherPanel.classList.toggle("hidden");
+      const show = typeof forceShow === "boolean" ? forceShow : teacherPanel.classList.contains("hidden");
+      teacherPanel.classList.toggle("hidden", !show);
+      if (show) renderTeacherRuns();
+    }
+
+    function renderTeacherRuns() {
+      const runs = loadRuns();
+      runsCountLabel.textContent = `Mentett végigjátszások ezen az eszközön: ${runs.length} / ${MAX_LOCAL_RUNS}`;
+      if (runs.length === 0) {
+        runsListEl.innerHTML = "Még nincs befejezett végigjátszás ezen az eszközön.";
+        return;
+      }
+      runsListEl.innerHTML = runs.slice(0, 60).map((r, i) => `
+        <div class="run-entry">
+          <strong>#${runs.length - i} • ${escapeHtml(r.t)} • ${escapeHtml(r.n)}</strong> (${escapeHtml(r.b)})<br>
+          <span>${r.ok ? "✅" : "⚠️"} ${escapeHtml(r.r)} | ${escapeHtml(r.s || "")}</span>
+          ${r.it ? `<div style="opacity:0.82;">🎒 ${escapeHtml(r.it)}</div>` : ""}
+        </div>
+      `).join("");
     }
 
     function initTeacherPanel() {
@@ -3624,6 +3720,7 @@
             state.screen = "scene";
             state.deathPlaceId = null;
             state.endingId = null;
+            state.runRecorded = false;
             if (state.hp <= 0) state.hp = 4;
           }
         })),
@@ -3632,6 +3729,7 @@
           action: () => {
             state.endingId = "nemes";
             state.deathPlaceId = null;
+            state.runRecorded = true;
             state.hp = 3;
             state.visitedPlaces = JOURNEY_PLACES.map(p => p.id);
             state.screen = "victory";
@@ -3642,6 +3740,7 @@
           action: () => {
             state.endingId = null;
             state.deathPlaceId = "velence";
+            state.runRecorded = true;
             state.hp = 0;
             state.screen = "fail";
           }
@@ -3662,8 +3761,40 @@
       });
     }
 
-    document.getElementById("btn-teacher-toggle").addEventListener("click", () => toggleTeacherPanel());
+    let secretClicks = 0;
+    let secretResetTimer = null;
+    document.getElementById("secret-teacher-trigger").addEventListener("click", () => {
+      secretClicks += 1;
+      clearTimeout(secretResetTimer);
+      if (secretClicks >= 5) {
+        secretClicks = 0;
+        toggleTeacherPanel();
+        showToast("Tanári panel megnyitva.");
+      } else {
+        secretResetTimer = setTimeout(() => { secretClicks = 0; }, 3500);
+      }
+    });
+
     document.getElementById("btn-teacher-close").addEventListener("click", () => toggleTeacherPanel(false));
+
+    document.getElementById("btn-export-runs").addEventListener("click", () => {
+      const runs = loadRuns();
+      if (runs.length === 0) {
+        showToast("Nincs mit másolni.");
+        return;
+      }
+      const header = "Időpont\tJáték\tNév\tPiramis szint\tEredmény\tSiker?\tÁllapot\tTarisznya\tDöntések";
+      const rows = runs.map(r =>
+        [r.t, r.g || "A Vándor Jobbágy", r.n, r.b, r.r, r.ok ? "Siker" : "Bukás", r.s || "", r.it || "", r.d || ""].join("\t")
+      );
+      copyToClipboard([header, ...rows].join("\n"));
+    });
+
+    document.getElementById("btn-clear-runs").addEventListener("click", () => {
+      try { localStorage.removeItem(RUNS_KEY); } catch (e) {}
+      renderTeacherRuns();
+      showToast("Helyi napló törölve.");
+    });
 
     window.addEventListener("DOMContentLoaded", () => {
       try {
