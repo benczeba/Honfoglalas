@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Történelem Játéktár – 5–6. osztály</title>
+  <title>Történelem Játéktár – 5–7. osztály</title>
   <style>
     /* ==========================================================================
        1. ALAP DESIGN TOKENEK (Meleg pergamen, múzeumi arany, bordó, olajzöld)
@@ -504,7 +504,7 @@
     <!-- FŐ TARTALOM -->
     <main class="main-area">
       <section class="hero-box">
-        <span class="grade-badge">5–6. osztály • Történelmi játékok</span>
+        <span class="grade-badge">5–7. osztály • Történelmi játékok</span>
         <h1 class="hero-title">Válassz történelmi kalandot!</h1>
         <p class="hero-sub">
           A játékok évfolyam szerint szétválasztva, időrendi sorrendben találhatók. A játék végén a böngésző Vissza gombjával bármikor visszatérhetsz ide.
@@ -519,9 +519,10 @@
 
       <!-- OSZTÁLYSZŰRŐ -->
       <nav id="grade-filter-bar" class="grade-filter-bar" aria-label="Szűrés osztály szerint">
-        <button type="button" class="filter-pill active" data-grade-filter="all" aria-pressed="true">Összes osztály (6)</button>
+        <button type="button" class="filter-pill active" data-grade-filter="all" aria-pressed="true">Összes osztály (7)</button>
         <button type="button" class="filter-pill" data-grade-filter="5" aria-pressed="false">5. osztály (5)</button>
         <button type="button" class="filter-pill" data-grade-filter="6" aria-pressed="false">6. osztály (1)</button>
+        <button type="button" class="filter-pill" data-grade-filter="7" aria-pressed="false">7. osztály (1)</button>
       </nav>
 
       <!-- ÉVFOLYAMONKÉNTI JÁTÉKKÁRTYÁK -->
@@ -558,6 +559,11 @@
         grade: 6,
         title: "🧭 6. osztály",
         subtitle: "A nagy földrajzi felfedezések és a korai újkor"
+      },
+      {
+        grade: 7,
+        title: "🎖️ 7. osztály",
+        subtitle: "A 20. század eleje és az első világháború"
       }
     ];
 
@@ -654,6 +660,28 @@
         sniKey: "felfedezesek_jatek_v1_sni",
         totalChapters: 8,
         illus: `<svg viewBox="0 0 480 170" preserveAspectRatio="xMidYMid slice" fill="none" role="img" aria-label="Földrajzi felfedezések"><defs><linearGradient id="idx-fz-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#224C6B"/><stop offset="65%" stop-color="#5C8AA6"/><stop offset="100%" stop-color="#F2C97D"/></linearGradient><linearGradient id="idx-fz-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E4F6E"/><stop offset="100%" stop-color="#0E2A3D"/></linearGradient></defs><rect width="480" height="170" fill="url(#idx-fz-sky)"/><circle cx="386" cy="56" r="24" fill="#F8DA7E"/><circle cx="386" cy="56" r="36" fill="#F8DA7E" opacity="0.22"/><rect y="100" width="480" height="70" fill="url(#idx-fz-sea)"/><path d="M0 116 Q45 108 90 116 T180 116 T270 116 T360 116 T480 116" stroke="#75A9C7" stroke-width="2" opacity="0.65"/><path d="M142 106 H298 L274 132 H166 Z" fill="#6E3E1F" stroke="#18120E" stroke-width="2.2"/><rect x="218" y="24" width="7" height="82" fill="#3D2211"/><path d="M225 30 Q290 54 225 90 Z" fill="#FBF5E6" stroke="#8C2323" stroke-width="2"/><path d="M236 56 H256 M246 46 V66" stroke="#8C2323" stroke-width="3"/><path d="M218 38 Q174 56 218 82 Z" fill="#EDE3CE" stroke="#1B4965" stroke-width="1.8"/><circle cx="62" cy="52" r="24" fill="#FCF4DE" stroke="#A16F17" stroke-width="2.5"/><polygon points="62,33 67,52 62,71 57,52" fill="#8C2323"/><circle cx="62" cy="52" r="3.5" fill="#1D242B"/></svg>`
+      },
+
+      /* ------------------- 7. OSZTÁLY (IDŐRENDBEN) ------------------- */
+      {
+        id: "vh1",
+        grade: 7,
+        order: 7,
+        ready: true,
+        era: "Első világháború • 1914–1918",
+        title: "Két parton: 1914–1918",
+        file: "ket-parton-1914-1918.html",
+        desc: "Irányítsd felváltva Jánost a fronton és Annát a hátországban – minden döntésed hatással van egymás túlélésére 1914-től 1918-ig.",
+        statsInfo: "Páros RPG: ❤️ Erő • 🥖 Élelem • 🪙 Ezüst • 🎒 Tárgyak",
+        saveKey: "vh1_jatek_v1_state",
+        sniKey: "vh1_jatek_v1_sni",
+        totalChapters: 13,
+        sceneFlow: [
+          "prologue", "s1_janos", "s2_anna", "s3_janos", "s4_anna",
+          "s5_janos", "s6_anna", "s7_janos", "s8_anna", "s9_janos",
+          "s10_anna", "s11_janos", "s12_final", "epilogue"
+        ],
+        illus: `<svg viewBox="0 0 480 175" preserveAspectRatio="xMidYMid slice" fill="none" role="img" aria-label="Első világháború – Két parton"><defs><linearGradient id="idx-vh1-start" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#2c3828"/><stop offset="50%" stop-color="#554d42"/><stop offset="100%" stop-color="#613127"/></linearGradient></defs><rect width="480" height="175" fill="url(#idx-vh1-start)"/><path d="M0 130 L85 118 L120 132 L215 124 L235 175 L0 175 Z" fill="#1d221a"/><path d="M22 126 L46 106 M46 126 L22 106 M58 124 L82 106 M82 124 L58 106" stroke="#8d9682" stroke-width="2"/><path d="M245 175 L255 115 L295 115 L295 82 L315 82 L315 115 L360 105 L360 66 L384 66 L384 115 L440 108 L480 120 L480 175 Z" fill="#321b17"/><rect x="270" y="128" width="12" height="16" fill="#e6b86a" opacity="0.8"/><rect x="330" y="126" width="12" height="16" fill="#e6b86a" opacity="0.7"/><rect x="405" y="124" width="14" height="18" fill="#e6b86a" opacity="0.75"/><line x1="240" y1="0" x2="240" y2="175" stroke="#efe4d0" stroke-width="2" stroke-dasharray="6 5" opacity="0.65"/><rect x="206" y="64" width="68" height="44" rx="4" fill="#f7efde" stroke="#7a5e42" stroke-width="2"/><path d="M206 66 L240 90 L274 66" fill="none" stroke="#7a5e42" stroke-width="2"/><circle cx="240" cy="88" r="6" fill="#8f2d25"/></svg>`
       }
     ];
 
@@ -684,13 +712,19 @@
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || parsed.screen === "start") return null;
-        if (parsed.screen === "victory") {
+        if (parsed.screen === "victory" || parsed.sceneId === "epilogue") {
           return { label: "Teljesítve ✓", btnText: "Eredmény / Új játék →", done: true };
         }
-        if (parsed.screen === "fail" || parsed.screen === "deadend") {
+        if (parsed.screen === "fail" || parsed.screen === "deadend" || parsed.screen === "fail_both") {
           return { label: "Lezárult", btnText: "Eredmény / Új játék →", done: true };
         }
-        const step = Math.min((parsed.chapterIndex || 0) + 1, game.totalChapters);
+        let step = 1;
+        if (Array.isArray(game.sceneFlow) && parsed.sceneId) {
+          const idx = game.sceneFlow.indexOf(parsed.sceneId);
+          step = Math.min(Math.max(idx, 0) + 1, game.totalChapters);
+        } else {
+          step = Math.min((parsed.chapterIndex || 0) + 1, game.totalChapters);
+        }
         return {
           label: `Folyamatban (${step}/${game.totalChapters})`,
           btnText: `Folytatás (${step}/${game.totalChapters}) →`,
