@@ -1,0 +1,4108 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Két parton: 1914–1918 – Első világháborús RPG</title>
+<style>
+  /* ==========================================================================
+     1. ALAP DESIGN TOKENEK ÉS KARAKTER-TÉMÁK
+     ========================================================================== */
+  :root {
+    --bg: #ece4d5;
+    --card: #faf5ea;
+    --card-inner: #f3ead8;
+    --ink: #241f1a;
+    --muted: #5d5347;
+    --border: #c9b99f;
+    --accent: #7a2621;
+    --accent-soft: #f2e2dc;
+    --good: #1f5e35;
+    --good-bg: #e6f4ea;
+    --bad: #96251e;
+    --bad-bg: #fbe9e7;
+    --warn: #85530d;
+    --warn-bg: #fcf1dc;
+    --btn-bg: #fffdf8;
+    --btn-hover: #f2e8d5;
+    --shadow: 0 6px 22px rgba(36, 31, 26, 0.12);
+    --radius: 16px;
+    --font-main: Georgia, "Times New Roman", serif;
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  body.theme-janos {
+    --bg: #dde2d5;
+    --card: #f6f7f1;
+    --card-inner: #eaefe1;
+    --border: #a9b498;
+    --accent: #364d2e;
+    --accent-soft: #e1e8d6;
+    --btn-hover: #e7eedc;
+  }
+
+  body.theme-anna {
+    --bg: #eadcd3;
+    --card: #fbf5ef;
+    --card-inner: #f3e6dc;
+    --border: #c7a593;
+    --accent: #7f3126;
+    --accent-soft: #f4e1da;
+    --btn-hover: #f5e5dd;
+  }
+
+  body.theme-grief {
+    --bg: #d8dade;
+    --card: #f1f2f4;
+    --card-inner: #e5e7ea;
+    --ink: #1e2126;
+    --muted: #52575f;
+    --border: #a4abb3;
+    --accent: #373d45;
+    --accent-soft: #e1e4e8;
+    --btn-hover: #e6e8ec;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 10px 10px 36px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-main);
+    line-height: 1.55;
+    transition: background-color 0.35s ease;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  /* ==========================================================================
+     2. FELSŐ ESZKÖZTÁR ÉS PÁROS HUD
+     ========================================================================== */
+  .topbar {
+    position: sticky;
+    top: 6px;
+    z-index: 40;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    color: var(--ink);
+    padding: 8px 10px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+    font-family: var(--font-ui);
+  }
+
+  .top-btn {
+    background: var(--btn-bg);
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 13px;
+    min-height: 38px;
+    font-size: 0.84rem;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .top-btn:hover { background: var(--btn-hover); border-color: var(--accent); }
+  .top-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .pair-hud {
+    position: sticky;
+    top: 62px;
+    z-index: 30;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    margin-top: 10px;
+    padding: 9px 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    font-family: var(--font-ui);
+  }
+
+  .pair-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .char-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 11px;
+    border: 2px solid transparent;
+    background: rgba(0, 0, 0, 0.03);
+    opacity: 0.72;
+    transition: all 0.25s ease;
+  }
+
+  .char-pill.active-char {
+    opacity: 1;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    transform: scale(1.015);
+  }
+
+  .char-pill.dead-char {
+    opacity: 0.78;
+    background: #e3e5e8;
+    border-color: #6a7078;
+    filter: grayscale(100%);
+  }
+
+  .avatar-box {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid var(--border);
+    background: #ebe4d6;
+  }
+
+  .char-pill.active-char .avatar-box {
+    border-color: var(--accent);
+    width: 52px;
+    height: 52px;
+  }
+
+  .avatar-box svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .char-meta { min-width: 0; }
+  .char-name {
+    font-weight: 800;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .char-role {
+    font-size: 0.72rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .char-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 3px;
+    font-size: 0.77rem;
+    font-weight: 700;
+  }
+  .stat-chip {
+    background: rgba(255, 255, 255, 0.84);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 6px;
+    padding: 1px 5px;
+  }
+  .stat-chip.low {
+    background: var(--bad-bg);
+    color: var(--bad);
+    border-color: #d99b96;
+  }
+
+  .bond-center {
+    text-align: center;
+    padding: 0 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .bond-icon { font-size: 1.2rem; line-height: 1; }
+  .bond-label {
+    font-size: 0.66rem;
+    color: var(--muted);
+    font-weight: 700;
+    margin-top: 2px;
+    max-width: 74px;
+    line-height: 1.15;
+  }
+
+  .inv-bar {
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.76rem;
+  }
+  .inv-label {
+    font-weight: 700;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+  .item-tag {
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-weight: 600;
+  }
+
+  /* ==========================================================================
+     3. FŐ KÁRTYA, ILLUSZTRÁCIÓK ÉS SZÖVEGEK
+     ========================================================================== */
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    margin-top: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .kicker-pill {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .stamp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    font-family: var(--font-ui);
+  }
+
+  .stamp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: 0.77rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .progress-pill {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--accent-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .actor-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    border: 1.5px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .actor-banner .actor-where {
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 0.79rem;
+  }
+
+  .rule-box {
+    background: var(--warn-bg);
+    border: 1.5px solid #dfc18a;
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin: 0 0 12px;
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    color: var(--ink);
+  }
+
+  .scene-art-frame {
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 12px;
+  }
+  .scene-art {
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #d5cbb8;
+    line-height: 0;
+  }
+  .scene-art svg, .scene-art img {
+    width: 100%;
+    height: auto;
+    display: block;
+    max-height: 180px;
+    object-fit: cover;
+  }
+
+  h1, h2, h3 { margin: 0 0 8px; line-height: 1.25; }
+  h1 { font-size: 1.46rem; color: var(--accent); }
+  h2 { font-size: 1.22rem; color: var(--accent); }
+  h3 { font-size: 1.02rem; }
+
+  .title-who {
+    display: inline-block;
+    font-family: var(--font-ui);
+    font-weight: 900;
+    letter-spacing: 0.01em;
+  }
+
+  .lead-box {
+    background: var(--card-inner);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 10px 0 12px;
+    font-size: 1.02rem;
+  }
+
+  .story-text {
+    font-size: 1.03rem;
+    margin: 0 0 12px;
+  }
+
+  .tip-line {
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+
+  .effect-box {
+    background: var(--warn-bg);
+    border-left: 4px solid var(--warn);
+    border-radius: 9px;
+    padding: 9px 12px;
+    margin: 0 0 11px;
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+  }
+  .effect-box.good { background: var(--good-bg); border-left-color: var(--good); }
+  .effect-box.bad { background: var(--bad-bg); border-left-color: var(--bad); }
+
+  /* ==========================================================================
+     4. PROLÓGUS – INTERAKTÍV PÉNZ- ÉS FELSZERELÉSELOSZTÓ MINIJÁTÉK
+     ========================================================================== */
+  .alloc-panel {
+    background: var(--card-inner);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 13px;
+    margin-top: 10px;
+    font-family: var(--font-ui);
+  }
+
+  .alloc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .alloc-pool {
+    font-weight: 800;
+    font-size: 0.92rem;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    border: 1px solid #dfc18a;
+  }
+  .alloc-pool.done {
+    background: var(--good-bg);
+    color: var(--good);
+    border-color: #88be9a;
+  }
+
+  .alloc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--btn-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+  }
+
+  .alloc-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .alloc-title {
+    font-weight: 700;
+    font-size: 0.93rem;
+    display: block;
+  }
+  .alloc-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: block;
+  }
+
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .step-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    background: var(--card-inner);
+    color: var(--ink);
+    font-size: 1.15rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-btn:hover:not(:disabled) {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .step-val {
+    min-width: 44px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.94rem;
+  }
+
+  .toggle-buy-btn {
+    min-height: 36px;
+    padding: 6px 11px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    background: var(--card-inner);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .toggle-buy-btn.bought {
+    background: var(--good);
+    color: #fff;
+    border-color: var(--good);
+  }
+  .toggle-buy-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ==========================================================================
+     5. OPCIÓGOMBOK ÉS VISSZAJELZÉS (SPOILERMENTES)
+     ========================================================================== */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 12px;
+  }
+
+  .choice-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--btn-bg);
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    min-height: 52px;
+    font-family: var(--font-ui);
+    font-size: 0.96rem;
+    line-height: 1.42;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .choice-btn:hover:not(:disabled) {
+    background: var(--btn-hover);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .choice-btn:active { transform: scale(0.99); }
+
+  .item-unlock-badge {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 4px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .choice-main {
+    font-weight: 600;
+  }
+
+  .grief-echo {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border: 1px dashed #8a9097;
+    border-radius: 9px;
+    background: #e9ebee;
+    color: #5b6168;
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    font-style: italic;
+  }
+
+  .outcome-box {
+    border-radius: 12px;
+    padding: 13px 14px;
+    margin-top: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--accent-soft);
+  }
+  .outcome-box.good { background: var(--good-bg); border-color: #88be9a; }
+  .outcome-box.bad { background: var(--bad-bg); border-color: #dfa09b; }
+  .outcome-box.warn { background: var(--warn-bg); border-color: #dfc18a; }
+
+  .delta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 6px;
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .delta-chip {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(0, 0, 0, 0.14);
+  }
+  .delta-chip.pos { color: var(--good); }
+  .delta-chip.neg { color: var(--bad); }
+
+  .hist-note {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(0, 0, 0, 0.2);
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    color: var(--ink);
+  }
+
+  .primary-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 13px 16px;
+    min-height: 50px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .primary-btn:hover:not(:disabled) { opacity: 0.92; }
+  .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .secondary-btn {
+    padding: 9px 13px;
+    min-height: 40px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    background: var(--btn-bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 0.89rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .secondary-btn:hover { background: var(--btn-hover); }
+
+  /* Start képernyő */
+  .intro-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0;
+    font-family: var(--font-ui);
+  }
+  .intro-char {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    background: #fffdf8;
+  }
+  .intro-char.janos { border-color: #8b9d77; background: #f2f5ec; }
+  .intro-char.anna { border-color: #c28e79; background: #faf1ec; }
+  .intro-avatar {
+    width: 66px;
+    height: 66px;
+    margin: 0 auto 6px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--border);
+  }
+  .intro-avatar svg { width: 100%; height: 100%; display: block; }
+
+  .name-box { margin: 12px 0 8px; font-family: var(--font-ui); }
+  .name-box label { display: block; font-weight: 800; font-size: 0.92rem; margin-bottom: 5px; }
+  .name-input {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 1rem;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: #111;
+    font-family: var(--font-ui);
+  }
+  .name-input:focus { outline: none; border-color: var(--accent); }
+  .inline-error {
+    color: var(--bad);
+    font-size: 0.86rem;
+    font-weight: 700;
+    margin-top: 5px;
+    display: none;
+  }
+  .inline-error.show { display: block; }
+
+  /* Gyász / Epilógus */
+  .memorial-frame {
+    border: 4px double #1d2024;
+    background: #f4f5f6;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    margin: 8px 0 12px;
+  }
+  .memorial-cross { font-size: 1.7rem; line-height: 1; margin-bottom: 5px; }
+  .memorial-title {
+    font-family: var(--font-main);
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .summary-list {
+    margin: 8px 0 12px;
+    padding-left: 18px;
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+  }
+  .summary-list li { margin-bottom: 5px; }
+
+  .balance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0;
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+  }
+  .balance-tile {
+    background: var(--card-inner);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .balance-tile strong { display: block; font-size: 0.94rem; color: var(--accent); }
+
+  /* Szójegyzék gomb – ALÁHÚZÁS NÉLKÜL */
+  .glossary-term {
+    display: inline;
+    background: transparent;
+    border: none;
+    padding: 0 2px;
+    margin: 0;
+    font: inherit;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.15s;
+  }
+  .glossary-term:hover, .glossary-term:focus-visible {
+    background: var(--accent-soft);
+    outline: none;
+  }
+
+  /* ==========================================================================
+     6. MODALOK, TANÁRI PANEL, TOAST ÉS SNI MÓD
+     ========================================================================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.56);
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    background: var(--card);
+    color: var(--ink);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 86vh;
+    overflow-y: auto;
+    padding: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    font-family: var(--font-ui);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .close-btn {
+    border: 1px solid var(--border);
+    background: var(--btn-bg);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .teacher-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 6px;
+    margin: 8px 0 12px;
+  }
+  .jump-btn {
+    padding: 7px 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--btn-bg);
+    color: var(--ink);
+    border-radius: 7px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .jump-btn:hover { background: var(--btn-hover); }
+
+  .runs-table-wrap {
+    max-height: 220px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-top: 8px;
+    background: #fff;
+  }
+  .runs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+    color: #111;
+  }
+  .runs-table th, .runs-table td {
+    border-bottom: 1px solid #ddd;
+    padding: 5px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .runs-table th { background: #eee; position: sticky; top: 0; }
+
+  .toast {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1d1b18;
+    color: #fff;
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    font-weight: 700;
+    z-index: 120;
+    display: none;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  }
+  .toast.show { display: block; }
+
+  footer {
+    margin-top: 18px;
+    text-align: center;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    color: var(--muted);
+    user-select: none;
+  }
+  #secret-teacher-trigger {
+    cursor: default;
+    padding: 4px 8px;
+    display: inline-block;
+  }
+
+  /* SNI / Olvasásbarát mód */
+  body.sni-mode {
+    --bg: #ffffff;
+    --card: #ffffff;
+    --card-inner: #f5f7fa;
+    --ink: #000000;
+    --muted: #1a1a1a;
+    --border: #000000;
+    --accent: #003380;
+    --accent-soft: #e9f0fb;
+    --btn-bg: #ffffff;
+    --btn-hover: #e4efff;
+    --good: #004d1a;
+    --good-bg: #e6f7ec;
+    --bad: #8a0000;
+    --bad-bg: #fdecec;
+    --warn: #663c00;
+    --warn-bg: #fff6e0;
+    font-family: Verdana, Arial, sans-serif !important;
+    font-size: 18.5px !important;
+    line-height: 1.8 !important;
+    letter-spacing: 0.02em !important;
+  }
+  body.sni-mode * {
+    font-family: Verdana, Arial, sans-serif !important;
+    letter-spacing: 0.02em !important;
+  }
+  body.sni-mode .story-text,
+  body.sni-mode .lead-box,
+  body.sni-mode .choice-btn,
+  body.sni-mode .effect-box,
+  body.sni-mode .outcome-box,
+  body.sni-mode .hist-note,
+  body.sni-mode .alloc-title {
+    font-size: 18.5px !important;
+    line-height: 1.8 !important;
+  }
+  body.sni-mode .decor-only { display: none !important; }
+  body.sni-mode .glossary-term {
+    color: #003380;
+    background: #e6f0ff;
+    padding: 0 4px;
+  }
+
+  @media (max-width: 520px) {
+    .pair-grid { grid-template-columns: 1fr; gap: 6px; }
+    .bond-center { flex-direction: row; gap: 6px; }
+    .bond-label { max-width: none; }
+    .intro-pair { grid-template-columns: 1fr; }
+    .balance-grid { grid-template-columns: 1fr; }
+    .alloc-row { flex-direction: column; align-items: stretch; }
+    .stepper, .toggle-buy-btn { align-self: flex-end; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Felső eszköztár -->
+  <header class="topbar">
+    <button type="button" class="top-btn" id="btn-sni" aria-pressed="false">Olvasásbarát</button>
+    <button type="button" class="top-btn" id="btn-sound" aria-pressed="false">🔇 Hang: Ki</button>
+    <button type="button" class="top-btn" id="btn-restart" title="Újrakezdés">🔄 Újrakezdés</button>
+  </header>
+
+  <!-- Páros karakter HUD -->
+  <section class="pair-hud" id="pair-hud" style="display:none;" aria-label="Karakterek állapota"></section>
+
+  <!-- Fő tartalom -->
+  <main class="card" id="main-card"></main>
+
+  <!-- Lábléc (rejtett 5 kattintásos tanári mód belépő) -->
+  <footer>
+    <span id="secret-teacher-trigger">Történelem Játéktár • 7. osztály • Két parton: 1914–1918</span>
+  </footer>
+</div>
+
+<!-- Szójegyzék modal -->
+<div class="modal-backdrop" id="glossary-modal" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="glossary-title">Fogalom</h3>
+      <button type="button" class="close-btn" id="close-glossary">✕</button>
+    </div>
+    <div id="glossary-body"></div>
+  </div>
+</div>
+
+<!-- Megerősítő modal (confirm() helyett) -->
+<div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="confirm-title">Megerősítés</h3>
+      <button type="button" class="close-btn" id="close-confirm">✕</button>
+    </div>
+    <p id="confirm-body" style="margin:0 0 14px;"></p>
+    <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+      <button type="button" class="secondary-btn" id="confirm-cancel">Mégse</button>
+      <button type="button" class="primary-btn" id="confirm-ok" style="width:auto; margin-top:0; padding:9px 16px;">Rendben</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rejtett tanári panel modal -->
+<div class="modal-backdrop" id="teacher-modal" role="dialog" aria-modal="true" aria-labelledby="teacher-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="teacher-title">Tanári panel – Két parton: 1914–1918</h3>
+      <button type="button" class="close-btn" id="close-teacher">✕</button>
+    </div>
+    <div>
+      <strong>Ugrás jelenetre:</strong>
+      <div class="teacher-grid" id="teacher-jumps"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin: 10px 0;">
+        <button type="button" class="secondary-btn" id="btn-copy-tsv">📋 Napló másolása (Táblázat)</button>
+        <button type="button" class="secondary-btn" id="btn-clear-runs">🗑️ Napló törlése</button>
+      </div>
+      <strong>Helyi futási napló (<span id="runs-count">0</span>):</strong>
+      <div class="runs-table-wrap">
+        <table class="runs-table">
+          <thead>
+            <tr>
+              <th>Idő</th>
+              <th>Diák</th>
+              <th>Állapot</th>
+              <th>Eredmény</th>
+              <th>Siker</th>
+            </tr>
+          </thead>
+          <tbody id="runs-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ==========================================================================
+     0. KONSTANSOK ÉS KÖZPONTI GOOGLE TÁBLÁZAT NAPLÓZÁS
+     ========================================================================== */
+  const GAME_TITLE = "Két parton: 1914–1918";
+  const STATE_KEY = "vh1_jatek_v1_state";
+  const SNI_KEY = "vh1_jatek_v1_sni";
+  const HUB_SNI_KEY = "tortenelem_jatektar_sni";
+  const RUNS_KEY = "vh1_jatek_v1_runs";
+  const MAX_LOCAL_RUNS = 1000;
+  const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxZ9bZvklajyxjxOLZpxjhYXT6iy50PIYzJOybGogD9A8B1Vs8i8Qj_S5R8ZB3p0zue/exec";
+
+  // Opcionális saját kép-helyettesítés jelenetenként
+  const SCENE_IMAGES = {};
+
+  /* ==========================================================================
+     1. SZÓJEGYZÉK (KATTINTHATÓ FOGALMAK – ALÁHÚZÁS NÉLKÜL)
+     ========================================================================== */
+  const GLOSSARY = {
+    imperializmus: {
+      title: "Imperializmus",
+      text: "A 19–20. század fordulójának nagyhatalmi politikája, amely erőszakos területszerzésre és a világ újrafelosztására törekedett."
+    },
+    szarajevo: {
+      title: "Szarajevói merénylet (1914. jún. 28.)",
+      text: "Ferenc Ferdinánd trónörökös és felesége meggyilkolása Szarajevóban – ez volt az első világháború közvetlen kirobbantó oka."
+    },
+    markotanyos: {
+      title: "Tábori kantin (markotányos)",
+      text: "A frontvonal mögötti pihenőállásokon működő hadsereghez rendelt árus, akinél a katonák zsoldjukból szalonnát, teát, dohányt vagy apróságokat vehettek."
+    },
+    villamhaboru: {
+      title: "Villámháborús terv",
+      text: "A német haditerv, amely gyors győzelmet akart aratni nyugaton, hogy utána Oroszország ellen fordulhasson – de a terv 1914 őszén elakadt."
+    },
+    jegyrendszer: {
+      title: "Jegyrendszer",
+      text: "A háborús áruhiány miatt bevezetett ellátás: kenyérből, lisztből, cukorból vagy szénből csak jeggyel, korlátozott mennyiséget lehetett venni."
+    },
+    allohaboru: {
+      title: "Állóháború",
+      text: "Olyan hadviselés, ahol a géppuskák, ágyúk és lövészárkok miatt a front alig mozog, a támadások viszont rengeteg áldozatot követelnek."
+    },
+    harci_gaz: {
+      title: "Harci gáz",
+      text: "Az első világháború új, kegyetlen fegyvere; ellene csak a gázálarc nyújtott védelmet."
+    },
+    pergotuz: {
+      title: "Pergőtűz",
+      text: "Szűnni nem akaró, pusztító tüzérségi gránátzápor egy frontszakaszra."
+    },
+    cenzura: {
+      title: "Cenzúra",
+      text: "A sajtó és a tábori levelek katonai ellenőrzése, amellyel elhallgattatták a háborúellenes híreket és panaszokat."
+    },
+    hadifoglyok: {
+      title: "Hadifoglyok munkába állítása",
+      text: "A frontra vitt férfiak helyett sokszor elfogott ellenséges katonákat osztottak be rakodásra és mezőgazdasági munkára."
+    },
+    tengeri_blokad: {
+      title: "Tengeri blokád",
+      text: "A brit flotta elzárta a tengeri kereskedelmi utakat, elvágva a központi hatalmakat a nyersanyag- és élelmiszer-utánpótlástól."
+    },
+    inflacio: {
+      title: "Infláció",
+      text: "A pénz gyors elértéktelenedése és az árak elszabadulása; a háború alatt kb. tizenötszörösére nőtt a papírpénz mennyisége."
+    },
+    katonabaratkozas: {
+      title: "Katonabarátkozás",
+      text: "Ünnepekkor a szemben álló katonák sokszor fegyverszünetet tartottak, ételt cseréltek és beszélgettek; 1917-re ez tömegessé vált."
+    },
+    kettos_hatalom: {
+      title: "Kettős hatalom (1917)",
+      text: "A cár bukása után Oroszországban egyszerre működött az Ideiglenes Kormány és a munkás–katona tanácsok (szovjetek)."
+    },
+    bolsevikok: {
+      title: "Bolsevikok és Lenin",
+      text: "Lenin radikális mozgalma, amely 1917 novemberében átvette a hatalmat Oroszországban, békét kötött és földet osztott, de diktatúrát vezetett be."
+    },
+    polgarhaboru: {
+      title: "Orosz polgárháború (1918–1922)",
+      text: "A bolsevikok (vörösök) és ellenfeleik (fehérek) véres harca, amelyből 1922-ben megszületett a Szovjetunió."
+    },
+    sztrajk: {
+      title: "Sztrájkok (1918)",
+      text: "Az éhezés és a veszteségek miatt 1918-ban tömeges munkabeszüntetések és békepárti tüntetések rázták meg a Monarchiát."
+    },
+    harckocsi: {
+      title: "Harckocsi (tank)",
+      text: "Az antant által bevetett páncélozott, lánctalpas harcjármű, amely 1918-ban segített áttörni a lövészárkokat."
+    }
+  };
+
+  const SCENE_FLOW = [
+    "prologue",
+    "s1_janos",
+    "s2_anna",
+    "s3_janos",
+    "s4_anna",
+    "s5_janos",
+    "s6_anna",
+    "s7_janos",
+    "s8_anna",
+    "s9_janos",
+    "s10_anna",
+    "s11_janos",
+    "s12_final",
+    "epilogue"
+  ];
+
+  /* ==========================================================================
+     2. HANGMOTOR (WEB AUDIO API – NÉMÍTVA INDUL)
+     ========================================================================== */
+  let soundOn = false;
+  let audioCtx = null;
+
+  function playTone(type) {
+    if (!soundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const grieving = state && (!state.janos.alive || !state.anna.alive);
+      const vol = grieving ? 0.045 : 0.08;
+
+      const playNote = (freq, start, dur, wave) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = wave || "sine";
+        osc.frequency.setValueAtTime(freq, now + start);
+        gain.gain.setValueAtTime(vol, now + start);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur);
+      };
+
+      if (type === "click") playNote(420, 0, 0.06, "triangle");
+      else if (type === "good") { playNote(440, 0, 0.11, "sine"); playNote(587, 0.09, 0.16, "sine"); }
+      else if (type === "bad") { playNote(260, 0, 0.14, "sawtooth"); playNote(195, 0.12, 0.2, "sawtooth"); }
+      else if (type === "grief") { playNote(293, 0, 0.35, "sine"); playNote(261, 0.28, 0.5, "sine"); }
+      else if (type === "win") {
+        playNote(392, 0, 0.14, "triangle");
+        playNote(494, 0.12, 0.14, "triangle");
+        playNote(587, 0.24, 0.28, "triangle");
+      }
+    } catch (_) {}
+  }
+
+  /* ==========================================================================
+     3. SEGÉDFÜGGVÉNYEK ÉS ÁLLAPOTKEZELÉS
+     ========================================================================== */
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  function formatTimestamp(d) {
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function parseRichText(text) {
+    if (!text) return "";
+    const safe = escapeHtml(text);
+    return safe
+      .replace(/\[\[([^|\]]+)\|([a-zA-Z0-9_]+)\]\]/g, (_, label, key) => {
+        if (!GLOSSARY[key]) return `<strong>${label}</strong>`;
+        return `<button type="button" class="glossary-term" data-glossary="${key}">${label}</button>`;
+      })
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function getOrderedIds(sceneId, choices) {
+    if (!state.optionOrders) state.optionOrders = {};
+    const ids = choices.map(c => c.id);
+    const key = sceneId + "::" + ids.slice().sort().join("|");
+    if (!state.optionOrders[key]) {
+      state.optionOrders[key] = shuffleArray(ids);
+      saveState();
+    }
+    return state.optionOrders[key];
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  let confirmCallback = null;
+  function openConfirmModal(title, message, okLabel, onConfirm) {
+    document.getElementById("confirm-title").textContent = title;
+    document.getElementById("confirm-body").textContent = message;
+    document.getElementById("confirm-ok").textContent = okLabel || "Rendben";
+    confirmCallback = onConfirm;
+    document.getElementById("confirm-modal").classList.add("open");
+  }
+
+  function createFreshState(playerName) {
+    return {
+      version: 4,
+      playerName: playerName || "",
+      screen: "start", // start, scene, grief, fail_both
+      sceneId: "prologue",
+      phase: "decision", // decision, outcome
+      alloc: {
+        janosCoin: 0,
+        annaCoin: 0,
+        buyVest: false,      // 2 korona -> Gyapjúmellény Jánosnak
+        buyKnife: false,     // 2 korona -> Tábori bicska Jánosnak
+        buyJanosFood: false, // 2 korona -> +1 élelem Jánosnak
+        buyAnnaFood: false   // 2 korona -> +1 élelem Annának
+      },
+      janos: {
+        alive: true,
+        hp: 4,
+        maxHp: 5,
+        food: 1,
+        coin: 0,
+        items: [],
+        deathYear: "",
+        deathCause: "",
+        deathHist: "",
+        deathChoice: "",
+        inRussia: false,
+        stuckInRussia: false,
+        powStage: false
+      },
+      anna: {
+        alive: true,
+        hp: 4,
+        maxHp: 5,
+        food: 1,
+        coin: 0,
+        items: ["💍 Jeggyűrű"],
+        hairCut: false,
+        deathYear: "",
+        deathCause: "",
+        deathHist: "",
+        deathChoice: ""
+      },
+      flags: {
+        janosSentPay: false,
+        parcelSent: false,
+        parcelScammed: false,
+        letterHonest: false,
+        censorCaught: false,
+        inflationWarned: false,
+        warBondBought: false,
+        hoardedStores: false,
+        helpedPow: false,
+        powReported: false,
+        savedComrade: false,
+        ringSold: false,
+        redCrossParcelSent: false,
+        redCrossHelper: false,
+        sovietContacts: false,
+        janosReturned: false
+      },
+      pendingGrief: null,
+      lastOutcome: null,
+      optionOrders: {},
+      decisions: [],
+      runRecorded: false
+    };
+  }
+
+  let state = createFreshState("");
+
+  function saveState() {
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.version === 4 && parsed.janos && parsed.anna) {
+          state = Object.assign(createFreshState(parsed.playerName || ""), parsed);
+        }
+      }
+    } catch (_) {}
+  }
+
+  function applySni(enabled, persist) {
+    document.body.classList.toggle("sni-mode", enabled);
+    const btn = document.getElementById("btn-sni");
+    btn.classList.toggle("active", enabled);
+    btn.setAttribute("aria-pressed", String(enabled));
+    btn.textContent = enabled ? "Olvasásbarát: Be" : "Olvasásbarát";
+    if (persist) {
+      try {
+        localStorage.setItem(SNI_KEY, enabled ? "1" : "0");
+        localStorage.setItem(HUB_SNI_KEY, enabled ? "1" : "0");
+      } catch (_) {}
+    }
+  }
+
+  function initSni() {
+    let enabled = false;
+    try {
+      const hubVal = localStorage.getItem(HUB_SNI_KEY);
+      const localVal = localStorage.getItem(SNI_KEY);
+      if (hubVal === "1" || localVal === "1") enabled = true;
+    } catch (_) {}
+    applySni(enabled, false);
+  }
+
+  function hasItem(charObj, item) {
+    return charObj.items.includes(item);
+  }
+  function addItem(charObj, item) {
+    if (!charObj.items.includes(item)) charObj.items.push(item);
+  }
+  function removeItem(charObj, item) {
+    charObj.items = charObj.items.filter(x => x !== item);
+  }
+
+  function getCurrentYearNum() {
+    const map = {
+      prologue: 1914, s1_janos: 1914, s2_anna: 1915, s3_janos: 1915,
+      s4_anna: 1916, s5_janos: 1916, s6_anna: 1917, s7_janos: 1917,
+      s8_anna: 1917, s9_janos: 1917, s10_anna: 1918, s11_janos: 1918,
+      s12_final: 1918, epilogue: 1918
+    };
+    return map[state.sceneId] || 1914;
+  }
+
+  /* ==========================================================================
+     4. REAKTÍV SVG AVATAROK ÉS JELENET-ILLUSZTRÁCIÓK
+     ========================================================================== */
+  function renderJanosAvatar() {
+    const j = state.janos;
+    const widowed = j.alive && !state.anna.alive;
+    const era = getCurrentYearNum();
+    const pow = j.alive && j.powStage;
+    const bg = !j.alive ? "#c5c9ce" : (pow ? "#b7bfc6" : (era >= 1916 ? "#c8d0c4" : "#d8e0ca"));
+    const coat = !j.alive ? "#555a60" : (pow ? "#4d463e" : "#536146");
+    const skin = !j.alive ? "#d5c7bb" : (pow ? "#dcc2ae" : "#efcbb0");
+    const hatType = j.powStage ? "fur" : (era >= 1915 ? "helmet" : "cap");
+    const tired = j.hp <= 2 || widowed || pow;
+
+    return `<svg viewBox="0 0 80 80" aria-hidden="true">
+      <rect width="80" height="80" fill="${bg}"/>
+      ${pow ? `<line x1="0" y1="18" x2="80" y2="10" stroke="#42474d" stroke-width="1.2" opacity="0.45"/><line x1="0" y1="62" x2="80" y2="54" stroke="#42474d" stroke-width="1.2" opacity="0.45"/>` : ""}
+      <path d="M12 80 C14 59, 66 59, 68 80 Z" fill="${coat}"/>
+      <path d="M33 61 L40 70 L47 61" fill="none" stroke="#282d22" stroke-width="2"/>
+      ${pow ? `<path d="M22 68 L28 74 M52 67 L58 75" stroke="#2d2722" stroke-width="1.4" opacity="0.6"/>` : ""}
+      ${widowed ? `<rect x="52" y="65" width="12" height="5" fill="#181a1d"/>` : ""}
+      <rect x="34" y="48" width="12" height="14" rx="4" fill="#d9b496"/>
+      <ellipse cx="40" cy="39" rx="${pow ? 14.8 : 16}" ry="18" fill="${skin}"/>
+      <circle cx="24.5" cy="40" r="3.3" fill="#d9b496"/>
+      <circle cx="55.5" cy="40" r="3.3" fill="#d9b496"/>
+      ${pow ? `<path d="M26 42 C27 54, 53 54, 54 42 C50 51, 30 51, 26 42 Z" fill="#59473a" opacity="0.45"/>` : ""}
+      ${era >= 1915 && j.alive ? `<ellipse cx="32" cy="45" rx="3.2" ry="1.8" fill="#6b5644" opacity="0.28"/>` : ""}
+      ${hatType === "cap" ? `
+        <path d="M23 30 C24 17, 56 17, 57 30 Z" fill="#4f5f42"/>
+        <path d="M21 30 Q40 26 59 30 L57 33 Q40 30 23 33 Z" fill="#35402c"/>
+      ` : hatType === "helmet" ? `
+        <path d="M19 33 C19 13, 61 13, 61 33 L63 36 L17 36 Z" fill="#444c48"/>
+        <path d="M24 27 Q40 22 56 27" fill="none" stroke="#6c7771" stroke-width="2"/>
+      ` : `
+        <rect x="21" y="16" width="38" height="17" rx="6" fill="#4d4339"/>
+        <rect x="19" y="25" width="8" height="15" rx="3" fill="#3d342c"/>
+        <rect x="53" y="25" width="8" height="15" rx="3" fill="#3d342c"/>
+        <path d="M26 21 L36 25 M46 20 L54 24" stroke="#6c6054" stroke-width="1.2"/>
+      `}
+      ${!j.alive ? `
+        <line x1="31" y1="39" x2="36" y2="39" stroke="#3c4045" stroke-width="2"/>
+        <line x1="44" y1="39" x2="49" y2="39" stroke="#3c4045" stroke-width="2"/>
+      ` : `
+        ${tired ? `<ellipse cx="34" cy="41.5" rx="3.4" ry="1.5" fill="#6b5248" opacity="0.38"/><ellipse cx="46" cy="41.5" rx="3.4" ry="1.5" fill="#6b5248" opacity="0.38"/>` : ""}
+        <circle cx="34" cy="39" r="2" fill="#261f1a"/>
+        <circle cx="46" cy="39" r="2" fill="#261f1a"/>
+        <path d="M30 35 Q34 33.5 37 35.5" fill="none" stroke="#453324" stroke-width="1.6"/>
+        <path d="M43 35.5 Q46 33.5 50 35" fill="none" stroke="#453324" stroke-width="1.6"/>
+      `}
+      <path d="M33.5 46.5 Q40 44 46.5 46.5" fill="none" stroke="#4f3624" stroke-width="2.3" stroke-linecap="round"/>
+      ${tired || !j.alive
+        ? `<path d="M36 51 Q40 49.5 44 51" fill="none" stroke="#704b3c" stroke-width="1.6" stroke-linecap="round"/>`
+        : `<path d="M36 49.5 Q40 52 44 49.5" fill="none" stroke="#704b3c" stroke-width="1.6" stroke-linecap="round"/>`}
+      ${j.alive && j.hp <= 2 ? `<rect x="44" y="42" width="10" height="4.5" rx="1" transform="rotate(-14 49 44)" fill="#f4efe4" stroke="#998b78" stroke-width="0.9"/><line x1="47" y1="43" x2="50" y2="45" stroke="#9e2a24" stroke-width="1"/>` : ""}
+      ${!j.alive ? `<path d="M56 0 L80 24 L80 34 L46 0 Z" fill="#181a1d"/>` : ""}
+    </svg>`;
+  }
+
+  function renderAnnaAvatar() {
+    const a = state.anna;
+    const widowed = a.alive && !state.janos.alive;
+    const era = getCurrentYearNum();
+    const worn = a.alive && (era >= 1917 || a.hp <= 2);
+    const bg = !a.alive ? "#c5c9ce" : (widowed ? "#d0d4d9" : (worn ? "#dfd3cc" : "#f3dfd3"));
+    const dress = !a.alive ? "#555a60" : (widowed ? "#282c31" : (worn ? "#6b3830" : "#8b3d30"));
+    const skin = !a.alive ? "#d9cbc0" : (worn ? "#ebd0bc" : "#f5dbc4");
+    const scarf = widowed || (era >= 1917 && a.alive);
+    const tired = a.hp <= 2 || widowed || era >= 1917;
+
+    return `<svg viewBox="0 0 80 80" aria-hidden="true">
+      <rect width="80" height="80" fill="${bg}"/>
+      ${!a.hairCut
+        ? `<path d="M21 36 C19 52, 23 66, 28 68 L52 68 C57 66, 61 52, 59 36 C59 18, 21 18, 21 36 Z" fill="#54331f"/>`
+        : `<path d="M22 36 C21 44, 24 49, 28 50 L52 50 C56 49, 59 44, 58 36 C58 19, 22 19, 22 36 Z" fill="#54331f"/>`}
+      ${scarf ? `<path d="M18 42 C18 15, 62 15, 62 42 L66 68 L14 68 Z" fill="${widowed ? "#1f2328" : "#5e5047"}" opacity="0.96"/>` : ""}
+      <path d="M14 80 C17 60, 63 60, 66 80 Z" fill="${dress}"/>
+      <path d="M33 62 Q40 68 47 62" fill="none" stroke="#e6dccf" stroke-width="1.8"/>
+      <rect x="35" y="49" width="10" height="13" rx="4" fill="#e2c3aa"/>
+      <ellipse cx="40" cy="40" rx="${worn ? 14.2 : 15}" ry="17" fill="${skin}"/>
+      <path d="M25 35 C27 23, 53 23, 55 35 C49 29, 31 29, 25 35 Z" fill="#54331f"/>
+      ${!a.alive ? `
+        <line x1="31" y1="40" x2="36" y2="40" stroke="#3c4045" stroke-width="2"/>
+        <line x1="44" y1="40" x2="49" y2="40" stroke="#3c4045" stroke-width="2"/>
+      ` : `
+        ${tired ? `<ellipse cx="34" cy="42.4" rx="3.2" ry="1.4" fill="#6b514a" opacity="0.35"/><ellipse cx="46" cy="42.4" rx="3.2" ry="1.4" fill="#6b514a" opacity="0.35"/>` : ""}
+        <circle cx="34" cy="40" r="2" fill="#261f1a"/>
+        <circle cx="46" cy="40" r="2" fill="#261f1a"/>
+        <path d="M31 36 Q34 34.5 37 36" fill="none" stroke="#54331f" stroke-width="1.3"/>
+        <path d="M43 36 Q46 34.5 49 36" fill="none" stroke="#54331f" stroke-width="1.3"/>
+      `}
+      ${tired || !a.alive
+        ? `<path d="M36 50 Q40 48.5 44 50" fill="none" stroke="#7d4a41" stroke-width="1.6" stroke-linecap="round"/>`
+        : `<path d="M36 48 Q40 51.5 44 48" fill="none" stroke="#7d4a41" stroke-width="1.6" stroke-linecap="round"/>`}
+      ${!a.alive ? `<path d="M56 0 L80 24 L80 34 L46 0 Z" fill="#181a1d"/>` : ""}
+    </svg>`;
+  }
+
+  function renderSceneArt(key) {
+    if (SCENE_IMAGES[key]) {
+      return `<div class="scene-art-frame decor-only"><div class="scene-art"><img src="${escapeHtml(SCENE_IMAGES[key])}" alt=""></div></div>`;
+    }
+    const svgs = {
+      start: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <defs><linearGradient id="gStart" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#2c3828"/><stop offset="50%" stop-color="#554d42"/><stop offset="100%" stop-color="#613127"/></linearGradient></defs>
+        <rect width="480" height="175" fill="url(#gStart)"/>
+        <path d="M0 130 L85 118 L120 132 L215 124 L235 175 L0 175 Z" fill="#1d221a"/>
+        <path d="M22 126 L46 106 M46 126 L22 106 M58 124 L82 106 M82 124 L58 106" stroke="#8d9682" stroke-width="2"/>
+        <path d="M245 175 L255 115 L295 115 L295 82 L315 82 L315 115 L360 105 L360 66 L384 66 L384 115 L440 108 L480 120 L480 175 Z" fill="#321b17"/>
+        <rect x="270" y="128" width="12" height="16" fill="#e6b86a" opacity="0.8"/><rect x="330" y="126" width="12" height="16" fill="#e6b86a" opacity="0.7"/><rect x="405" y="124" width="14" height="18" fill="#e6b86a" opacity="0.75"/>
+        <line x1="240" y1="0" x2="240" y2="175" stroke="#efe4d0" stroke-width="2" stroke-dasharray="6 5" opacity="0.65"/>
+        <rect x="206" y="64" width="68" height="44" rx="4" fill="#f7efde" stroke="#7a5e42" stroke-width="2"/>
+        <path d="M206 66 L240 90 L274 66" fill="none" stroke="#7a5e42" stroke-width="2"/>
+        <circle cx="240" cy="88" r="6" fill="#8f2d25"/>
+      </svg>`,
+      prologue: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <defs><linearGradient id="gPro" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#302823"/><stop offset="100%" stop-color="#52443a"/></linearGradient></defs>
+        <rect width="480" height="175" fill="url(#gPro)"/><rect x="0" y="128" width="480" height="47" fill="#241e19"/>
+        <circle cx="96" cy="54" r="24" fill="#f5ecda" stroke="#8c7556" stroke-width="3"/>
+        <line x1="96" y1="54" x2="96" y2="40" stroke="#2c241d" stroke-width="2.5"/><line x1="96" y1="54" x2="108" y2="54" stroke="#2c241d" stroke-width="2.5"/>
+        <rect x="195" y="74" width="245" height="58" rx="6" fill="#202521"/>
+        <rect x="220" y="86" width="38" height="24" rx="2" fill="#e5bd75"/><rect x="275" y="86" width="38" height="24" rx="2" fill="#e5bd75"/><rect x="330" y="86" width="38" height="24" rx="2" fill="#e5bd75"/>
+        <circle cx="235" cy="134" r="11" fill="#181a18" stroke="#777" stroke-width="2"/><circle cx="315" cy="134" r="11" fill="#181a18" stroke="#777" stroke-width="2"/><circle cx="395" cy="134" r="11" fill="#181a18" stroke="#777" stroke-width="2"/>
+        <circle cx="385" cy="48" r="18" fill="#d8cfc1" opacity="0.42"/><circle cx="415" cy="36" r="24" fill="#d8cfc1" opacity="0.32"/>
+      </svg>`,
+      s1_janos: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <defs><linearGradient id="gS1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3e4d59"/><stop offset="100%" stop-color="#8b9ba6"/></linearGradient></defs>
+        <rect width="480" height="175" fill="url(#gS1)"/>
+        <polygon points="0,145 92,38 192,145" fill="#cfd8df"/><polygon points="118,145 244,24 366,145" fill="#e3eaef"/><polygon points="274,145 390,46 480,145" fill="#bcc7d0"/>
+        <path d="M0 128 Q120 118 240 132 T480 124 L480 175 L0 175 Z" fill="#a2b0ba"/>
+        <!-- Havas lövészárok és összegörnyedt katona sziluettek -->
+        <path d="M0 144 L170 140 L198 158 L350 156 L380 138 L480 142 L480 175 L0 175 Z" fill="#2c3330"/>
+        <path d="M74 142 C74 126, 92 126, 94 142 Z" fill="#1d221f"/><circle cx="84" cy="121" r="6" fill="#1d221f"/>
+        <path d="M108 144 C108 128, 126 128, 128 144 Z" fill="#1d221f"/><circle cx="118" cy="123" r="6" fill="#1d221f"/>
+        <line x1="126" y1="138" x2="144" y2="108" stroke="#181b19" stroke-width="2.2"/>
+        <!-- Szögesdrót és hóvihar -->
+        <path d="M210 138 L232 118 M232 138 L210 118 M258 140 L280 120 M280 140 L258 120 M306 138 L328 118 M328 138 L306 118" stroke="#222629" stroke-width="2"/>
+        <path d="M202 128 Q266 120 338 129" fill="none" stroke="#1b1e21" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <g stroke="#ffffff" stroke-width="1.3" opacity="0.55">
+          <line x1="40" y1="16" x2="26" y2="48"/><line x1="128" y1="10" x2="112" y2="44"/><line x1="215" y1="18" x2="200" y2="52"/>
+          <line x1="312" y1="12" x2="298" y2="46"/><line x1="418" y1="20" x2="404" y2="54"/><line x1="454" y1="68" x2="438" y2="102"/>
+        </g>
+      </svg>`,
+      s2_anna: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <defs><linearGradient id="gS2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#35251f"/><stop offset="100%" stop-color="#573d33"/></linearGradient></defs>
+        <rect width="480" height="175" fill="url(#gS2)"/>
+        <rect x="30" y="18" width="88" height="62" fill="#d8c3a5" opacity="0.32"/><rect x="196" y="18" width="88" height="62" fill="#d8c3a5" opacity="0.32"/><rect x="362" y="18" width="88" height="62" fill="#d8c3a5" opacity="0.32"/>
+        <line x1="74" y1="18" x2="74" y2="80" stroke="#2c1f1a" stroke-width="2"/><line x1="30" y1="49" x2="118" y2="49" stroke="#2c1f1a" stroke-width="2"/>
+        <!-- Forgó szíjtárcsák felülről -->
+        <line x1="340" y1="0" x2="340" y2="106" stroke="#1e1714" stroke-width="5"/><line x1="378" y1="0" x2="378" y2="106" stroke="#1e1714" stroke-width="5"/>
+        <rect x="0" y="122" width="480" height="53" fill="#291c17"/>
+        <g fill="#ba8f3f" stroke="#5c4214" stroke-width="1.5"><path d="M62 122 L62 94 Q68 82 74 94 L74 122 Z"/><path d="M88 122 L88 94 Q94 82 100 94 L100 122 Z"/><path d="M114 122 L114 94 Q120 82 126 94 L126 122 Z"/><path d="M140 122 L140 94 Q146 82 152 94 L152 122 Z"/></g>
+        <circle cx="359" cy="108" r="24" fill="none" stroke="#857468" stroke-width="8" stroke-dasharray="10 6"/><circle cx="359" cy="108" r="10" fill="#211713"/>
+      </svg>`,
+      s3_janos: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <defs><linearGradient id="gS3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#424039"/><stop offset="100%" stop-color="#6b6859"/></linearGradient></defs>
+        <rect width="480" height="175" fill="url(#gS3)"/>
+        <!-- Klórgáz felhők és robbanás -->
+        <circle cx="392" cy="76" r="24" fill="#d97f36" opacity="0.45"/><circle cx="392" cy="76" r="10" fill="#ffd17a" opacity="0.8"/>
+        <ellipse cx="135" cy="84" rx="115" ry="30" fill="#9ea846" opacity="0.52"/><ellipse cx="270" cy="92" rx="125" ry="26" fill="#8f9c3e" opacity="0.42"/>
+        <!-- Karszt sziklák és sziklaárok -->
+        <path d="M0 106 L95 88 L175 110 L270 92 L368 112 L480 94 L480 175 L0 175 Z" fill="#3a3630"/>
+        <path d="M0 136 L160 136 L184 162 L320 162 L344 134 L480 134 L480 175 L0 175 Z" fill="#24211c"/>
+        <!-- Gázálarcos katona sziluett a mellvéden -->
+        <path d="M214 162 C216 132, 264 132, 266 162 Z" fill="#181a17"/>
+        <path d="M222 126 C222 106, 258 106, 258 126 L262 129 L218 129 Z" fill="#383e3a"/>
+        <ellipse cx="240" cy="133" rx="12" ry="11" fill="#252822"/>
+        <circle cx="235" cy="131" r="3.4" fill="#8d9986" stroke="#111" stroke-width="1.2"/><circle cx="245" cy="131" r="3.4" fill="#8d9986" stroke="#111" stroke-width="1.2"/>
+        <rect x="236" y="137" width="8" height="10" rx="2" fill="#3b3f36"/>
+        <!-- Szögesdrót -->
+        <path d="M28 114 Q42 98 56 114 T84 114 T112 114 T140 114 T168 114" fill="none" stroke="#141312" stroke-width="2.2"/>
+      </svg>`,
+      s4_anna: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <rect width="480" height="175" fill="#7c6857"/><rect x="0" y="112" width="480" height="63" fill="#4f4335"/>
+        <polygon points="24,116 104,64 184,116" fill="#3f2820"/><rect x="38" y="116" width="132" height="46" fill="#5c3f32"/>
+        <!-- Rakodó ládák és hadifogoly sziluett -->
+        <rect x="194" y="116" width="38" height="34" fill="#7a5b3e" stroke="#362617" stroke-width="2"/>
+        <rect x="236" y="124" width="32" height="26" fill="#6b4f35" stroke="#362617" stroke-width="2"/>
+        <rect x="302" y="38" width="144" height="82" rx="5" fill="#f2e8d4" stroke="#735b41" stroke-width="2"/>
+        <line x1="320" y1="62" x2="428" y2="62" stroke="#8f785e" stroke-width="3"/><line x1="320" y1="80" x2="408" y2="80" stroke="#8f785e" stroke-width="3"/>
+        <circle cx="408" cy="100" r="12" fill="none" stroke="#8f2d25" stroke-width="2.5"/>
+      </svg>`,
+      s5_janos: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <defs><linearGradient id="gS5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2c1e1a"/><stop offset="100%" stop-color="#6b3e2c"/></linearGradient></defs>
+        <rect width="480" height="175" fill="url(#gS5)"/>
+        <!-- Pergőtűz villanások és füst -->
+        <circle cx="122" cy="68" r="38" fill="#e67e32" opacity="0.48"/><circle cx="122" cy="68" r="16" fill="#ffd27d" opacity="0.88"/>
+        <circle cx="358" cy="56" r="30" fill="#d9672b" opacity="0.42"/><circle cx="358" cy="56" r="11" fill="#ffcf75" opacity="0.8"/>
+        <path d="M0 122 Q70 108 135 128 Q210 148 286 118 Q380 104 480 126 L480 175 L0 175 Z" fill="#211916"/>
+        <!-- Kettétört fák és drótakadály -->
+        <line x1="186" y1="126" x2="192" y2="84" stroke="#140f0d" stroke-width="5"/><line x1="189" y1="100" x2="208" y2="88" stroke="#140f0d" stroke-width="3"/>
+        <line x1="312" y1="120" x2="306" y2="90" stroke="#140f0d" stroke-width="4"/>
+        <!-- Sebesült sziluett a kráterben -->
+        <ellipse cx="222" cy="146" rx="34" ry="10" fill="#140f0d"/>
+        <path d="M204 146 Q220 136 238 144" stroke="#453a32" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="241" cy="141" r="4.5" fill="#453a32"/>
+      </svg>`,
+      s6_anna: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <defs><linearGradient id="gS6" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3c4650"/><stop offset="100%" stop-color="#6b7782"/></linearGradient></defs>
+        <rect width="480" height="175" fill="url(#gS6)"/><rect x="0" y="132" width="480" height="43" fill="#cfd6db"/>
+        <!-- Üres pékbolt -->
+        <rect x="40" y="34" width="186" height="98" fill="#3a332e"/>
+        <rect x="58" y="58" width="84" height="46" fill="#1d1a18" stroke="#8c7f73" stroke-width="2"/>
+        <line x1="62" y1="74" x2="138" y2="74" stroke="#4a423c" stroke-width="2"/><line x1="62" y1="90" x2="138" y2="90" stroke="#4a423c" stroke-width="2"/>
+        <rect x="156" y="62" width="52" height="70" fill="#29221f"/>
+        <!-- Hosszú sorban álló, kendős-kabátos alakok a hóban -->
+        <g fill="#22262b">
+          <circle cx="248" cy="96" r="7"/><path d="M239 136 L243 104 L253 104 L257 136 Z"/>
+          <circle cx="278" cy="98" r="7"/><path d="M269 136 L273 106 L283 106 L287 136 Z"/>
+          <circle cx="308" cy="95" r="7.5"/><path d="M298 136 L303 104 L313 104 L318 136 Z"/>
+          <circle cx="340" cy="99" r="7"/><path d="M331 136 L335 107 L345 107 L349 136 Z"/>
+          <circle cx="372" cy="97" r="7"/><path d="M363 136 L367 105 L377 105 L381 136 Z"/>
+          <circle cx="404" cy="100" r="6.8"/><path d="M395 136 L399 108 L409 108 L413 136 Z"/>
+        </g>
+        <g fill="#ffffff" opacity="0.7"><circle cx="96" cy="24" r="2"/><circle cx="268" cy="36" r="2"/><circle cx="346" cy="28" r="2"/><circle cx="424" cy="48" r="2"/><circle cx="294" cy="68" r="1.8"/></g>
+      </svg>`,
+      s7_janos: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <defs><linearGradient id="gS7" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4e5961"/><stop offset="100%" stop-color="#8b9499"/></linearGradient></defs>
+        <rect width="480" height="175" fill="url(#gS7)"/><circle cx="240" cy="76" r="34" fill="#ecd29e" opacity="0.5"/>
+        <rect x="0" y="114" width="480" height="61" fill="#423e33"/>
+        <path d="M0 132 L115 132 L130 155 L0 155 Z" fill="#26241d"/><path d="M480 132 L365 132 L350 155 L480 155 Z" fill="#26241d"/>
+        <circle cx="222" cy="96" r="8" fill="#252c21"/><rect x="215" y="105" width="14" height="24" rx="3" fill="#35402f"/>
+        <circle cx="258" cy="96" r="8" fill="#3a3024"/><rect x="251" y="105" width="14" height="24" rx="3" fill="#524333"/>
+        <line x1="229" y1="114" x2="251" y2="114" stroke="#e6c3a5" stroke-width="4" stroke-linecap="round"/>
+        <!-- Közeledő szuronyok a ködben jobb oldalról -->
+        <g stroke="#1b1b19" stroke-width="2" opacity="0.65">
+          <line x1="392" y1="120" x2="378" y2="82"/><line x1="418" y1="120" x2="404" y2="80"/><line x1="444" y1="120" x2="430" y2="84"/>
+        </g>
+      </svg>`,
+      s8_anna: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <rect width="480" height="175" fill="#2e2a28"/><rect x="0" y="118" width="480" height="57" fill="#4a392c"/>
+        <circle cx="130" cy="70" r="46" fill="#f2c46d" opacity="0.22"/><rect x="124" y="84" width="12" height="36" fill="#e8decb"/><path d="M130 62 Q137 74 130 82 Q123 74 130 62 Z" fill="#f5b942"/>
+        <!-- Üres, tépett borítékok és jeggyűrű -->
+        <rect x="200" y="126" width="54" height="30" rx="2" fill="#d9cebc" opacity="0.7" transform="rotate(-8 227 141)"/>
+        <circle cx="320" cy="108" r="22" fill="none" stroke="#d4a231" stroke-width="7"/><circle cx="320" cy="108" r="19" fill="none" stroke="#fae08c" stroke-width="2"/>
+      </svg>`,
+      s9_janos: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <defs><linearGradient id="gS9" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b2626"/><stop offset="65%" stop-color="#754138"/><stop offset="100%" stop-color="#b07358"/></linearGradient></defs>
+        <rect width="480" height="175" fill="url(#gS9)"/>
+        <!-- Havas fogolytábor talaj -->
+        <rect x="0" y="122" width="480" height="53" fill="#c2c7cc"/>
+        <!-- Távoli forradalmi vörös zászlók a kerítésen túl -->
+        <line x1="392" y1="122" x2="392" y2="54" stroke="#1e1414" stroke-width="3"/><polygon points="394,56 456,66 446,88 394,82" fill="#a8201c"/>
+        <!-- Barakkok füstölő kéménnyel -->
+        <rect x="136" y="84" width="166" height="44" fill="#463b34" stroke="#211b17" stroke-width="2"/>
+        <polygon points="128,84 219,60 310,84" fill="#d5dbe0" stroke="#211b17" stroke-width="1.8"/>
+        <rect x="162" y="96" width="18" height="16" fill="#211b17"/><rect x="206" y="96" width="18" height="16" fill="#211b17"/><rect x="250" y="96" width="18" height="16" fill="#211b17"/>
+        <rect x="268" y="48" width="10" height="22" fill="#2b2420"/>
+        <circle cx="276" cy="36" r="9" fill="#3a3330" opacity="0.45"/><circle cx="290" cy="24" r="13" fill="#3a3330" opacity="0.32"/>
+        <!-- Fa őrtorony őrrel -->
+        <line x1="56" y1="68" x2="42" y2="128" stroke="#241c17" stroke-width="4"/><line x1="94" y1="68" x2="108" y2="128" stroke="#241c17" stroke-width="4"/>
+        <line x1="50" y1="98" x2="100" y2="98" stroke="#241c17" stroke-width="3"/>
+        <rect x="46" y="42" width="58" height="28" fill="#332821" stroke="#18120e" stroke-width="2"/>
+        <polygon points="40,42 75,24 110,42" fill="#c7cfd6" stroke="#18120e" stroke-width="2"/>
+        <!-- Görnyedt fogoly sziluettek -->
+        <g fill="#232528">
+          <circle cx="188" cy="124" r="6"/><path d="M180 156 L183 131 L193 131 L196 156 Z"/>
+          <circle cx="222" cy="126" r="6"/><path d="M214 156 L217 133 L227 133 L230 156 Z"/>
+          <circle cx="332" cy="125" r="6"/><path d="M324 156 L327 132 L337 132 L340 156 Z"/>
+        </g>
+        <!-- Előtérben sűrű szögesdrót kerítés -->
+        <g stroke="#141618">
+          <line x1="28" y1="74" x2="28" y2="175" stroke-width="4.5"/><line x1="158" y1="74" x2="158" y2="175" stroke-width="4.5"/>
+          <line x1="312" y1="74" x2="312" y2="175" stroke-width="4.5"/><line x1="452" y1="74" x2="452" y2="175" stroke-width="4.5"/>
+          <line x1="0" y1="90" x2="480" y2="90" stroke-width="2"/><line x1="0" y1="112" x2="480" y2="112" stroke-width="2"/>
+          <line x1="0" y1="136" x2="480" y2="136" stroke-width="2.2"/><line x1="0" y1="158" x2="480" y2="158" stroke-width="2.2"/>
+          <path d="M74 86 L82 94 M82 86 L74 94 M210 108 L218 116 M218 108 L210 116 M370 132 L378 140 M378 132 L370 140 M112 132 L120 140 M120 132 L112 140" stroke-width="2"/>
+        </g>
+      </svg>`,
+      s10_anna: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <rect width="480" height="175" fill="#594b44"/><rect x="0" y="132" width="480" height="43" fill="#322b28"/>
+        <rect x="125" y="42" width="230" height="42" rx="3" fill="#efe4cf" stroke="#592822" stroke-width="3"/>
+        <line x1="150" y1="63" x2="330" y2="63" stroke="#7d251e" stroke-width="6" stroke-dasharray="24 10"/>
+        <line x1="145" y1="84" x2="145" y2="132" stroke="#2b221e" stroke-width="4"/><line x1="335" y1="84" x2="335" y2="132" stroke="#2b221e" stroke-width="4"/>
+        <g fill="#241e1b"><circle cx="90" cy="112" r="10"/><circle cx="130" cy="108" r="10"/><circle cx="185" cy="110" r="10"/><circle cx="240" cy="106" r="11"/><circle cx="295" cy="110" r="10"/><circle cx="355" cy="108" r="10"/><circle cx="400" cy="114" r="10"/></g>
+      </svg>`,
+      s11_janos: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <defs><linearGradient id="gS11" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#272e36"/><stop offset="100%" stop-color="#58626b"/></linearGradient></defs>
+        <rect width="480" height="175" fill="url(#gS11)"/><rect x="0" y="124" width="480" height="51" fill="#24272b"/>
+        <line x1="0" y1="148" x2="480" y2="148" stroke="#7f878f" stroke-width="3"/>
+        <!-- Sűrű mozdonyfüst -->
+        <circle cx="430" cy="36" r="24" fill="#1b1f24" opacity="0.7"/><circle cx="390" cy="28" r="28" fill="#1b1f24" opacity="0.55"/><circle cx="344" cy="32" r="22" fill="#1b1f24" opacity="0.4"/>
+        <!-- Marhavagonok rácsos ablakkal -->
+        <rect x="26" y="68" width="166" height="62" rx="3" fill="#4f332a" stroke="#1e1411" stroke-width="2.2"/>
+        <rect x="206" y="68" width="166" height="62" rx="3" fill="#452d26" stroke="#1e1411" stroke-width="2.2"/>
+        <rect x="84" y="80" width="48" height="50" fill="#1c1412"/><rect x="40" y="80" width="28" height="16" fill="#1c1412"/>
+        <line x1="48" y1="80" x2="48" y2="96" stroke="#7a736e" stroke-width="2"/><line x1="58" y1="80" x2="58" y2="96" stroke="#7a736e" stroke-width="2"/>
+        <rect x="224" y="80" width="28" height="16" fill="#1c1412"/><line x1="232" y1="80" x2="232" y2="96" stroke="#7a736e" stroke-width="2"/><line x1="242" y1="80" x2="242" y2="96" stroke="#7a736e" stroke-width="2"/>
+        <!-- Vagon tetején kapaszkodó menekülő sziluettek -->
+        <g fill="#16181b">
+          <circle cx="72" cy="54" r="5.5"/><path d="M62 68 Q72 58 84 68 Z"/>
+          <circle cx="136" cy="56" r="5.5"/><path d="M124 68 Q136 59 148 68 Z"/>
+          <circle cx="272" cy="55" r="5.5"/><path d="M260 68 Q272 58 284 68 Z"/>
+        </g>
+        <!-- Fegyveres őr és tűzkosár jobbra -->
+        <circle cx="426" cy="128" r="16" fill="#e67e2c" opacity="0.45"/><circle cx="426" cy="128" r="7" fill="#ffd06b" opacity="0.85"/>
+        <circle cx="398" cy="104" r="6" fill="#141618"/><path d="M391 142 L394 111 L402 111 L405 142 Z" fill="#141618"/>
+        <line x1="402" y1="126" x2="414" y2="86" stroke="#141618" stroke-width="2.4"/>
+        <circle cx="66" cy="136" r="10" fill="#16181b" stroke="#7d848c" stroke-width="2"/><circle cx="156" cy="136" r="10" fill="#16181b" stroke="#7d848c" stroke-width="2"/>
+        <circle cx="246" cy="136" r="10" fill="#16181b" stroke="#7d848c" stroke-width="2"/><circle cx="336" cy="136" r="10" fill="#16181b" stroke="#7d848c" stroke-width="2"/>
+      </svg>`,
+      s12_final: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <rect width="480" height="175" fill="#54514d"/><rect x="0" y="124" width="480" height="51" fill="#32302d"/>
+        <path d="M40 124 Q140 72 240 124 Q340 72 440 124" fill="none" stroke="#242220" stroke-width="6"/>
+        <circle cx="240" cy="64" r="32" fill="#e6cfa3" opacity="0.45"/>
+        <circle cx="110" cy="54" r="3" fill="#c78c48"/><circle cx="170" cy="84" r="3" fill="#b5763a"/><circle cx="330" cy="66" r="3" fill="#c78c48"/>
+      </svg>`,
+      grief: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <rect width="480" height="175" fill="#202328"/>
+        <rect x="118" y="20" width="244" height="134" rx="3" fill="#e6e8eb" stroke="#0d0f12" stroke-width="8"/>
+        <rect x="128" y="30" width="224" height="114" fill="none" stroke="#2b3036" stroke-width="1.5"/>
+        <line x1="240" y1="46" x2="240" y2="96" stroke="#181b1f" stroke-width="6"/><line x1="218" y1="64" x2="262" y2="64" stroke="#181b1f" stroke-width="6"/>
+        <line x1="168" y1="116" x2="312" y2="116" stroke="#5b6169" stroke-width="3"/><line x1="196" y1="130" x2="284" y2="130" stroke="#7f868f" stroke-width="2.2"/>
+      </svg>`,
+      epilogue: `<svg viewBox="0 0 480 175" aria-hidden="true">
+        <rect width="480" height="175" fill="#6b5e50"/><circle cx="240" cy="112" r="68" fill="#ebd3a7" opacity="0.45"/>
+        <path d="M0 132 L120 116 L240 128 L360 114 L480 130 L480 175 L0 175 Z" fill="#3a332b"/>
+        <circle cx="222" cy="84" r="22" fill="none" stroke="#f5e6c8" stroke-width="4"/><circle cx="258" cy="84" r="22" fill="none" stroke="#f5e6c8" stroke-width="4"/>
+      </svg>`
+    };
+    return `<div class="scene-art-frame decor-only"><div class="scene-art">${svgs[key] || svgs.start}</div></div>`;
+  }
+
+  /* ==========================================================================
+     5. JELENETEK (SZOROS BALANSZ, VALÓS FRONT–HÁTORSZÁG HATÁSOK, TANULSÁGOS CSAPDÁK)
+     ========================================================================== */
+  function getSceneData(id) {
+    const j = state.janos;
+    const a = state.anna;
+    const f = state.flags;
+
+    const scenes = {
+      prologue: {
+        actor: "both",
+        type: "alloc",
+        who: "🤝 KÖZÖS DÖNTÉS • JÁNOS ÉS ANNA",
+        titlePrefix: "János és Anna",
+        where: "Budapest • 1914. július",
+        title: "Az utolsó közös este",
+        art: "prologue",
+        text: "A [[szarajevói merénylet|szarajevo]] után kitört a háború, János holnap bevonul. Az asztalon ott a teljes megtakarításotok: **6 ezüstkorona**. Oszd szét kettőtök között, vagy vegyetek belőle induló holmit!"
+      },
+
+      s1_janos: {
+        actor: "janos",
+        upkeep: true,
+        who: "🪖 JÁNOS TÖRTÉNETE (FRONT)",
+        titlePrefix: "János",
+        where: "Kárpátok • 1914. tél",
+        title: "Fagyos gerinc a Kárpátokban",
+        art: "s1_janos",
+        text: "A [[villámháború|villamhaboru]] elakadt, a századodat havas hegygerincre vezényelték. Még a front mögötti pihenőálláson vagytok, szűkös a konyha. A hadnagy önkénteseket keres egy esti felderítő járőrbe.",
+        getChoices: () => {
+          const list = [];
+          if (j.coin >= 2) {
+            list.push({
+              id: "s1_canteen",
+              badge: "🪙 2 koronáddal",
+              label: "A tábori kantinban (markotányosnál) veszel szalonnát és meleg italt az esti menethez.",
+              run: () => {
+                j.coin -= 2;
+                j.food += 1;
+                const cold = !hasItem(j, "🧥 Gyapjúmellény");
+                if (cold) j.hp -= 1;
+                return {
+                  tone: cold ? "warn" : "good",
+                  text: cold
+                    ? "Jól jött a szalonna a [[markotányostól|markotanyos]], de meleg mellény nélkül a hajnali fagy megcsípte az erődet."
+                    : "A gyapjúmellényben és a tábori kantinban vett szalonnával erősen bírtad az éjszakát a hóban.",
+                  deltas: cold ? ["-2 🪙", "+1 🥖", "-1 ❤️ (fagy)"] : ["-2 🪙", "+1 🥖"],
+                  hist: "A front mögötti pihenőállásokon a tábori kantinoknál a katonák zsoldjukból vehettek kiegészítő élelmet."
+                };
+              }
+            });
+          }
+          if (j.coin >= 1 && a.alive) {
+            list.push({
+              id: "s1_send_pay",
+              badge: "🪙 1 koronáddal",
+              label: "A tábori postán hazautalsz 1 ezüstkoronát Annának, te pedig beosztod a katonai fejadagot.",
+              run: () => {
+                j.coin -= 1;
+                f.janosSentPay = true;
+                const cold = !hasItem(j, "🧥 Gyapjúmellény");
+                if (cold) j.hp -= 1;
+                return {
+                  tone: cold ? "warn" : "good",
+                  text: cold
+                    ? "Elküldted a pénzt Pestre. A fagy mellény nélkül megviselt, de nyugodt vagy, hogy Anna kap segítséget."
+                    : "Elküldted a pénzt Annának, a gyapjúmellényed pedig megvédett a kárpáti fagyban.",
+                  deltas: cold ? ["-1 🪙 → Anna", "-1 ❤️ (fagy)"] : ["-1 🪙 → Anna"],
+                  hist: "Sok katona a fronti zsoldjából és tartalékából utalt haza a családjának, hogy segítsen a hátországban."
+                };
+              }
+            });
+          }
+          if (hasItem(j, "🔪 Tábori bicska")) {
+            list.push({
+              id: "s1_wire_trap",
+              badge: "🎒 🔪 Tábori bicskáddal",
+              label: "Jelentkezel előőrsnek, hogy a bicskáddal éjjel átvágd az orosz szögesdrótot a roham előtt.",
+              run: () => {
+                j.hp -= 2;
+                removeItem(j, "🔪 Tábori bicska");
+                return {
+                  tone: "bad",
+                  text: "A közönséges zsebbicska pengéje eltört a vastag, fagyos szögesdróton! A zajra orosz őrök nyitottak tüzet, és sebesülten kellett visszakúsznod.",
+                  deltas: ["-2 ❤️ (sebesülés)", "-🔪 Tábori bicska"],
+                  hist: "Az ipari háború szögesdrót-akadályai ellen a régi kések használhatatlanok voltak – erős drótvágó olló vagy tüzérségi tűz kellett hozzájuk."
+                };
+              }
+            });
+          }
+          list.push({
+            id: "s1_patrol",
+            label: "Jelentkezel a hadnagy felderítő járőrébe egy elhagyott hegyi tanyához.",
+            run: () => {
+              const ambush = Math.random() < 0.4;
+              if (ambush) {
+                j.hp -= 2;
+                j.food += 1;
+                return {
+                  tone: "bad",
+                  text: "Orosz előőrssel futottatok össze a tanya mellett! Egy repesz megsebesítette a válladat, mire egy fél veknivel visszavonultatok.",
+                  deltas: ["-2 ❤️ (sebesülés)", "+1 🥖"],
+                  hist: "1914–1915 telén a Kárpátokban több százezer katona sebesült meg vagy fagyott meg a hegyi harcokban."
+                };
+              }
+              j.food += 1;
+              if (!hasItem(j, "🔪 Tábori bicska")) {
+                addItem(j, "🔪 Tábori bicska");
+                return {
+                  tone: "good",
+                  text: "Parancs szerint átkutattátok a tanyát, és épségben tértetek vissza tartós kenyérrel meg egy elhagyott bicskával.",
+                  deltas: ["+1 🥖", "+🔪 Tábori bicska"],
+                  hist: "A rossz utánpótlás miatt a járőrök minden épen maradt készletet összegyűjtöttek."
+                };
+              }
+              return {
+                tone: "good",
+                text: "Parancs szerint átkutattátok a tanyát, és épségben tértetek vissza tartós kenyérrel.",
+                deltas: ["+1 🥖"],
+                hist: "A rossz utánpótlás miatt a járőrök minden épen maradt készletet összegyűjtöttek."
+              };
+            }
+          });
+          list.push({
+            id: "s1_wait",
+            label: "A pihenőbarakkban maradsz, megjavítod a bakancsodat és a kiutalt fejadagon élsz.",
+            run: () => {
+              const cold = !hasItem(j, "🧥 Gyapjúmellény");
+              if (cold) j.hp -= 1;
+              return {
+                tone: cold ? "warn" : "good",
+                text: cold
+                  ? "Baj nélkül felértél az állásba, de meleg mellény nélkül a csontig hatoló hideg kikezdte az erődet."
+                  : "A gyapjúmellény megvédett a kárpáti széltől, baj nélkül elérted az állást.",
+                deltas: cold ? ["-1 ❤️ (fagy)"] : ["Épségben felértél"],
+                hist: "A Monarchia hadserege nem volt felkészülve a kemény kárpáti téli hadviselésre."
+              };
+            }
+          });
+          return list;
+        }
+      },
+
+      s2_anna: {
+        actor: "anna",
+        upkeep: true,
+        who: "🏠 ANNA TÖRTÉNETE (HÁTORSZÁG)",
+        titlePrefix: "Anna",
+        where: "Budapest • 1915. tavasz",
+        title: "Műszak a lőszergyárban",
+        art: "s2_anna",
+        effectBanner: () => {
+          if (f.janosSentPay) {
+            return { tone: "good", text: "✉️ Megérkezett János 1 ezüstkoronás tábori utalványa a Kárpátokból (+1 🪙)!" };
+          }
+          return null;
+        },
+        onEnter: () => {
+          if (!state.flags._s2Applied) {
+            state.flags._s2Applied = true;
+            if (f.janosSentPay) a.coin += 1;
+          }
+        },
+        text: "A városban bevezették a [[jegyrendszert|jegyrendszer]]. Egy lőszergyárban kapsz állást, ahol a forgó gépek miatt a művezető rövid hajat követel. Közben Jánosnak is küldenél meleg csomagot a frontra.",
+        getChoices: () => {
+          const list = [];
+          if (a.coin >= 2 && j.alive) {
+            list.push({
+              id: "s2_buy_parcel",
+              badge: "🪙 2 koronáddal",
+              label: "Levágatod a hajad, rendes műszakba állsz, és 2 koronából magad kötsz gyapjúzoknit meg szalonnát Jánosnak.",
+              run: () => {
+                a.hairCut = true;
+                a.coin -= 2;
+                a.food += 1;
+                addItem(a, "🍞 Gyári jegy");
+                f.parcelSent = true;
+                return {
+                  tone: "good",
+                  text: "A 2 koronádból tisztességes, meleg csomagot adtál fel Jánosnak, a gyári menzán pedig megkaptad a kenyérfejadagodat.",
+                  deltas: ["-2 🪙", "+1 🥖", "+🍞 Gyári jegy", "📦 Csomag Jánosnak"],
+                  hist: "A forgó gyári gépek miatt terjedt el tömegesen a rövid női hajviselet az első világháborúban."
+                };
+              }
+            });
+            list.push({
+              id: "s2_profiteer_trap",
+              badge: "🪙 2 koronáddal",
+              label: "Levágatod a hajad, kész „katonacsomagot” veszel a gyárkapunál álló neppertől, hogy közben túlórát is vállalhass.",
+              run: () => {
+                a.hairCut = true;
+                a.coin -= 2;
+                a.coin += 1;
+                a.hp -= 1;
+                a.food += 1;
+                addItem(a, "🍞 Gyári jegy");
+                f.parcelSent = true;
+                f.parcelScammed = true;
+                return {
+                  tone: "bad",
+                  text: "A túlóra kifacsart – ráadásul a lezárt nepper-dobozba romlott kétszersültet és vékony, ócska kapcát csomagoltak!",
+                  deltas: ["-1 🪙 (nettó)", "-1 ❤️ (kimerülés)", "+1 🥖", "+🍞 Gyári jegy", "⚠️ Silány csomag"],
+                  hist: "A háború alatt elszaporodtak a nyerészkedő hadiszállítók és nepperek, akik sokszor használhatatlan áruval csapták be a családokat."
+                };
+              }
+            });
+          }
+          if (j.alive) {
+            list.push({
+              id: "s2_cut_share",
+              label: "Levágatod a hajad, rendes műszakban dolgozol, és a saját kenyeredből csomagolsz Jánosnak.",
+              run: () => {
+                a.hairCut = true;
+                addItem(a, "🍞 Gyári jegy");
+                a.coin += 1;
+                f.parcelSent = true;
+                return {
+                  tone: "good",
+                  text: "Magadtól vontad meg a gyári kenyeret, hogy meleg zoknival együtt feladd Jánosnak a tábori postán.",
+                  deltas: ["+1 🪙", "+🍞 Gyári jegy", "📦 Csomag Jánosnak"],
+                  hist: "A frontra vitt férfiak helyett a nők tömegesen álltak munkába a hadiüzemekben."
+                };
+              }
+            });
+          }
+          list.push({
+            id: "s2_overtime",
+            label: "Levágatod a hajad, és 14 órás éjszakai túlórát vállalsz a több pénzért (csomagra most nincs időd).",
+            run: () => {
+              a.hairCut = true;
+              addItem(a, "🍞 Gyári jegy");
+              a.hp -= 1;
+              a.coin += 2;
+              a.food += 1;
+              return {
+                tone: "warn",
+                text: "A kimerítő éjszakai műszak kifacsart, de 2 koronát kerestél és kenyeret is kaptál – Jánosnak viszont nem tudtál csomagot kötni.",
+                deltas: ["+2 🪙", "+1 🥖", "+🍞 Gyári jegy", "-1 ❤️ (kimerülés)"],
+                hist: "A hadigazdaságban a 12–14 órás műszakok gyorsan felőrölték a gyári munkásnők erejét."
+              };
+            }
+          });
+          list.push({
+            id: "s2_keep_hair",
+            label: "Kendő alá rejted a hosszú hajad, hogy ne kelljen levágatnod, és úgy állsz a gép mellé.",
+            run: () => {
+              a.hp -= 2;
+              a.food += 1;
+              return {
+                tone: "bad",
+                text: "A fáradtságtól meglazult a kendőd, a hajad beleakadt a szíjtárcsába! Egy társad mentett meg, de a gyárból elbocsátottak, gyári jegyet és bért sem kaptál.",
+                deltas: ["-2 ❤️ (üzemi baleset)", "+1 🥖 (kórházi étel)"],
+                hist: "A biztonsági szabályok megszegése gyakran súlyos gépi balesetekhez vezetett a lőszergyárakban."
+              };
+            }
+          });
+          return list;
+        }
+      },
+
+      s3_janos: {
+        actor: "janos",
+        upkeep: true,
+        who: "🪖 JÁNOS TÖRTÉNETE (FRONT)",
+        titlePrefix: "János",
+        where: "Isonzó • 1915. ősz",
+        title: "Sziklás árkok az Isonzónál",
+        art: "s3_janos",
+        effectBanner: () => {
+          if (!a.alive) return null;
+          if (f.parcelSent && f.parcelScammed) {
+            return { tone: "bad", text: "📦 Megérkezett Anna csomagja, de a nepper becsapta: penészes kétszersült és vékony, szakadt zokni volt benne! Felfáztál a nyirkos árokban (-1 ❤️)." };
+          }
+          if (f.parcelSent) {
+            return { tone: "good", text: "📦 Megérkezett Anna csomagja! A kötött gyapjúzokni és a szalonna megment a nyirkos sziklaárokban (+1 🥖, +🧦 Kötött zokni)." };
+          }
+          return { tone: "bad", text: "📦 Nem érkezett otthonról meleg holmi – a vizes isonzói lövészárokban csúnyán felfáztál (-1 ❤️)." };
+        },
+        onEnter: () => {
+          if (!state.flags._s3Applied) {
+            state.flags._s3Applied = true;
+            if (f.parcelSent && !f.parcelScammed) {
+              j.food += 1;
+              addItem(j, "🧦 Kötött zokni");
+            } else if (a.alive) {
+              j.hp = Math.max(1, j.hp - 1);
+            }
+          }
+        },
+        text: "Olaszország belépett a háborúba; a sziklák közt [[állóháború|allohaboru]] dúl [[harci gázzal|harci_gaz]] és [[pergőtűzzel|pergotuz]]. Rövid csend van a kavernában. Látod, hogy a papírpénz hamarosan elértéktelenedik. Mit írsz haza?",
+        getChoices: () => {
+          const list = [];
+          if (j.coin >= 2 && a.alive) {
+            list.push({
+              id: "s3_medic_letter",
+              badge: "🪙 2 koronáddal",
+              label: "Egy megbízható, hazautazó szanitécre bízol egy őszinte levelet Annának.",
+              run: () => {
+                j.coin -= 2;
+                f.letterHonest = true;
+                f.inflationWarned = true;
+                return {
+                  tone: "good",
+                  text: "A szanitéc biztonságban eljuttatta a titkos figyelmeztetésedet Annának, a konyha viszont az esti tüzérségi tűz miatt elmaradt.",
+                  deltas: ["-2 🪙", "✉️ Titkos levél célba ért"],
+                  hist: "A katonák gyakran hazautazó sebesültekkel küldték el valódi híreiket a [[cenzúra|cenzura]] megkerülésével."
+                };
+              }
+            });
+          }
+          if (a.alive) {
+            list.push({
+              id: "s3_official",
+              label: "Hivatalos tábori levelezőlapon megnyugtató sorokat írsz haza, majd beállsz a tábori konyha sorába.",
+              run: () => {
+                j.food += 1;
+                return {
+                  tone: "good",
+                  text: "A rövid lap átment az ellenőrzésen és megnyugtatta Annát, és még a meleg leveshez is odaértél – igaz, a pénzromlásról nem figyelmeztethetted.",
+                  deltas: ["+1 🥖 (tábori konyha)", "✉️ Hivatalos lap"],
+                  hist: "A katonai [[cenzúra|cenzura]] minden panaszt és borúlátó hírt kisatírozott vagy lefoglalt."
+                };
+              }
+            });
+            list.push({
+              id: "s3_secret",
+              label: "Egy idegen sebesült csizmájába rejtesz egy cenzúrázatlan, őszinte levelet Annának.",
+              run: () => {
+                f.letterHonest = true;
+                if (Math.random() < 0.45) {
+                  f.censorCaught = true;
+                  j.hp -= 1;
+                  return {
+                    tone: "bad",
+                    text: "A vasúti motozásnál megtalálták a levelet! Téged büntető-őrségbe osztottak, a rendőrség pedig felírta Anna budapesti címét.",
+                    deltas: ["-1 ❤️ (büntetőszolgálat)", "⚠️ Cenzúra elkapta"],
+                    hist: "A háborúellenesnek ítélt leveleket szigorúan megtorolták a fronton és a hátországban is."
+                  };
+                }
+                f.inflationWarned = true;
+                return {
+                  tone: "good",
+                  text: "A levél észrevétlenül eljutott Annához: időben figyelmeztetted, hogy ne bízzon a papírpénzben.",
+                  deltas: ["✉️ Titkos levél célba ért"],
+                  hist: "A tábori posta volt az egyetlen kapocs a családokkal, de az őszinte sorok komoly veszéllyel jártak."
+                };
+              }
+            });
+          }
+          list.push({
+            id: "s3_rest",
+            label: "A pergőtűztől kimerültél: a kavernában pihensz és megőrzöd az erődet, most nem írsz levelet.",
+            run: () => {
+              j.hp = clamp(j.hp + 1, 1, j.maxHp);
+              return {
+                tone: "warn",
+                text: "Visszanyerted az erődet a sziklafedezékben, de a vacsoraosztást átaludtad, és otthon Anna is hiába várta a postást.",
+                deltas: ["+1 ❤️ (pihenés)"],
+                hist: "Az Isonzó sziklás völgyében csak a kavernák adtak menedéket a pergőtűz elől."
+              };
+            }
+          });
+          return list;
+        }
+      },
+
+      s4_anna: {
+        actor: "anna",
+        upkeep: true,
+        who: "🏠 ANNA TÖRTÉNETE (HÁTORSZÁG)",
+        titlePrefix: "Anna",
+        where: "Budapest • 1916. tavasz",
+        title: "Hadifoglyok a rakodón",
+        art: "s4_anna",
+        effectBanner: () => {
+          if (f.censorCaught) {
+            return { tone: "bad", text: "⚠️ János titkos levelét elkapta a cenzúra! Rendőrök jártak a lakásnál, a házmester minden lépésedet lesi." };
+          }
+          if (f.inflationWarned) {
+            return { tone: "good", text: "✉️ Megérkezett János titkos levele: „Ne tarts papírpénzt és kötvényt, vegyél helyette szenet és krumplit!”" };
+          }
+          return null;
+        },
+        text: () => {
+          const moneySrc = j.alive ? "János 2 koronás zsoldja" : "a 2 koronás özvegyi hadisegély";
+          return `A rakodónál [[orosz hadifoglyok|hadifoglyok]] dolgoznak; egyikük halkan egy falat kenyeret kér. A zsebedben ott van ${moneySrc}, miközben a falragaszok magas kamatot ígérő, hazafias hadikölcsönt hirdetnek.`;
+        },
+        getChoices: () => {
+          const list = [];
+          if (a.coin >= 2) {
+            list.push({
+              id: "s4_buy_for_pow",
+              badge: "🪙 2 koronáddal",
+              label: "Saját pénzedből veszel egy cipót a hadifogolynak, a segélyből pedig szenet és krumplit raktározol el télre.",
+              run: () => {
+                a.coin -= 2;
+                f.helpedPow = true;
+                f.hoardedStores = true;
+                addItem(a, "🥔 Téli készlet");
+                addItem(a, "📖 Orosz szavak");
+                if (f.censorCaught) {
+                  f.powReported = true;
+                  a.hp -= 1;
+                  return {
+                    tone: "warn",
+                    text: "A fogoly hálásan felírt pár orosz szót, de a téged figyelő házmester feljelentett – a rendőrségi kihallgatás alaposan megviselt.",
+                    deltas: ["-2 🪙", "+🥔 Téli készlet", "+📖 Orosz szavak", "-1 ❤️ (zaklatás)"],
+                    hist: "A hatóságok tiltották a hadifoglyokkal való kapcsolatot, különösen a cenzúra által megfigyelt családoknál."
+                  };
+                }
+                return {
+                  tone: "good",
+                  text: "A fogoly hálásan felírt pár orosz kifejezést, amit megírhatsz Jánosnak, a pincébe pedig jutott szén és krumpli is.",
+                  deltas: ["-2 🪙", "+🥔 Téli készlet", "+📖 Orosz szavak"],
+                  hist: "1916-tól egyre többen váltották át a pénzüket tartós élelmiszerre és tüzelőre."
+                };
+              }
+            });
+          }
+          list.push({
+            id: "s4_bond",
+            label: "A segélyt biztos kamatot ígérő, hazafias hadikölcsön-kötvénybe fekteted, a fogoly mellett pedig elhaladsz.",
+            run: () => {
+              f.warBondBought = true;
+              addItem(a, "📜 Hadikölcsön");
+              return {
+                tone: "warn",
+                text: "Megkaptad a díszes, királyi címeres kötvényt. A szomszédok elismerően bólogatnak, bár élelmet nem vettél mellé.",
+                deltas: ["+📜 Hadikölcsön"],
+                hist: "Az állam a háború költségeit hadikölcsönökből és fedezetlen papírpénzből fedezte – a kisbefektetők pénze később elértéktelenedett."
+              };
+            }
+          });
+          list.push({
+            id: "s4_pow_share",
+            label: "A saját kenyeredből adsz a fogolynak, a segélyből pedig szenet és krumplit raktározol el.",
+            run: () => {
+              a.food = Math.max(0, a.food - 1);
+              f.helpedPow = true;
+              f.hoardedStores = true;
+              addItem(a, "🥔 Téli készlet");
+              addItem(a, "📖 Orosz szavak");
+              const caught = f.censorCaught || Math.random() < 0.25;
+              if (caught) {
+                f.powReported = true;
+                const fine = Math.min(a.coin, 1);
+                a.coin -= fine;
+                if (fine === 0) a.hp -= 1;
+                return {
+                  tone: "warn",
+                  text: "A fogoly hálásan tanított pár orosz szót, de a házmester meglátott és feljelentett!",
+                  deltas: ["-1 🥖", fine ? "-1 🪙 (bírság)" : "-1 ❤️ (büntetés)", "+🥔 Téli készlet", "+📖 Orosz szavak"],
+                  hist: "A hadifoglyokkal való barátkozást büntették, mégis sok emberi gesztus született a hátországban."
+                };
+              }
+              return {
+                tone: "good",
+                text: "Senki nem látott meg. A fogoly pár hasznos orosz szót írt fel neked, a pincében pedig már ott a téli készleted.",
+                deltas: ["-1 🥖", "+🥔 Téli készlet", "+📖 Orosz szavak"],
+                hist: "A hadifoglyoktól sokan már 1916-ban hallottak az oroszországi éhezésről és békevágyról."
+              };
+            }
+          });
+          list.push({
+            id: "s4_market_only",
+            label: "A fogolynak nem adsz, a segélyt viszont gyorsan krumplira és tüzelőre váltod a piacon.",
+            run: () => {
+              f.hoardedStores = true;
+              a.food += 1;
+              addItem(a, "🥔 Téli készlet");
+              return {
+                tone: "good",
+                text: "Feltűnés nélkül bevásároltál: a kamrába került a téli készlet és a mindennapi kenyér is.",
+                deltas: ["+1 🥖", "+🥔 Téli készlet"],
+                hist: "A háború közepére a készletezés lett a városi családok túlélésének legfontosabb eszköze."
+              };
+            }
+          });
+          return list;
+        }
+      },
+
+      s5_janos: {
+        actor: "janos",
+        upkeep: true,
+        who: "🪖 JÁNOS TÖRTÉNETE (FRONT)",
+        titlePrefix: "János",
+        where: "Erdély • 1916. ősz",
+        title: "Sebesült a senki földjén",
+        art: "s5_janos",
+        effectBanner: () => {
+          if (f.helpedPow && a.alive) {
+            return { tone: "good", text: "✉️ Anna levelében megírta az orosz hadifogolytól tanult békés üdvözléseket (+📖 Orosz szavak)." };
+          }
+          return null;
+        },
+        onEnter: () => {
+          if (!state.flags._s5Applied) {
+            state.flags._s5Applied = true;
+            if (f.helpedPow && a.alive) addItem(j, "📖 Orosz szavak");
+          }
+        },
+        text: "A román betörés utáni erdélyi ellentámadásban heves ágyútűz csap le rátok. A közeli kráterben ott rekedt a sebesült pesti bajtársad, miközben a hadnagy fedezékben maradásra int.",
+        getChoices: () => {
+          const list = [];
+          if (hasItem(j, "🔪 Tábori bicska")) {
+            list.push({
+              id: "s5_wire_cut",
+              badge: "🎒 🔪 Tábori bicskáddal",
+              label: "Kikúszol, levágod róla a beakadt hátizsákszíjakat, és egy sekély árok mentén húzod be a sebesültet.",
+              run: () => {
+                f.savedComrade = true;
+                j.hp -= 1;
+                j.food += 1;
+                return {
+                  tone: "good",
+                  text: "A megterheléstől és egy súroló szilánktól kimerültél, de behoztad! Megígérte, ha hazakerül a pesti kórházba, megkeresi Annát – és neked adta a konzervjét.",
+                  deltas: ["-1 ❤️ (kimerülés)", "+1 🥖", "🤝 Bajtárs megmentve"],
+                  hist: "1916 őszén a Monarchia és német szövetségesei visszaszorították a román hadsereget Erdélyből."
+                };
+              }
+            });
+          }
+          list.push({
+            id: "s5_white_flag_trap",
+            label: "Fehér zsebkendőt lengetve kiállsz és beszólsz a túloldalnak, hogy sebesültet mentesz.",
+            run: () => {
+              j.hp -= 2;
+              return {
+                tone: "bad",
+                text: "A több kilométerre álló tüzérség a füstben semmit nem látott a fehér kendődből! Egy újabb gránát robbant melletted, repeszekkel zuhantál vissza az árokba.",
+                deltas: ["-2 ❤️ (gránáttűz)"],
+                hist: "Az első világháború iparosodott, nagy távolságú tüzérségi harcában eltűntek a régi lovagias harctéri szabályok."
+              };
+            }
+          });
+          list.push({
+            id: "s5_rescue",
+            label: "Azonnal kimászol érte a gránáttűzbe a nyílt terepen.",
+            run: () => {
+              f.savedComrade = true;
+              const hit = Math.random() < 0.5;
+              if (hit) {
+                j.hp -= 2;
+                j.food += 1;
+                return {
+                  tone: "bad",
+                  text: "Behúztad az árokba, de egy repesz felszakította a karodat! Hálából átadta a konzervjét, és megígérte, hogy Pesten megkeresi Annát.",
+                  deltas: ["-2 ❤️ (repesz)", "+1 🥖", "🤝 Bajtárs megmentve"],
+                  hist: "A fronton a bajtársi összetartás gyakran emberfeletti kockázatvállalással járt."
+                };
+              }
+              j.hp -= 1;
+              j.food += 1;
+              return {
+                tone: "good",
+                text: "Kráterről kráterre ugorva sikerült bevonszolnod! Kimerültél, de megmentetted őt – és megígérte, hogy Pesten felkeresi Annát.",
+                deltas: ["-1 ❤️ (kimerülés)", "+1 🥖", "🤝 Bajtárs megmentve"],
+                hist: "A háború harmadik évére mindkét oldalon óriási veszteségek gyűltek össze."
+              };
+            }
+          });
+          list.push({
+            id: "s5_obey",
+            label: "Engedelmeskedsz a hadnagy parancsának, és a fedezékben maradsz.",
+            run: () => ({
+              tone: "warn",
+              text: "Sértetlen maradtál, de a bajtársad nem élte meg a reggelt, a század pedig napokig szótlanul elfordul tőled.",
+              deltas: ["Épségben, de magadra maradtál"],
+              hist: "Magyarország területéről több mint hatszázezer katona esett el az első világháborúban."
+            })
+          });
+          return list;
+        }
+      },
+
+      s6_anna: {
+        actor: "anna",
+        upkeep: true,
+        who: "🏠 ANNA TÖRTÉNETE (HÁTORSZÁG)",
+        titlePrefix: "Anna",
+        where: "Budapest • 1917. tél",
+        title: "Üres boltok és infláció",
+        art: "s6_anna",
+        effectBanner: () => {
+          const msgs = [];
+          if (state.flags._inflLost > 0) {
+            msgs.push(`📉 Az elszabaduló infláció felemésztette a pénzed felét (-${state.flags._inflLost} 🪙)!`);
+          }
+          if (f.warBondBought) {
+            msgs.push("📜 A hadikölcsön-kötvényed szinte elértéktelenedett.");
+          }
+          if (f.savedComrade) {
+            msgs.push(j.alive
+              ? "🤝 Bekopogott János megmentett bajtársa! Hírt hozott Erdélyből és egy csomag kenyeret (+1 🥖)!"
+              : "🤝 Bekopogott János megmentett bajtársa: elmesélte János hősiességét és hozott egy csomag kenyeret (+1 🥖).");
+          }
+          if (!msgs.length) return null;
+          return { tone: f.savedComrade ? "good" : "bad", text: msgs.join(" ") };
+        },
+        onEnter: () => {
+          if (!state.flags._s6Applied) {
+            state.flags._s6Applied = true;
+            if (a.coin > 1) {
+              const lost = Math.floor(a.coin / 2);
+              a.coin -= lost;
+              state.flags._inflLost = lost;
+            }
+            if (f.savedComrade) {
+              a.food += 1;
+            }
+          }
+        },
+        text: "A [[tengeri blokád|tengeri_blokad]] és az [[infláció|inflacio]] miatt kiürültek a boltok. Dermesztő a fagy, a pékbolt előtt már hajnalban hosszú sor vacog.",
+        getChoices: () => {
+          const list = [];
+          if (hasItem(a, "🥔 Téli készlet")) {
+            list.push({
+              id: "s6_use_hoard",
+              badge: "🎒 🥔 Téli készleteddel",
+              label: "Előveszed a pincéből a tavaly félretett szenet és krumplit, így nem kell a fagyban sorban állnod.",
+              run: () => {
+                removeItem(a, "🥔 Téli készlet");
+                a.food += 1;
+                return {
+                  tone: "good",
+                  text: "A fűtött konyha és a tartalék krumpli épségben átsegített a legkeményebb fagyon!",
+                  deltas: ["-🥔 Téli készlet", "+1 🥖"],
+                  hist: "1917-re a lakosság életszínvonala a felére zuhant, és súlyos tüzelőhiány bénította meg a városokat."
+                };
+              }
+            });
+          }
+          if (hasItem(a, "📜 Hadikölcsön")) {
+            list.push({
+              id: "s6_sell_bond",
+              badge: "🎒 📜 Hadikölcsön-kötvényeddel",
+              label: "Megpróbálod a piacon lisztre és szénre cserélni a hadikölcsön-kötvényedet.",
+              run: () => {
+                removeItem(a, "📜 Hadikölcsön");
+                a.hp -= 1;
+                return {
+                  tone: "bad",
+                  text: "A kofák csak legyintettek a papírkötvényre – senki nem adott érte semmit. Fél napot fagyoskodtál hiába.",
+                  deltas: ["-📜 Hadikölcsön", "-1 ❤️ (átfagyás)"],
+                  hist: "A háborús infláció miatt a lakossági hadikölcsön-kötvények szinte teljesen elértéktelenedtek."
+                };
+              }
+            });
+          }
+          if (hasItem(a, "🍞 Gyári jegy")) {
+            list.push({
+              id: "s6_queue_card",
+              badge: "🎒 🍞 Gyári jegyeddel",
+              label: "Hajnalban beállsz a gyári élelmiszerjegyeddel a pékbolt előtti fagyos sorba.",
+              run: () => {
+                const spent = a.coin > 0 ? 1 : 0;
+                a.coin -= spent;
+                a.food += 1;
+                a.hp -= 1;
+                return {
+                  tone: "warn",
+                  text: "Négy órát vacogtál a szélben, de a gyári jegyedre legalább kaptál egy vekni kenyeret – igaz, megfáztál.",
+                  deltas: [spent ? "-1 🪙" : "Jegyre kiadva", "+1 🥖", "-1 ❤️ (megfázás)"],
+                  hist: "1917 áprilisában az USA is belépett a háborúba az antant oldalán, tovább növelve a blokád szorítását."
+                };
+              }
+            });
+          } else {
+            list.push({
+              id: "s6_blackmarket",
+              label: "Gyári jegy nélkül a külvárosi zugárusoknál próbálsz kenyeret szerezni.",
+              run: () => {
+                const spent = Math.min(a.coin, 1);
+                a.coin -= spent;
+                a.food += 1;
+                a.hp -= 1;
+                return {
+                  tone: "warn",
+                  text: "Kicsi és drága volt a kenyér, a hideg téli keresgélés pedig alaposan kimerített.",
+                  deltas: [spent ? "-1 🪙" : "Kevés áru", "+1 🥖", "-1 ❤️"],
+                  hist: "A jegyrendszeren kívül csak drága, bizonytalan feketepiacon lehetett élelemhez jutni."
+                };
+              }
+            });
+          }
+          list.push({
+            id: "s6_rail_coal",
+            label: "Éjjel kiszöksz a teherpályaudvar vágányai mellé lehullott szenet szedni.",
+            run: () => {
+              if (Math.random() < 0.4) {
+                a.hp -= 2;
+                return {
+                  tone: "bad",
+                  text: "A vasúti őrök rád kiáltottak! Menekülés közben elestél a jeges síneken, és üres zsákkal, sérülten jutottál haza.",
+                  deltas: ["-2 ❤️ (sérülés)"],
+                  hist: "A fűtetlen lakások miatt sokan vállalták a letartóztatás veszélyét a pályaudvaroknál lehullott szénért."
+                };
+              }
+              a.food += 1;
+              return {
+                tone: "good",
+                text: "Fél zsák szenet vittél haza, egy részét pedig a szomszédasszonynál kenyérre cserélted.",
+                deltas: ["+1 🥖", "Fűtés megoldva"],
+                hist: "Az infláció csúcsán a pénz helyett egyre inkább a közvetlen cserebere vette át a szerepet."
+              };
+            }
+          });
+          return list;
+        }
+      },
+
+      s7_janos: {
+        actor: "janos",
+        upkeep: true,
+        who: "🪖 JÁNOS TÖRTÉNETE (FRONT)",
+        titlePrefix: "János",
+        where: "Keleti front • 1917. húsvét",
+        title: "Húsvéti csend és bekerítés",
+        art: "s7_janos",
+        text: "Húsvétkor hallgatnak az ágyúk: a senki földjén magyar és orosz katonák ételt cserélnek ([[katonabarátkozás|katonabaratkozas]]). Másnap hajnalban viszont hirtelen orosz betörés bekeríti az állásodat!",
+        getChoices: () => {
+          const list = [];
+          if (hasItem(j, "📖 Orosz szavak")) {
+            list.push({
+              id: "s7_russian_surrender",
+              badge: "🎒 📖 Orosz szavakkal",
+              label: "Húsvétkor beszélgetsz az oroszokkal, másnap pedig oroszul szólsz az elfogóidhoz, hogy békésen megadod magad.",
+              run: () => {
+                j.powStage = true;
+                j.inRussia = true;
+                j.food += 1;
+                return {
+                  tone: "good",
+                  text: "A barátságos orosz szavak megenyhítették az őröket: sértetlenül, némi kenyérrel kerültél a fogolyvonatra.",
+                  deltas: ["+1 🥖", "🚂 Orosz hadifogság"],
+                  hist: "Több százezer magyar katona esett orosz hadifogságba a keleti fronton."
+                };
+              }
+            });
+          }
+          if (hasItem(j, "🔪 Tábori bicska")) {
+            list.push({
+              id: "s7_knife_trap",
+              badge: "🎒 🔪 Tábori bicskáddal",
+              label: "A zubbonyodba rejted a bicskádat, és közelharcban próbálsz kitörni a bekerítésből.",
+              run: () => {
+                j.powStage = true;
+                j.inRussia = true;
+                j.hp -= 2;
+                removeItem(j, "🔪 Tábori bicska");
+                return {
+                  tone: "bad",
+                  text: "A túlerő legyűrt! A motozáskor megtalálták a rejtett pengét – az őrök megvertek és elvették a bicskádat.",
+                  deltas: ["-2 ❤️ (bántalmazás)", "-🔪 Tábori bicska", "🚂 Orosz hadifogság"],
+                  hist: "A fogságba eséskor elrejtett fegyverek sokszor súlyos megtorlást váltottak ki."
+                };
+              }
+            });
+          }
+          list.push({
+            id: "s7_snitch_trap",
+            label: "Fegyelmezett katonaként jelented a századosnak, kik mentek ki barátkozni az oroszokkal.",
+            run: () => {
+              j.powStage = true;
+              j.inRussia = true;
+              j.hp -= 2;
+              return {
+                tone: "bad",
+                text: "A tiszted már nem tudott rendet tenni, a dühös bajtársaid viszont elfordultak tőled. A másnapi bekerítéskor magadra maradtál, tusütésekkel hurcoltak fogságba.",
+                deltas: ["-2 ❤️ (bántalmazás)", "🚂 Orosz hadifogság"],
+                hist: "1917-re a fronton felbomlott a régi fegyelem: a kimerült katonák között egyre erősebb volt a békepárti összetartás."
+              };
+            }
+          });
+          list.push({
+            id: "s7_truce",
+            label: "Kimész húsvétkor barátkozni, a másnapi bekerítéskor pedig leteszed a fegyvert.",
+            run: () => {
+              j.powStage = true;
+              j.inRussia = true;
+              if (!hasItem(j, "📖 Orosz szavak")) addItem(j, "📖 Orosz szavak");
+              if (Math.random() < 0.35) {
+                j.hp -= 1;
+                j.food += 1;
+                return {
+                  tone: "warn",
+                  text: "Húsvétkor pár orosz szót és kenyeret szereztél, bár a tiszted megbüntetett érte. Másnap békésen adtad meg magad.",
+                  deltas: ["-1 ❤️ (fegyelmi)", "+1 🥖", "+📖 Orosz szavak", "🚂 Orosz hadifogság"],
+                  hist: "1917-re a katonák mindkét oldalon megunták az értelmetlen vérontást."
+                };
+              }
+              j.food += 1;
+              return {
+                tone: "good",
+                text: "Kenyeret és orosz szavakat kaptál a barátkozáson, másnap pedig bántódás nélkül vittek hadifogságba.",
+                deltas: ["+1 🥖", "+📖 Orosz szavak", "🚂 Orosz hadifogság"],
+                hist: "A keleti fronton 1917 tavaszán tömegessé vált a katonabarátkozás."
+              };
+            }
+          });
+          list.push({
+            id: "s7_quiet_capture",
+            label: "Nem mész ki húsvétkor, másnap pedig feltűnés nélkül megadod magad.",
+            run: () => {
+              j.powStage = true;
+              j.inRussia = true;
+              const warm = hasItem(j, "🧥 Gyapjúmellény") || hasItem(j, "🧦 Kötött zokni");
+              if (!warm) j.hp -= 1;
+              return {
+                tone: warm ? "good" : "warn",
+                text: warm
+                  ? "Bántódás nélkül jutottál a fogolyvonatra, a meleg holmid pedig megóvott a hosszú úton."
+                  : "Bántódás nélkül elfogtak, de meleg holmi nélkül a hosszú, fűtetlen vagonút kikezdte az erődet.",
+                deltas: warm ? ["🚂 Orosz hadifogság"] : ["-1 ❤️ (fűtetlen vagon)", "🚂 Orosz hadifogság"],
+                hist: "A hadifogolytáborokba vezető többhetes vasúti utakon a meleg ruha sokszor életet mentett."
+              };
+            }
+          });
+          return list;
+        }
+      },
+
+      s8_anna: {
+        actor: "anna",
+        upkeep: true,
+        who: "🏠 ANNA TÖRTÉNETE (HÁTORSZÁG)",
+        titlePrefix: "Anna",
+        where: "Budapest • 1917. ősz",
+        title: "A néma postaláda",
+        art: "s8_anna",
+        effectBanner: () => {
+          if (j.alive) {
+            return { tone: "warn", text: "✉️ Hónapok óta egyetlen lap sem érkezett Jánostól – a Vöröskereszt szerint orosz hadifogságba eshetett." };
+          }
+          return null;
+        },
+        text: "Újabb kemény tél közeledik, a kamra kong, a papírpénz alig ér valamit. Az ujjadon még ott csillan az arany jeggyűrűd.",
+        getChoices: () => {
+          const list = [];
+          if (hasItem(a, "💍 Jeggyűrű") && j.alive) {
+            list.push({
+              id: "s8_ring_redcross",
+              badge: "🎒 💍 Jeggyűrűddel",
+              label: "Elzálogosítod a gyűrűt: a svájci Vöröskereszten át élelmiszercsomagot küldetsz János fogolytáborába, a maradékból lisztet veszel.",
+              run: () => {
+                removeItem(a, "💍 Jeggyűrű");
+                f.ringSold = true;
+                f.redCrossParcelSent = true;
+                a.food += 1;
+                return {
+                  tone: "good",
+                  text: "Fájt megválni a gyűrűtől, de elindult János neve alatt a vöröskeresztes csomag Oroszországba, és neked is jutott liszt.",
+                  deltas: ["-💍 Jeggyűrű", "+1 🥖", "📦 Vöröskereszt-csomag Jánosnak"],
+                  hist: "A Nemzetközi Vöröskereszt semleges svájci közvetítéssel valóban eljuttatott segélycsomagokat a hadifogolytáborokba."
+                };
+              }
+            });
+          }
+          if (hasItem(a, "💍 Jeggyűrű")) {
+            list.push({
+              id: "s8_ring_food",
+              badge: "🎒 💍 Jeggyűrűddel",
+              label: "Egy vidéki gazdánál közvetlenül zsák lisztre és tűzifára cseréled a jeggyűrűt magadnak.",
+              run: () => {
+                removeItem(a, "💍 Jeggyűrű");
+                f.ringSold = true;
+                a.food += 2;
+                a.hp = clamp(a.hp + 1, 1, a.maxHp);
+                return {
+                  tone: "warn",
+                  text: "Bőséges téli élelemhez és fához jutottál a gyűrűért – a saját túlélésed most biztosabb.",
+                  deltas: ["-💍 Jeggyűrű", "+2 🥖", "+1 ❤️"],
+                  hist: "Az infláció csúcsán a városi családok gyakran ékszereiket cserélték falun alapvető élelmiszerre."
+                };
+              }
+            });
+          }
+          if (a.coin >= 2) {
+            list.push({
+              id: "s8_stock_trap",
+              badge: "🪙 2 koronáddal",
+              label: "A maradék koronáidat egy belvárosi bankház „biztos” hadianyag-kötvényébe teszed, hogy megóvd a pénz értékét.",
+              run: () => {
+                a.coin -= 2;
+                return {
+                  tone: "bad",
+                  text: "A bankház papírja heteken belül elértéktelenedett a nyersanyaghiány miatt! Elúszott a pénzed, és élelmet sem szereztél.",
+                  deltas: ["-2 🪙", "Értéktelen papír"],
+                  hist: "A háború utolsó éveiben a hadigazdaság összeomlása a megtakarítások és részvények nagy részét is elvitte."
+                };
+              }
+            });
+          }
+          list.push({
+            id: "s8_train",
+            label: "Felmászol egy zsúfolt vidéki vonatra, hogy ruháidért krumplit cserélj a falvakban.",
+            run: () => {
+              if (Math.random() < 0.4) {
+                a.hp -= 1;
+                return {
+                  tone: "bad",
+                  text: "Órákig fagyoskodtál a peronon, hazafelé pedig a csendőrök elkobozták a krumplidat!",
+                  deltas: ["-1 ❤️ (kimerülés)", "Áru elkobozva"],
+                  hist: "A hatóságok razziákkal üldözték a városiak vidéki „batyuzását”."
+                };
+              }
+              a.food += 1;
+              return {
+                tone: "good",
+                text: "Átfagytál, de átjutottál az ellenőrzésen egy kosár krumplival – és a gyűrűd is megmaradt.",
+                deltas: ["+1 🥖"],
+                hist: "A hátországban a nők találékonysága tartotta életben a családokat."
+              };
+            }
+          });
+          list.push({
+            id: "s8_stay",
+            label: "Itthon maradsz, kabátban alszol, és beosztod a maradék falatokat.",
+            run: () => {
+              a.hp -= 1;
+              return {
+                tone: "warn",
+                text: "Hidegben és sötétben vészeled át a heteket. A tested legyengül, de nem adtál el semmit.",
+                deltas: ["-1 ❤️ (nélkülözés)"],
+                hist: "A nélkülözés és a hideg miatt sok civil szervezete legyengült a háború végére."
+              };
+            }
+          });
+          return list;
+        }
+      },
+
+      s9_janos: {
+        actor: "janos",
+        upkeep: true,
+        who: "🪖 JÁNOS TÖRTÉNETE (HADIFOGSÁG)",
+        titlePrefix: "János",
+        where: "Oroszország • 1917. ősz",
+        title: "Forradalom a fogolytáborban",
+        art: "s9_janos",
+        effectBanner: () => {
+          if (f.redCrossParcelSent) {
+            return { tone: "good", text: "📦 Megérkezett Anna svájci Vöröskereszt-csomagja! A konzerv és a szappan életmentő (+1 ❤️, +1 🥖, +📦 Cserecsomag)." };
+          }
+          return null;
+        },
+        onEnter: () => {
+          if (!state.flags._s9Applied) {
+            state.flags._s9Applied = true;
+            if (f.redCrossParcelSent) {
+              j.hp = clamp(j.hp + 1, 1, j.maxHp);
+              j.food += 1;
+              addItem(j, "📦 Vöröskereszt-csomag");
+            }
+          }
+        },
+        text: "A cár megbukott, a [[kettős hatalom|kettos_hatalom]] után ősszel a [[bolsevikok|bolsevikok]] veszik át a hatalmat. A szögesdrót mögött tífusz terjed. Egy vörös biztos vasútjavító brigádba toboroz foglyokat utazási menlevélért, a környékbeli falvakba pedig mezőgazdasági munkára osztanak ki embereket.",
+        getChoices: () => {
+          const list = [];
+          if (hasItem(j, "📖 Orosz szavak")) {
+            list.push({
+              id: "s9_interpreter",
+              badge: "🎒 📖 Orosz szavakkal",
+              label: "Tolmácsként jelentkezel a vasútjavító munkásbrigádba hivatalos utazási menlevélért.",
+              run: () => {
+                f.sovietContacts = true;
+                j.food += 1;
+                addItem(j, "🚂 Vasúti menlevél");
+                return {
+                  tone: "good",
+                  text: "A vasútbiztos örült a nyelvtudásodnak: meleg levest kaptál, kijutottál a tífuszos táborból, és pecsétes vasúti menlevelet állítottak ki neked!",
+                  deltas: ["+1 🥖", "+🚂 Vasúti menlevél"],
+                  hist: "Az 1917-es forradalom zűrzavarában sok hadifogoly vasúti vagy üzemi munkával szerzett úti okmányt a békekötés utáni hazaúthoz."
+                };
+              }
+            });
+          }
+          if (hasItem(j, "📦 Vöröskereszt-csomag")) {
+            list.push({
+              id: "s9_parcel_riot_trap",
+              badge: "🎒 📦 Vöröskereszt-csomagoddal",
+              label: "Nyíltan szétosztod a csomagodat a tábor udvarán, hogy elnyerd a tábortisztek jóindulatát és azonnali szabadulást kérj.",
+              run: () => {
+                removeItem(j, "📦 Vöröskereszt-csomag");
+                j.hp -= 1;
+                return {
+                  tone: "bad",
+                  text: "Az éhező barakkokból tömeg rontott a dobozokra! Verekedés tört ki, az őrök puskatussal oszlattak – a csomagod odaveszett, szabadulást pedig nem kaptál.",
+                  deltas: ["-📦 Vöröskereszt-csomag", "-1 ❤️ (verekedés)"],
+                  hist: "A járványos, éhező fogolytáborokban a rend felbomlása idején az élelem nyílt mutogatása életveszélyes volt."
+                };
+              }
+            });
+          }
+          list.push({
+            id: "s9_farm",
+            label: "Kéred a kiutalásodat mezőgazdasági munkára egy orosz parasztcsaládhoz.",
+            run: () => {
+              const knows = hasItem(j, "📖 Orosz szavak");
+              if (knows) {
+                j.food += 1;
+                j.hp = clamp(j.hp + 1, 1, j.maxHp);
+                return {
+                  tone: "good",
+                  text: "Az orosz szavakkal hamar befogadtak: meleg kenyeret és szállást kaptál, a tábortífuszt pedig elkerülted.",
+                  deltas: ["+1 🥖", "+1 ❤️ (felépülés)"],
+                  hist: "A frontra vitt orosz férfiak helyett rengeteg magyar hadifoglyot osztottak be orosz parasztgazdaságokba."
+                };
+              }
+              j.hp -= 1;
+              j.food += 1;
+              return {
+                tone: "warn",
+                text: "Nyelvtudás nélkül kemény téli favágásra fogtak, de legalább kenyeret kaptál és kijutottál a járványos táborból.",
+                deltas: ["-1 ❤️ (nehéz munka)", "+1 🥖"],
+                hist: "1917 őszén Oroszországban a falvakban volt a legnagyobb esély túlélni az éhínséget és a tífuszt."
+              };
+            }
+          });
+          list.push({
+            id: "s9_rail_labor",
+            label: "Jelentkezel a kemény téli sínjavító munkásbrigádba, hogy tavasszal utazási menlevelet kapj.",
+            run: () => {
+              f.sovietContacts = true;
+              j.food += 1;
+              const warm = hasItem(j, "🧥 Gyapjúmellény") || hasItem(j, "🧦 Kötött zokni");
+              if (!warm) j.hp -= 1;
+              addItem(j, "🚂 Vasúti menlevél");
+              return {
+                tone: warm ? "good" : "warn",
+                text: warm
+                  ? "A meleg ruhád megóvott a téli vágányépítésen! Tavaszra kiérdemelted a pecsétes vasúti menlevelet."
+                  : "Kemény fagyban lapátoltad a havat a síneken, de tavaszra kiérdemelted a pecsétes vasúti menlevelet.",
+                deltas: warm ? ["+1 🥖", "+🚂 Vasúti menlevél"] : ["-1 ❤️ (fagyos munka)", "+1 🥖", "+🚂 Vasúti menlevél"],
+                hist: "A breszt-litovszki különbéke után csak annak volt biztos helye a nyugati vonatokon, aki hivatalos úti papírt szerzett."
+              };
+            }
+          });
+          list.push({
+            id: "s9_camp",
+            label: "A tábori barakkban maradsz, és várod a békekötés utáni hivatalos fogolycserét.",
+            run: () => {
+              j.hp -= 2;
+              return {
+                tone: "bad",
+                text: "A barakkban elszabadult a tífusz és alig maradt kenyér. Lázasan, legyengülve vártad ki a tavaszt.",
+                deltas: ["-2 ❤️ (tífusz)"],
+                hist: "Az orosz hadifogolytáborokban a járványok és az éhezés miatt foglyok tízezrei haltak meg."
+              };
+            }
+          });
+          return list;
+        }
+      },
+
+      s10_anna: {
+        actor: "anna",
+        upkeep: true,
+        who: "🏠 ANNA TÖRTÉNETE (HÁTORSZÁG)",
+        titlePrefix: "Anna",
+        where: "Budapest • 1918. nyár",
+        title: "Sztrájkok és hazatérők",
+        art: "s10_anna",
+        text: "Budapesten [[sztrájkok|sztrajk]] és békét követelő tüntetések követik egymást. A Keleti pályaudvarra naponta futnak be a keletről hazatérő hadifoglyok és sebesültek.",
+        getChoices: () => {
+          const list = [
+            {
+              id: "s10_redcross",
+              label: "Önkéntesnek állsz a pályaudvari Vöröskereszt-segélyhelyre a hazatérők mellé.",
+              run: () => {
+                f.redCrossHelper = true;
+                a.food += 1;
+                a.hp -= 1;
+                addItem(a, "🏥 Segítői karszalag");
+                return {
+                  tone: "good",
+                  text: j.alive
+                    ? "Kimerítő szolgálat, de a népkonyhán kapsz meleg ételt, és az orvosok is megjegyezték a nevedet!"
+                    : "Kimerítő szolgálat, de a népkonyhán kapsz meleg ételt, és mások hálája tartja benned a lelket.",
+                  deltas: ["+1 🥖", "-1 ❤️ (kimerülés)", "+🏥 Segítői karszalag"],
+                  hist: "1918 nyarán a budapesti pályaudvarok tele voltak a keletről visszatérő, legyengült hadifoglyokkal."
+                };
+              }
+            }
+          ];
+          if (hasItem(a, "🍞 Gyári jegy")) {
+            list.push({
+              id: "s10_strike_factory",
+              badge: "🎒 🍞 Gyári jegyeddel",
+              label: "Csatlakozol a gyári munkásnők békét követelő felvonulásához, ahol közös kenyérsegélyt osztanak.",
+              run: () => {
+                if (Math.random() < 0.4) {
+                  a.hp -= 2;
+                  return {
+                    tone: "bad",
+                    text: "A rendőrség kardlapokkal oszlatta a tömeget! Zúzódásokkal, üres kézzel menekültél haza.",
+                    deltas: ["-2 ❤️ (oszlatás)"],
+                    hist: "1918-ban a kimerült hátország sztrájkjait a hatalom sokszor erőszakkal próbálta elfojtani."
+                  };
+                }
+                a.food += 1;
+                return {
+                  tone: "good",
+                  text: "A felvonulás békés maradt, a gyári asszonyok segélypénztárából pedig egy vekni kenyeret is kaptál.",
+                  deltas: ["+1 🥖"],
+                  hist: "1918-ra a hátország többsége már nem győzelmet, hanem azonnali békét követelt."
+                };
+              }
+            });
+          } else {
+            list.push({
+              id: "s10_strike_street",
+              label: "Csatlakozol az utcai békepárti tüntetők tömegéhez.",
+              run: () => {
+                if (Math.random() < 0.45) {
+                  a.hp -= 2;
+                  return {
+                    tone: "bad",
+                    text: "A lovasrendőrök szétkergették a tömeget! Megsérülve jutottál haza a mellékutcákon.",
+                    deltas: ["-2 ❤️ (oszlatás)"],
+                    hist: "1918 nyarán egyre feszültebbé vált a hangulat a Monarchia nagyvárosaiban."
+                  };
+                }
+                a.food += 1;
+                return {
+                  tone: "good",
+                  text: "A tömeg békésen vonult végig, és egy segélyosztáson sikerült kenyeret szerezned.",
+                  deltas: ["+1 🥖"],
+                  hist: "A sztrájkok és békepárti tüntetések jelezték a Monarchia közelgő összeomlását."
+                };
+              }
+            });
+          }
+          list.push({
+            id: "s10_home",
+            label: "Otthon maradsz a négy fal között, és csendben kivárod a nyári zavargások végét.",
+            run: () => ({
+              tone: "warn",
+              text: "Épségben maradtál otthon, de sem segélyt, sem pályaudvari ismeretséget nem szereztél.",
+              deltas: ["Nyugalom, ellátmány nélkül"],
+              hist: "1918 nyarán a Monarchia belső rendje rohamosan bomlott fel."
+            })
+          });
+          return list;
+        }
+      },
+
+      s11_janos: {
+        actor: "janos",
+        upkeep: true,
+        who: "🪖 JÁNOS TÖRTÉNETE (OROSZORSZÁG)",
+        titlePrefix: "János",
+        where: "Oroszország • 1918. nyár",
+        title: "Az utolsó vonat nyugatra",
+        art: "s11_janos",
+        text: "Kitört az orosz [[polgárháború|polgarhaboru]]. Az állomáson egy zsúfolt hadifogoly-szerelvény készül nyugatra, de fegyveres őrök csak keveseket engednek be a fedett vagonokba.",
+        getChoices: () => {
+          const list = [];
+          if (hasItem(j, "🚂 Vasúti menlevél")) {
+            list.push({
+              id: "s11_pass_on",
+              badge: "🎒 🚂 Vasúti menleveleddel",
+              label: "Felmutatod a pecsétes vasúti menleveledet az állomásparancsnoknak, és helyet kapsz egy fedett vagonban.",
+              run: () => {
+                removeItem(j, "🚂 Vasúti menlevél");
+                f.janosReturned = true;
+                j.stuckInRussia = false;
+                j.food += 1;
+                return {
+                  tone: "good",
+                  text: "Hivatalos papíroddal beengedtek a fedett vagonba és úti fejadagot is kaptál! 1918 őszén átléped a magyar határt.",
+                  deltas: ["-🚂 Vasúti menlevél", "+1 🥖", "🇭🇺 Hazajutottál!"],
+                  hist: "A hazatérő magyar hadifoglyok sokszor hetekig utaztak vagonokban a polgárháborús Oroszországon át."
+                };
+              }
+            });
+          }
+          const barterItem = hasItem(j, "📦 Vöröskereszt-csomag")
+            ? "📦 Vöröskereszt-csomag"
+            : (hasItem(j, "🧦 Kötött zokni")
+                ? "🧦 Kötött zokni"
+                : (hasItem(j, "🧥 Gyapjúmellény") ? "🧥 Gyapjúmellény" : null));
+          if (barterItem || j.coin >= 2) {
+            const payBadge = barterItem ? `🎒 ${barterItem}` : "🪙 2 ezüstkoronáddal";
+            list.push({
+              id: "s11_trade_on",
+              badge: payBadge,
+              label: "Odaadod az állomás őrének a legértékesebb csereholmidat egy helyért a hazatérő vagonban.",
+              run: () => {
+                f.janosReturned = true;
+                j.stuckInRussia = false;
+                let spent = "";
+                if (barterItem) { removeItem(j, barterItem); spent = `-${barterItem}`; }
+                else { j.coin -= 2; spent = "-2 🪙"; }
+                return {
+                  tone: "good",
+                  text: "Az őr azonnal félreállt az értékes cseréért! Megviselten, de még 1918 őszén hazajutottál Magyarországra.",
+                  deltas: [spent, "🇭🇺 Hazajutottál!"],
+                  hist: "A polgárháborús káoszban a nyugati csomag, a jó meleg ruha vagy az ezüstpénz többet ért minden papírpénznél."
+                };
+              }
+            });
+          }
+          list.push({
+            id: "s11_roof",
+            label: "Sötétedés után felkapaszkodsz az egyik marhavagon tetejére.",
+            run: () => {
+              j.hp -= 2;
+              if (j.hp > 0) {
+                f.janosReturned = true;
+                j.stuckInRussia = false;
+                return {
+                  tone: "warn",
+                  text: "Átfagyva, félig eszméletlenül, de kibírtad az utat a vagon tetején! Egy vöröskeresztes szerelvény áthozott a határon.",
+                  deltas: ["-2 ❤️ (kimerülés)", "🇭🇺 Hazajutottál!"],
+                  hist: "Rengeteg hazaszökő hadifogoly szenvedett súlyos fagyást a fűtetlen orosz vonatok tetején."
+                };
+              }
+              return {
+                tone: "bad",
+                text: "A fagyos éjszakában elfogyott az utolsó erőd a vagon tetején – nem sokkal a határ előtt hunytál el.",
+                deltas: ["-2 ❤️ (végzetes kimerülés)"],
+                hist: "Több tízezer magyar hadifogoly soha nem ért haza az orosz polgárháborúból."
+              };
+            }
+          });
+          list.push({
+            id: "s11_stay",
+            label: "Maradsz a helyi munkahelyeden, és kivárod, míg elülnek a polgárháborús harcok.",
+            run: () => {
+              f.janosReturned = false;
+              j.stuckInRussia = true;
+              j.food += 1;
+              return {
+                tone: "warn",
+                text: "Életben maradtál és van napi betevőd, de a frontvonalak bezárultak mögötted. Évekig nem jutsz haza.",
+                deltas: ["+1 🥖", "⏳ Oroszországban rekedtél"],
+                hist: "A bolsevikok 1922-re nyerték meg a polgárháborút és megalapították a Szovjetuniót; sok hadifogoly csak ekkor térhetett haza."
+              };
+            }
+          });
+          return list;
+        }
+      },
+
+      s12_final: {
+        actor: () => {
+          if (a.alive && j.alive) return f.janosReturned ? "both" : "anna";
+          return a.alive ? "anna" : "janos";
+        },
+        who: () => {
+          if (a.alive && j.alive && f.janosReturned) return "🤝 VÉGJÁTÉK • JÁNOS ÉS ANNA";
+          if (a.alive && j.alive && j.stuckInRussia) return "🏠 ANNA TÖRTÉNETE (HÁTORSZÁG)";
+          return a.alive ? "🏠 ANNA TÖRTÉNETE (EGYEDÜL)" : "🪖 JÁNOS TÖRTÉNETE (EGYEDÜL)";
+        },
+        titlePrefix: () => {
+          if (a.alive && j.alive && f.janosReturned) return "János és Anna";
+          return a.alive ? "Anna" : "János";
+        },
+        where: "Budapest • 1918. ősz",
+        title: "Az összeomlás ősze",
+        art: "s12_final",
+        text: () => {
+          const intro = "Az antant [[harckocsikkal|harckocsi]] áttörte a frontot, a Monarchia összeomlott, a fegyverek elhallgattak.";
+          if (a.alive && j.alive && f.janosReturned) {
+            return intro + " A Keleti pályaudvar zsúfolt csarnokában János lázasan, kimerülten lép le a vonatról. Hogyan induljon az új élet?";
+          }
+          if (a.alive && j.alive && j.stuckInRussia) {
+            return intro + " A háború véget ért, de Jánosról még mindig nincs hír Oroszországból. Anna egyedül áll a zavaros őszben.";
+          }
+          if (a.alive && !j.alive) {
+            return intro + " Az utcákon békét kiáltanak, a lakásban viszont csend van. Anna egyedül maradt.";
+          }
+          if (!a.alive && j.alive && j.stuckInRussia) {
+            return intro + " János azonban az orosz polgárháború viharában rekedt, távol a hazájától és az üres otthonától.";
+          }
+          return intro + " János hazatér a háborúból, de otthon csak a szomszédok néma részvéte és egy üres lakás várja.";
+        },
+        getChoices: () => {
+          if (a.alive && j.alive && f.janosReturned) {
+            const list = [];
+            if (hasItem(a, "🏥 Segítői karszalag")) {
+              list.push({
+                id: "s12_rc_care",
+                badge: "🎒 🏥 Segítői karszalagoddal",
+                label: "Az ismert vöröskeresztes orvosokhoz viszed Jánost, hogy meleg teát és gyógyszert kapjon.",
+                run: () => ({
+                  tone: "good",
+                  text: "Az orvosok azonnal felismerték Annát, és soron kívül ellátták Jánost. Egymásba kapaszkodva indultok haza.",
+                  deltas: ["❤️ Viszontlátás"],
+                  hist: "1918 őszén véget ért az első világháború, de a békét nyomor, spanyolnátha és politikai felfordulás követte."
+                })
+              });
+            } else {
+              list.push({
+                id: "s12_home_care",
+                label: "Hazakíséred és a maradék készletetekből itthon ápolod Jánost, amíg lábra áll.",
+                run: () => {
+                  if (a.food > 0) {
+                    a.food -= 1;
+                    return {
+                      tone: "good",
+                      text: "Megosztjátok az utolsó falat kenyeret, és lassan talpra állítjátok Jánost. Romok közt, de együtt maradtatok.",
+                      deltas: ["-1 🥖", "❤️ Viszontlátás"],
+                      hist: "1918 őszén véget ért az első világháború, de a mindennapi megélhetés még évekig nehéz maradt."
+                    };
+                  }
+                  j.hp -= 1;
+                  return {
+                    tone: j.hp > 0 ? "warn" : "bad",
+                    text: j.hp > 0
+                      ? "Üres kamrával nehéz volt a felépülés, a láz erősen megviselte Jánost, de végül átvészeltétek."
+                      : "Üres volt a kamra és nem volt gyógyszer: a lázas, legyengült János a béke küszöbén belehalt a kimerülésbe.",
+                    deltas: ["-1 ❤️ (üres kamra)"],
+                    hist: "1918 őszén az alultápláltság és a spanyolnátha még a fegyverszünet napjaiban is rengeteg áldozatot szedett."
+                  };
+                }
+              });
+            }
+            list.push({
+              id: "s12_country",
+              label: "Azonnal felszálltok egy vidéki vonatra rokonokhoz, messze a zavargó fővárostól.",
+              run: () => {
+                if (j.hp <= 2 || a.hp <= 2) {
+                  if (j.hp <= a.hp) j.hp -= 1; else a.hp -= 1;
+                  const died = j.hp <= 0 || a.hp <= 0;
+                  return {
+                    tone: died ? "bad" : "warn",
+                    text: died
+                      ? "A fűtetlen, zsúfolt vonatút túl sok volt a legyengült szervezetnek! Az egyikőtök nem bírta ki az utazást a béke küszöbén."
+                      : "A huzatos, fűtetlen vonaton súlyosan legyengültetek, de végül élve értetek vidékre.",
+                    deltas: [died ? "-1 ❤️ (végzetes kimerülés)" : "-1 ❤️ (megfázás)"],
+                    hist: "1918 őszén a kimerültség és a spanyolnátha még a fegyverszünet napjaiban is rengeteg áldozatot szedett."
+                  };
+                }
+                return {
+                  tone: "good",
+                  text: "Nehéz volt a vonatút, de épségben megérkeztetek vidékre. Együtt kezditek újra az életet.",
+                  deltas: ["❤️ Újrakezdés vidéken"],
+                  hist: "A háború végén az Osztrák–Magyar Monarchia felbomlott, új határok és új élet kezdődött."
+                };
+              }
+            });
+            return list;
+          }
+          if (a.alive && j.alive && j.stuckInRussia) {
+            return [{
+              id: "s12_wait_hope",
+              label: "A Vöröskereszt névlistáit járod, és nem adod fel a reményt, hogy János hazajut.",
+              run: () => ({
+                tone: "warn",
+                text: "Hétről hétre megnézed a hadifogoly-listákat. A háború véget ért, de a várakozás még évekig tart.",
+                deltas: ["⏳ Bizonytalan várakozás"],
+                hist: "Sok magyar hadifogoly csak az 1920-as évek elején tudott hazatérni Oroszországból."
+              })
+            }];
+          }
+          if (a.alive && !j.alive) {
+            return [{
+              id: "s12_anna_alone",
+              label: "Megőrzöd János utolsó tábori lapját, és tovább dolgozol a túlélésért.",
+              run: () => ({
+                tone: "warn",
+                text: "Kiteszed az asztalra az utolsó levelezőlapot. Túlélted a világháborút, de az ára megfizethetetlen volt.",
+                deltas: ["🖤 Túlélés gyászban"],
+                hist: "Családok százezrei gyászolták elesett szeretteiket 1918 után."
+              })
+            }];
+          }
+          if (!a.alive && j.alive && j.stuckInRussia) {
+            return [{
+              id: "s12_janos_russia_alone",
+              label: "Kitartasz az idegen földön, amíg évekkel később megnyílik az út hazafelé.",
+              run: () => ({
+                tone: "warn",
+                text: "Munkából tartod fenn magad az orosz polgárháború évei alatt, és őrzöd Anna emlékét.",
+                deltas: ["🖤 Túlélés idegen földön"],
+                hist: "Több tízezer hadifogoly csak évekkel a világháború vége után tért vissza Magyarországra."
+              })
+            }];
+          }
+          return [{
+            id: "s12_janos_alone",
+            label: "Hazatérsz az üres lakásba, és megpróbálod újrakezdeni az életed.",
+            run: () => ({
+              tone: "warn",
+              text: "Leteszed a kopott hátizsákot az üres konyhában. A fegyverek elhallgattak, de a csend nehezebb minden ágyúdörgésnél.",
+              deltas: ["🖤 Túlélés gyászban"],
+              hist: "Az első világháborúban a civil lakosságból is közel tízmillióan haltak meg éhezés és járványok miatt."
+            })
+          }];
+        }
+      }
+    };
+
+    return scenes[id];
+  }
+
+  /* ==========================================================================
+     6. ÁLLAPOT-NAVIGÁCIÓ, TÉMA ÉS HUD
+     ========================================================================== */
+  function getActiveActor(sceneId) {
+    if (sceneId === "prologue" || sceneId === "epilogue") return "both";
+    const sc = getSceneData(sceneId);
+    if (!sc) return "both";
+    return typeof sc.actor === "function" ? sc.actor() : sc.actor;
+  }
+
+  function getNextValidScene(currentId) {
+    const idx = SCENE_FLOW.indexOf(currentId);
+    if (idx === -1) return "epilogue";
+    for (let i = idx + 1; i < SCENE_FLOW.length; i++) {
+      const nextId = SCENE_FLOW[i];
+      if (nextId === "s12_final" || nextId === "epilogue") return nextId;
+      const actor = getActiveActor(nextId);
+      if (actor === "janos" && !state.janos.alive) continue;
+      if (actor === "anna" && !state.anna.alive) continue;
+      return nextId;
+    }
+    return "epilogue";
+  }
+
+  function updateTheme() {
+    document.body.classList.remove("theme-janos", "theme-anna", "theme-grief");
+    if (state.screen === "start") return;
+    if (state.screen === "grief" || state.screen === "fail_both" || !state.janos.alive || !state.anna.alive) {
+      document.body.classList.add("theme-grief");
+      return;
+    }
+    const actor = getActiveActor(state.sceneId);
+    if (actor === "janos") document.body.classList.add("theme-janos");
+    else if (actor === "anna") document.body.classList.add("theme-anna");
+  }
+
+  function renderHud() {
+    const hud = document.getElementById("pair-hud");
+    if (state.screen === "start") {
+      hud.style.display = "none";
+      return;
+    }
+    hud.style.display = "block";
+    const actor = (state.screen === "scene") ? getActiveActor(state.sceneId) : "both";
+    const j = state.janos;
+    const a = state.anna;
+
+    let bondIcon = "✉️";
+    let bondText = "Levélkapcsolat";
+    if (!j.alive || !a.alive) { bondIcon = "🖤"; bondText = "Gyász"; }
+    else if (j.powStage && !state.flags.janosReturned) { bondIcon = "❓"; bondText = "Nincs hír"; }
+    else if (state.flags.censorCaught) { bondIcon = "⚠️"; bondText = "Cenzúra figyel"; }
+    else if (state.flags.janosReturned) { bondIcon = "🤝"; bondText = "Újra együtt"; }
+
+    const jRole = !j.alive
+      ? `✝ ${j.deathYear}`
+      : (j.stuckInRussia ? "Oroszország" : (j.powStage && !state.flags.janosReturned ? "Hadifogság" : "Front"));
+    const aRole = !a.alive ? `✝ ${a.deathYear}` : "Hátország";
+
+    const activeItems = actor === "janos"
+      ? j.items
+      : (actor === "anna" ? a.items : j.items.concat(a.items));
+
+    hud.innerHTML = `
+      <div class="pair-grid">
+        <div class="char-pill ${!j.alive ? "dead-char" : (actor === "janos" || actor === "both" ? "active-char" : "")}">
+          <div class="avatar-box">${renderJanosAvatar()}</div>
+          <div class="char-meta">
+            <div class="char-name">János ${!j.alive ? "✝" : ""}</div>
+            <div class="char-role">${jRole}</div>
+            ${j.alive ? `
+              <div class="char-stats">
+                <span class="stat-chip ${j.hp <= 1 ? "low" : ""}">❤️ ${j.hp}/${j.maxHp}</span>
+                <span class="stat-chip ${j.food === 0 ? "low" : ""}">🥖 ${j.food}</span>
+                <span class="stat-chip">🪙 ${j.coin}</span>
+              </div>` : `<div class="char-stats"><span class="stat-chip">Elesett</span></div>`}
+          </div>
+        </div>
+
+        <div class="bond-center">
+          <div class="bond-icon">${bondIcon}</div>
+          <div class="bond-label">${bondText}</div>
+        </div>
+
+        <div class="char-pill ${!a.alive ? "dead-char" : (actor === "anna" || actor === "both" ? "active-char" : "")}">
+          <div class="avatar-box">${renderAnnaAvatar()}</div>
+          <div class="char-meta">
+            <div class="char-name">Anna ${!a.alive ? "✝" : ""}</div>
+            <div class="char-role">${aRole}</div>
+            ${a.alive ? `
+              <div class="char-stats">
+                <span class="stat-chip ${a.hp <= 1 ? "low" : ""}">❤️ ${a.hp}/${a.maxHp}</span>
+                <span class="stat-chip ${a.food === 0 ? "low" : ""}">🥖 ${a.food}</span>
+                <span class="stat-chip">🪙 ${a.coin}</span>
+              </div>` : `<div class="char-stats"><span class="stat-chip">Elhunyt</span></div>`}
+          </div>
+        </div>
+      </div>
+      <div class="inv-bar">
+        <span class="inv-label">🎒 Tárgyak:</span>
+        ${activeItems.length
+          ? activeItems.map(it => `<span class="item-tag">${escapeHtml(it)}</span>`).join("")
+          : `<span style="color:var(--muted);">nincs tárgy</span>`}
+      </div>
+    `;
+  }
+
+  /* ==========================================================================
+     7. KÉPERNYŐK RENDERELÉSE
+     ========================================================================== */
+  function render() {
+    if (state.screen === "scene" && state.sceneId !== "epilogue") {
+      const sc = getSceneData(state.sceneId);
+      if (sc && typeof sc.onEnter === "function") {
+        sc.onEnter();
+        saveState();
+      }
+    }
+
+    updateTheme();
+    renderHud();
+    const card = document.getElementById("main-card");
+
+    if (state.screen === "start") renderStartScreen(card);
+    else if (state.screen === "grief") renderGriefScreen(card);
+    else if (state.screen === "fail_both") renderFailBothScreen(card);
+    else if (state.sceneId === "epilogue") renderEpilogueScreen(card);
+    else renderSceneScreen(card);
+
+    bindGlossaryButtons(card);
+  }
+
+  function renderStartScreen(card) {
+    const introText = "1914 nyarán az [[imperializmus|imperializmus]] nagyhatalmi ellentéteiből kirobban az első világháború. Felváltva irányítasz egy fiatal magyar házaspárt: Jánost a fronton és Annát a hátországban.";
+    card.innerHTML = `
+      ${renderSceneArt("start")}
+      <div class="kicker-pill">7. OSZTÁLY • TÖRTÉNELMI RPG</div>
+      <h1>Két parton: 1914–1918</h1>
+      <div class="lead-box">${parseRichText(introText)}</div>
+      <div class="rule-box">
+        <strong>🥖 Túlélési szabály:</strong> minden nehéz évszak és frontszakasz végén elfogy <strong>1 🥖 élelem</strong>. Ha nincs tartalékod, az éhezés <strong>-1 ❤️ erőt</strong> vesz el!
+      </div>
+      <div class="intro-pair">
+        <div class="intro-char janos">
+          <div class="intro-avatar">${renderJanosAvatar()}</div>
+          <strong>János (Front)</strong>
+          <div style="font-size:0.8rem; color:var(--muted);">Kárpátok • Isonzó • Oroszország</div>
+        </div>
+        <div class="intro-char anna">
+          <div class="intro-avatar">${renderAnnaAvatar()}</div>
+          <strong>Anna (Hátország)</strong>
+          <div style="font-size:0.8rem; color:var(--muted);">Lőszergyár • Jegyrendszer • Tél</div>
+        </div>
+      </div>
+      <p class="tip-line">💡 Tipp: a színes, félkövér szavakra koppintva elolvashatod a jelentésüket.</p>
+      <div class="name-box">
+        <label for="player-name-input">Neved a zárókártyához (kötelező):</label>
+        <input type="text" id="player-name-input" class="name-input" maxlength="40" placeholder="Írd be a neved (pl. Bálint vagy Eszter)" value="${escapeHtml(state.playerName)}">
+        <div class="inline-error" id="name-error">Kérlek, add meg a neved az indulás előtt!</div>
+      </div>
+      <button type="button" class="primary-btn" id="btn-start-game">Indulás 1914 nyarán →</button>
+    `;
+
+    const input = document.getElementById("player-name-input");
+    const err = document.getElementById("name-error");
+    const startBtn = document.getElementById("btn-start-game");
+
+    const doStart = () => {
+      const name = input.value.trim();
+      if (!name) {
+        err.classList.add("show");
+        showToast("Írd be a neved a kezdéshez!");
+        input.focus();
+        playTone("bad");
+        return;
+      }
+      playTone("click");
+      state = createFreshState(name);
+      state.screen = "scene";
+      state.sceneId = "prologue";
+      state.phase = "decision";
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    startBtn.addEventListener("click", doStart);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") doStart(); });
+    input.addEventListener("input", () => err.classList.remove("show"));
+  }
+
+  function getAllocSpent() {
+    const al = state.alloc;
+    return al.janosCoin + al.annaCoin + (al.buyVest ? 2 : 0) + (al.buyKnife ? 2 : 0) + (al.buyJanosFood ? 2 : 0) + (al.buyAnnaFood ? 2 : 0);
+  }
+
+  function renderPrologueAlloc(card, sc) {
+    const al = state.alloc;
+    const spent = getAllocSpent();
+    const rem = 6 - spent;
+
+    card.innerHTML = `
+      <div class="actor-banner">
+        <span>${sc.who}</span>
+        <span class="actor-where">${sc.where}</span>
+      </div>
+      ${renderSceneArt(sc.art)}
+      <h2><span class="title-who">${escapeHtml(sc.titlePrefix)}</span> – ${escapeHtml(sc.title)}</h2>
+      <p class="story-text">${parseRichText(sc.text)}</p>
+
+      <div class="alloc-panel">
+        <div class="alloc-header">
+          <strong>🪙 6 ezüstkorona elosztása</strong>
+          <span class="alloc-pool ${rem === 0 ? "done" : ""}">
+            ${rem === 0 ? "✓ Mind a 6 korona elosztva" : `Még elosztható: ${rem} 🪙`}
+          </span>
+        </div>
+
+        <div class="alloc-row">
+          <div class="alloc-info">
+            <span class="alloc-title">János zsebpénze a frontra</span>
+            <span class="alloc-sub">Pihenőállások kantinjához, hazautaláshoz vagy későbbi cseréhez</span>
+          </div>
+          <div class="stepper">
+            <button type="button" class="step-btn" id="al-j-minus" ${al.janosCoin <= 0 ? "disabled" : ""}>−</button>
+            <span class="step-val">${al.janosCoin} 🪙</span>
+            <button type="button" class="step-btn" id="al-j-plus" ${rem <= 0 ? "disabled" : ""}>+</button>
+          </div>
+        </div>
+
+        <div class="alloc-row">
+          <div class="alloc-info">
+            <span class="alloc-title">Anna tartalék pénze otthonra</span>
+            <span class="alloc-sub">Budapesti megélhetésre és csomagra</span>
+          </div>
+          <div class="stepper">
+            <button type="button" class="step-btn" id="al-a-minus" ${al.annaCoin <= 0 ? "disabled" : ""}>−</button>
+            <span class="step-val">${al.annaCoin} 🪙</span>
+            <button type="button" class="step-btn" id="al-a-plus" ${rem <= 0 ? "disabled" : ""}>+</button>
+          </div>
+        </div>
+
+        <div class="alloc-row">
+          <div class="alloc-info">
+            <span class="alloc-title">🧥 Gyapjúmellény Jánosnak (2 🪙)</span>
+            <span class="alloc-sub">Vastag téli bélés a katonakabát alá</span>
+          </div>
+          <button type="button" class="toggle-buy-btn ${al.buyVest ? "bought" : ""}" id="al-vest" ${!al.buyVest && rem < 2 ? "disabled" : ""}>
+            ${al.buyVest ? "✓ Megvéve (2 🪙)" : "Megveszem (2 🪙)"}
+          </button>
+        </div>
+
+        <div class="alloc-row">
+          <div class="alloc-info">
+            <span class="alloc-title">🔪 Tábori bicska Jánosnak (2 🪙)</span>
+            <span class="alloc-sub">Erős acélpenge a hátizsákba</span>
+          </div>
+          <button type="button" class="toggle-buy-btn ${al.buyKnife ? "bought" : ""}" id="al-knife" ${!al.buyKnife && rem < 2 ? "disabled" : ""}>
+            ${al.buyKnife ? "✓ Megvéve (2 🪙)" : "Megveszem (2 🪙)"}
+          </button>
+        </div>
+
+        <div class="alloc-row">
+          <div class="alloc-info">
+            <span class="alloc-title">🥖 Tartós útravaló Jánosnak (2 🪙)</span>
+            <span class="alloc-sub">Szalonna és kétszersült a hátizsákba (+1 🥖)</span>
+          </div>
+          <button type="button" class="toggle-buy-btn ${al.buyJanosFood ? "bought" : ""}" id="al-jfood" ${!al.buyJanosFood && rem < 2 ? "disabled" : ""}>
+            ${al.buyJanosFood ? "✓ Megvéve (2 🪙)" : "Megveszem (2 🪙)"}
+          </button>
+        </div>
+
+        <div class="alloc-row" style="margin-bottom:0;">
+          <div class="alloc-info">
+            <span class="alloc-title">🥖 Kamrakészlet Annának (2 🪙)</span>
+            <span class="alloc-sub">Liszt és zsír az otthoni spájzba (+1 🥖)</span>
+          </div>
+          <button type="button" class="toggle-buy-btn ${al.buyAnnaFood ? "bought" : ""}" id="al-afood" ${!al.buyAnnaFood && rem < 2 ? "disabled" : ""}>
+            ${al.buyAnnaFood ? "✓ Megvéve (2 🪙)" : "Megveszem (2 🪙)"}
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="primary-btn" id="btn-alloc-confirm" ${rem !== 0 ? "disabled" : ""}>
+        ${rem === 0 ? "Elosztás jóváhagyása – Holnap indul a vonat →" : `Oszd szét a maradék ${rem} ezüstkoronát!`}
+      </button>
+    `;
+
+    const rerenderAlloc = () => {
+      playTone("click");
+      saveState();
+      render();
+    };
+
+    document.getElementById("al-j-minus").addEventListener("click", () => { if (al.janosCoin > 0) { al.janosCoin--; rerenderAlloc(); } });
+    document.getElementById("al-j-plus").addEventListener("click", () => { if (6 - getAllocSpent() > 0) { al.janosCoin++; rerenderAlloc(); } });
+    document.getElementById("al-a-minus").addEventListener("click", () => { if (al.annaCoin > 0) { al.annaCoin--; rerenderAlloc(); } });
+    document.getElementById("al-a-plus").addEventListener("click", () => { if (6 - getAllocSpent() > 0) { al.annaCoin++; rerenderAlloc(); } });
+    document.getElementById("al-vest").addEventListener("click", () => {
+      if (al.buyVest) { al.buyVest = false; rerenderAlloc(); }
+      else if (6 - getAllocSpent() >= 2) { al.buyVest = true; rerenderAlloc(); }
+    });
+    document.getElementById("al-knife").addEventListener("click", () => {
+      if (al.buyKnife) { al.buyKnife = false; rerenderAlloc(); }
+      else if (6 - getAllocSpent() >= 2) { al.buyKnife = true; rerenderAlloc(); }
+    });
+    document.getElementById("al-jfood").addEventListener("click", () => {
+      if (al.buyJanosFood) { al.buyJanosFood = false; rerenderAlloc(); }
+      else if (6 - getAllocSpent() >= 2) { al.buyJanosFood = true; rerenderAlloc(); }
+    });
+    document.getElementById("al-afood").addEventListener("click", () => {
+      if (al.buyAnnaFood) { al.buyAnnaFood = false; rerenderAlloc(); }
+      else if (6 - getAllocSpent() >= 2) { al.buyAnnaFood = true; rerenderAlloc(); }
+    });
+    document.getElementById("al-knife").addEventListener("click", () => {
+      if (al.buyKnife) { al.buyKnife = false; rerenderAlloc(); }
+      else if (6 - getAllocSpent() >= 1) { al.buyKnife = true; rerenderAlloc(); }
+    });
+    document.getElementById("al-jfood").addEventListener("click", () => {
+      if (al.buyJanosFood) { al.buyJanosFood = false; rerenderAlloc(); }
+      else if (6 - getAllocSpent() >= 1) { al.buyJanosFood = true; rerenderAlloc(); }
+    });
+    document.getElementById("al-afood").addEventListener("click", () => {
+      if (al.buyAnnaFood) { al.buyAnnaFood = false; rerenderAlloc(); }
+      else if (6 - getAllocSpent() >= 1) { al.buyAnnaFood = true; rerenderAlloc(); }
+    });
+
+    document.getElementById("btn-alloc-confirm").addEventListener("click", () => {
+      if (6 - getAllocSpent() !== 0) return;
+      playTone("good");
+      state.janos.coin = al.janosCoin;
+      state.anna.coin = al.annaCoin;
+      if (al.buyJanosFood) state.janos.food += 1;
+      if (al.buyAnnaFood) state.anna.food += 1;
+      const deltas = [`János: ${al.janosCoin} 🪙`, `Anna: ${al.annaCoin} 🪙`];
+      if (al.buyVest) { addItem(state.janos, "🧥 Gyapjúmellény"); deltas.push("+🧥 Gyapjúmellény (János)"); }
+      if (al.buyKnife) { addItem(state.janos, "🔪 Tábori bicska"); deltas.push("+🔪 Tábori bicska (János)"); }
+      if (al.buyJanosFood) deltas.push("+1 🥖 (János)");
+      if (al.buyAnnaFood) deltas.push("+1 🥖 (Anna)");
+
+      state.decisions.push(`prologue:J${al.janosCoin}_A${al.annaCoin}_V${al.buyVest ? 1 : 0}_K${al.buyKnife ? 1 : 0}_JF${al.buyJanosFood ? 1 : 0}_AF${al.buyAnnaFood ? 1 : 0}`);
+      state.lastOutcome = {
+        choiceLabel: "Búcsú a pályaudvaron",
+        tone: "good",
+        text: "Elrendeztétek az induló csomagokat. Reggel füttyent a gőzmozdony – János elindul a keleti frontra, Anna pedig visszasétál a pesti lakásba.",
+        upkeepMsg: "",
+        starveMsg: "",
+        deltas: deltas,
+        hist: "1914 nyarán sokan rövid, néhány hónapos háborúra számítottak – senki nem készült négy év nélkülözésre."
+      };
+      state.phase = "outcome";
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  function renderSceneScreen(card) {
+    const sc = getSceneData(state.sceneId);
+    if (!sc) {
+      state.sceneId = "epilogue";
+      render();
+      return;
+    }
+
+    if (sc.type === "alloc" && state.phase === "decision") {
+      renderPrologueAlloc(card, sc);
+      return;
+    }
+
+    const whoLabel = typeof sc.who === "function" ? sc.who() : sc.who;
+    const titlePrefix = typeof sc.titlePrefix === "function" ? sc.titlePrefix() : (sc.titlePrefix || "");
+    const fullTitleHtml = titlePrefix
+      ? `<span class="title-who">${escapeHtml(titlePrefix)}</span> – ${escapeHtml(sc.title)}`
+      : escapeHtml(sc.title);
+    const textStr = typeof sc.text === "function" ? sc.text() : sc.text;
+    const banner = typeof sc.effectBanner === "function" ? sc.effectBanner() : null;
+    const widowed = !state.janos.alive || !state.anna.alive;
+
+    let bodyHtml = `
+      <div class="actor-banner">
+        <span>${escapeHtml(whoLabel)}</span>
+        <span class="actor-where">${escapeHtml(sc.where)}</span>
+      </div>
+      ${renderSceneArt(sc.art)}
+      <h2>${fullTitleHtml}</h2>
+      ${banner ? `<div class="effect-box ${banner.tone}">${parseRichText(banner.text)}</div>` : ""}
+      <p class="story-text">${parseRichText(textStr)}</p>
+    `;
+
+    if (state.phase === "outcome" && state.lastOutcome) {
+      const out = state.lastOutcome;
+      bodyHtml += `
+        <div class="outcome-box ${out.tone}">
+          <strong>${escapeHtml(out.choiceLabel)}</strong>
+          <p style="margin:6px 0 4px;">${parseRichText(out.text)}</p>
+          ${out.upkeepMsg ? `<p style="margin:4px 0; color:var(--muted); font-size:0.86rem; font-weight:700;">${escapeHtml(out.upkeepMsg)}</p>` : ""}
+          ${out.starveMsg ? `<p style="margin:4px 0; color:var(--bad); font-weight:700;">${escapeHtml(out.starveMsg)}</p>` : ""}
+          <div class="delta-row">
+            ${out.deltas.map(d => {
+              const cls = d.startsWith("+") ? "pos" : (d.startsWith("-") ? "neg" : "");
+              return `<span class="delta-chip ${cls}">${escapeHtml(d)}</span>`;
+            }).join("")}
+          </div>
+          <div class="hist-note"><strong>Történelmi háttér:</strong> ${parseRichText(out.hist)}</div>
+        </div>
+        <button type="button" class="primary-btn" id="btn-next-scene">Tovább →</button>
+      `;
+      card.innerHTML = bodyHtml;
+      document.getElementById("btn-next-scene").addEventListener("click", () => {
+        playTone("click");
+        advanceAfterOutcome();
+      });
+      return;
+    }
+
+    // Döntési opciók – kevert sorrendben, kockázat- és stat-spoilerek nélkül
+    const rawChoices = sc.getChoices();
+    const orderIds = getOrderedIds(state.sceneId, rawChoices);
+    const orderedChoices = orderIds.map(cid => rawChoices.find(c => c.id === cid)).filter(Boolean);
+
+    bodyHtml += `<div class="choices">`;
+    orderedChoices.forEach(ch => {
+      bodyHtml += `
+        <button type="button" class="choice-btn" data-choice-id="${escapeHtml(ch.id)}">
+          ${ch.badge ? `<span class="item-unlock-badge">${escapeHtml(ch.badge)}</span>` : ""}
+          <span class="choice-main">${parseRichText(ch.label)}</span>
+        </button>
+      `;
+    });
+    bodyHtml += `</div>`;
+
+    if (widowed && state.sceneId !== "prologue" && state.sceneId !== "s12_final") {
+      const echoText = !state.janos.alive
+        ? "✉️ Csomag vagy tábori levél küldése Jánosnak – már nincs hová címezni."
+        : "✉️ Levél írása Annának – már nincs, aki otthon megnyissa.";
+      bodyHtml += `<div class="grief-echo">${echoText}</div>`;
+    }
+
+    card.innerHTML = bodyHtml;
+    card.querySelectorAll(".choice-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        if (e.target.closest(".glossary-term")) return;
+        const cid = btn.getAttribute("data-choice-id");
+        const chosen = rawChoices.find(c => c.id === cid);
+        if (chosen) handleChoice(sc, chosen);
+      });
+    });
+  }
+
+  function handleChoice(sc, choice) {
+    const actor = getActiveActor(state.sceneId);
+    const target = actor === "janos" ? state.janos : (actor === "anna" ? state.anna : null);
+
+    const res = choice.run();
+
+    // Valódi, kiegyensúlyozott évszakos élelemfogyasztás minden nehéz szakaszon
+    let upkeepMsg = "";
+    let starveMsg = "";
+    if (sc.upkeep && target && target.alive && target.hp > 0) {
+      if (target.food > 0) {
+        target.food -= 1;
+        upkeepMsg = "⏳ Az évszak/frontszakasz ellátása elfogyasztott 1 🥖 élelmet.";
+      } else {
+        target.hp -= 1;
+        starveMsg = "⚠️ Éhezés (0 🥖 ellátmány): -1 ❤️ erő!";
+        res.deltas.push("-1 ❤️ (éhezés)");
+      }
+    }
+
+    state.janos.hp = clamp(state.janos.hp, 0, state.janos.maxHp);
+    state.anna.hp = clamp(state.anna.hp, 0, state.anna.maxHp);
+
+    state.decisions.push(`${state.sceneId}:${choice.id}`);
+
+    const cleanLabel = choice.label.replace(/\[\[([^|\]]+)\|[a-zA-Z0-9_]+\]\]/g, "$1");
+    const yearStr = String(getCurrentYearNum());
+
+    if (state.janos.alive && state.janos.hp <= 0) {
+      state.janos.alive = false;
+      state.flags.janosReturned = false;
+      state.janos.deathYear = yearStr;
+      state.janos.deathChoice = cleanLabel;
+      state.janos.deathCause = res.text + (starveMsg ? " " + starveMsg : "");
+      state.janos.deathHist = res.hist;
+      state.pendingGrief = { deceased: "janos" };
+    }
+    if (state.anna.alive && state.anna.hp <= 0) {
+      state.anna.alive = false;
+      state.anna.deathYear = yearStr;
+      state.anna.deathChoice = cleanLabel;
+      state.anna.deathCause = res.text + (starveMsg ? " " + starveMsg : "");
+      state.anna.deathHist = res.hist;
+      state.pendingGrief = { deceased: "anna" };
+    }
+
+    state.lastOutcome = {
+      choiceLabel: cleanLabel,
+      tone: res.tone || "warn",
+      text: res.text,
+      upkeepMsg: upkeepMsg,
+      starveMsg: starveMsg,
+      deltas: res.deltas || [],
+      hist: res.hist
+    };
+    state.phase = "outcome";
+
+    if (!state.janos.alive && !state.anna.alive) playTone("bad");
+    else if (state.pendingGrief) playTone("grief");
+    else playTone(res.tone === "good" ? "good" : (res.tone === "bad" ? "bad" : "click"));
+
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function advanceAfterOutcome() {
+    if (!state.janos.alive && !state.anna.alive) {
+      state.screen = "fail_both";
+      state.pendingGrief = null;
+      saveState();
+      render();
+      return;
+    }
+
+    if (state.pendingGrief) {
+      state.pendingGrief.nextSceneId = getNextValidScene(state.sceneId);
+      state.screen = "grief";
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    state.sceneId = getNextValidScene(state.sceneId);
+    state.phase = "decision";
+    state.lastOutcome = null;
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderGriefScreen(card) {
+    const isJanos = state.pendingGrief && state.pendingGrief.deceased === "janos";
+    const isEnd = state.pendingGrief && state.pendingGrief.nextSceneId === "epilogue";
+    const dead = isJanos ? state.janos : state.anna;
+    const survivorName = isJanos ? "Anna" : "János";
+    const title = isJanos
+      ? `Hivatalos értesítés (${dead.deathYear})`
+      : `Fekete szegélyű távirat (${dead.deathYear})`;
+    const plaque = isJanos ? "HAZÁÉRT – HŐSI HALÁLT HALT" : "MÉLY FÁJDALOMMAL TUDATJUK";
+    const sub = isJanos
+      ? "A postás némán nyújtja át a fekete keretes értesítést és János utolsó, már válasz nélkül maradt tábori lapját."
+      : "Fekete szegélyű hazai távirat érkezik: Anna a hátországi nélkülözésben és kimerültségben elhunyt.";
+    const continueText = isEnd
+      ? `A háború véget ért, a tragédia a béke küszöbén történt. <strong>${survivorName}</strong> egyedül lép át az új évekbe.`
+      : `A háború még tart. Innentől <strong>${survivorName}</strong> egyedül küzd tovább 1918 őszéig.`;
+
+    card.innerHTML = `
+      ${renderSceneArt("grief")}
+      <div class="memorial-frame">
+        <div class="memorial-cross">✝</div>
+        <div class="memorial-title">${plaque}</div>
+        <p style="margin:4px 0 0; font-size:0.95rem;"><strong>${isJanos ? "János" : "Anna"}</strong> • ${dead.deathYear}</p>
+      </div>
+      <h2>${title}</h2>
+      <p class="story-text">${sub}</p>
+      <div class="outcome-box bad">
+        <strong>Mi történt?</strong>
+        <p style="margin:4px 0;"><em>Utolsó döntés:</em> ${escapeHtml(dead.deathChoice)}</p>
+        <p style="margin:4px 0;">${parseRichText(dead.deathCause)}</p>
+        <div class="hist-note"><strong>Történelmi háttér:</strong> ${parseRichText(dead.deathHist)}</div>
+      </div>
+      <p class="story-text" style="margin-top:10px;">${continueText}</p>
+      <button type="button" class="primary-btn" id="btn-continue-grief">${isEnd ? "Tovább az epilógushoz →" : "Tovább egyedül →"}</button>
+    `;
+
+    document.getElementById("btn-continue-grief").addEventListener("click", () => {
+      playTone("grief");
+      const nextId = (state.pendingGrief && state.pendingGrief.nextSceneId) || getNextValidScene(state.sceneId);
+      state.pendingGrief = null;
+      state.screen = "scene";
+      state.sceneId = nextId;
+      state.phase = "decision";
+      state.lastOutcome = null;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  function renderFailBothScreen(card) {
+    const resultTitle = "Kettős veszteség – Mindketten elestek";
+    recordCompletedRun("Mindkét fél elhunyt", resultTitle, false);
+
+    card.innerHTML = `
+      ${renderSceneArt("grief")}
+      <div class="memorial-frame">
+        <div class="memorial-cross">✝</div>
+        <div class="memorial-title">JÁNOS (${state.janos.deathYear}) ÉS ANNA (${state.anna.deathYear})</div>
+        <p style="margin:4px 0 0;">A háború mindkettőjük életét követelte.</p>
+      </div>
+      <h2>${resultTitle}</h2>
+      <div class="outcome-box bad">
+        <p style="margin:0 0 6px;"><strong>János (${state.janos.deathYear}):</strong> <em>${escapeHtml(state.janos.deathChoice)}</em> – ${parseRichText(state.janos.deathCause)}</p>
+        <p style="margin:0;"><strong>Anna (${state.anna.deathYear}):</strong> <em>${escapeHtml(state.anna.deathChoice)}</em> – ${parseRichText(state.anna.deathCause)}</p>
+        <div class="hist-note">
+          <strong>Történelmi mérleg:</strong> Az első világháborúban közel 10 millió katona és majdnem ugyanennyi civil vesztette életét; Magyarország területéről több mint hatszázezer katona esett el.
+        </div>
+      </div>
+      <button type="button" class="primary-btn" id="btn-retry-fail">Új végigjátszás indítása ↺</button>
+    `;
+
+    document.getElementById("btn-retry-fail").addEventListener("click", resetToStart);
+  }
+
+  function renderEpilogueScreen(card) {
+    const j = state.janos;
+    const a = state.anna;
+    const f = state.flags;
+
+    let title = "";
+    let branch = "";
+    let story = "";
+
+    if (j.alive && a.alive && f.janosReturned) {
+      title = "Viszontlátás a romok között";
+      branch = "Mindketten túlélték (Együtt)";
+      story = "Négy véres év után újra egymásra találtatok. Az ország romokban áll, de egymásba kapaszkodva kezditek újra az életet." +
+        (hasItem(a, "💍 Jeggyűrű") ? " Anna ujján mindvégig megmaradt a jeggyűrű." : " A jeggyűrűt el kellett adni a túlélésért, de a közös élet megmenekült.");
+      playTone("win");
+    } else if (j.alive && a.alive && j.stuckInRussia) {
+      title = "Várakozás a pályaudvaron";
+      branch = "Mindketten túlélték (Elszakítva)";
+      story = "Mindketten túléltétek a háborút, de János az orosz polgárháború viharában rekedt. Anna még évekig figyeli a hadifogoly-listákat.";
+      playTone("good");
+    } else if (a.alive && !j.alive) {
+      title = "Üres szék az asztalnál (Anna)";
+      branch = "Tragikus túlélés (Anna egyedül)";
+      story = `Anna túlélte a lőszergyárat, az inflációt és a fagyos teleket, de János ${j.deathYear}-ben elesett. A béke csendet hozott, de a veszteség vele marad.`;
+      playTone("grief");
+    } else if (!a.alive && j.alive && j.stuckInRussia) {
+      title = "Idegen földön, egyedül (János)";
+      branch = "Tragikus túlélés (János Oroszországban)";
+      story = `János túlélte a frontokat és a fogságot, de az orosz polgárháborúban rekedt, miközben Anna ${a.deathYear}-ben elhunyt. Csak évekkel később térhet haza egy üres lakásba.`;
+      playTone("grief");
+    } else {
+      title = "Üres szék az asztalnál (János)";
+      branch = "Tragikus túlélés (János egyedül)";
+      story = `János túlélte a frontok poklát és a fogságot, de Anna ${a.deathYear}-ben belehalt a hátországi nélkülözésbe.`;
+      playTone("grief");
+    }
+
+    recordCompletedRun(branch, title, true);
+
+    const impacts = [];
+    if (f.janosSentPay) impacts.push("János 1914-es fronti utalványa segítette Annát a budapesti gyári induláskor.");
+    if (f.parcelSent) {
+      impacts.push(f.parcelScammed
+        ? "A gyárkapunál vett nepper-csomag silánynak bizonyult, így János védtelen maradt az Isonzónál."
+        : "Anna 1915-ös csomagja (gyapjúzokni és szalonna) megvédte Jánost az Isonzónál, és később is számított.");
+    }
+    if (f.letterHonest) {
+      impacts.push(f.censorCaught
+        ? "János cenzúrázatlan levelét elfogták, ami miatt a házmester és a rendőrség Annát is megfigyelte."
+        : "János titkos levele időben figyelmeztette Annát az inflációra.");
+    }
+    if (f.helpedPow) impacts.push("Az orosz hadifogolynak adott kenyérért tanult szavak később Oroszországban mentették meg Jánost.");
+    if (f.savedComrade) impacts.push("János megmentett erdélyi bajtársa 1917 fagyos telén élelemmel és hírrel kereste fel Annát Pesten.");
+    if (f.redCrossParcelSent) impacts.push("Anna a jeggyűrűjéből vöröskeresztes csomagot küldött János orosz fogolytáborába.");
+    if (f.redCrossHelper) {
+      impacts.push(j.alive && f.janosReturned
+        ? "Anna pályaudvari önkéntessége 1918 őszén orvosi segítséget biztosított a hazatérő Jánosnak."
+        : "Anna pályaudvari önkéntessége sok hazatérő sebesültnek és hadifogolynak segített 1918 nyarán.");
+    }
+    if (f.warBondBought) impacts.push("A hadikölcsön-kötvény értéke elolvadt a háborús inflációban.");
+
+    card.innerHTML = `
+      <div class="stamp-row">
+        <span class="stamp-badge">EPILÓGUS • 1918–1922</span>
+        <span class="progress-pill">${escapeHtml(state.playerName)}</span>
+      </div>
+      ${renderSceneArt("epilogue")}
+      <h1>${title}</h1>
+      <div class="lead-box">${story}</div>
+
+      <h3>Hogyan hatottak egymásra a döntéseitek?</h3>
+      <ul class="summary-list">
+        ${impacts.length ? impacts.map(x => `<li>${escapeHtml(x)}</li>`).join("") : "<li>Óvatos, önálló túlélési utat jártatok be a háború négy éve alatt.</li>"}
+      </ul>
+
+      <h3>Az első világháború mérlege</h3>
+      <div class="balance-grid">
+        <div class="balance-tile"><strong>~20 millió áldozat</strong>Közel 10 millió katona és majdnem ugyanennyi civil (600 ezer+ magyarországi katona).</div>
+        <div class="balance-tile"><strong>Birodalmak bukása</strong>Felbomlott az Osztrák–Magyar Monarchia és az Oszmán Birodalom.</div>
+        <div class="balance-tile"><strong>Új nagyhatalom: USA</strong>Európa kimerült, a világgazdaság élére az Egyesült Államok lépett.</div>
+        <div class="balance-tile"><strong>Szovjetunió (1922)</strong>A bolsevikok megnyerték a polgárháborút, 1919-től új európai határok születtek.</div>
+      </div>
+
+      <button type="button" class="primary-btn" id="btn-play-again">Új végigjátszás indítása ↺</button>
+    `;
+
+    document.getElementById("btn-play-again").addEventListener("click", resetToStart);
+  }
+
+  /* ==========================================================================
+     8. NAPLÓZÁS (HELYI 1000 + GOOGLE SHEETS WEBHOOK, 9 MEZŐS SÉMA)
+     ========================================================================== */
+  function recordCompletedRun(branch, resultTitle, okBool) {
+    if (state.runRecorded) return;
+    state.runRecorded = true;
+    saveState();
+
+    const j = state.janos;
+    const a = state.anna;
+    const statsSummary = `J:${j.alive ? j.hp + "HP/" + j.food + "É/" + j.coin + "K" : "✝" + j.deathYear} | A:${a.alive ? a.hp + "HP/" + a.food + "É/" + a.coin + "K" : "✝" + a.deathYear}`;
+    const allItems = j.items.concat(a.items).join(", ") || "nincs";
+
+    const entry = {
+      t: formatTimestamp(new Date()),
+      g: GAME_TITLE,
+      n: state.playerName || "Névtelen",
+      b: branch,
+      r: resultTitle,
+      ok: Boolean(okBool),
+      s: statsSummary,
+      it: allItems,
+      d: state.decisions.join("→")
+    };
+
+    try {
+      const existing = getLocalRuns();
+      existing.push(entry);
+      while (existing.length > MAX_LOCAL_RUNS) existing.shift();
+      localStorage.setItem(RUNS_KEY, JSON.stringify(existing));
+    } catch (_) {}
+
+    try {
+      fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(entry)
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  function getLocalRuns() {
+    try {
+      const raw = localStorage.getItem(RUNS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /* ==========================================================================
+     9. SZÓJEGYZÉK, REJTETT TANÁRI PANEL ÉS VÁGÓLAP
+     ========================================================================== */
+  function bindGlossaryButtons(container) {
+    container.querySelectorAll(".glossary-term").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const key = btn.getAttribute("data-glossary");
+        const g = GLOSSARY[key];
+        if (!g) return;
+        playTone("click");
+        document.getElementById("glossary-title").textContent = g.title;
+        document.getElementById("glossary-body").textContent = g.text;
+        document.getElementById("glossary-modal").classList.add("open");
+      });
+    });
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  function resetToStart() {
+    playTone("click");
+    const keepName = state.playerName || "";
+    state = createFreshState(keepName);
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function openTeacherPanel() {
+    const jumps = document.getElementById("teacher-jumps");
+    const labelMap = {
+      prologue: "Közös (1914 Elosztás)",
+      s1_janos: "János (Kárpátok 1914)",
+      s2_anna: "Anna (Lőszergyár 1915)",
+      s3_janos: "János (Isonzó 1915)",
+      s4_anna: "Anna (Hadifoglyok 1916)",
+      s5_janos: "János (Erdély 1916)",
+      s6_anna: "Anna (Infláció 1917)",
+      s7_janos: "János (Húsvét 1917)",
+      s8_anna: "Anna (Jeggyűrű 1917)",
+      s9_janos: "János (Forradalom 1917)",
+      s10_anna: "Anna (Sztrájkok 1918)",
+      s11_janos: "János (Hazaút 1918)",
+      s12_final: "Végjáték (1918 ősz)",
+      epilogue: "Epilógus"
+    };
+    jumps.innerHTML = SCENE_FLOW.map(id =>
+      `<button type="button" class="jump-btn" data-jump="${id}">${labelMap[id] || id}</button>`
+    ).join("");
+
+    jumps.querySelectorAll(".jump-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-jump");
+        if (!state.playerName) state.playerName = "Tanári próba";
+        state.screen = "scene";
+        state.sceneId = target;
+        state.phase = "decision";
+        state.lastOutcome = null;
+        state.pendingGrief = null;
+        saveState();
+        closeModal("teacher-modal");
+        render();
+        showToast("Ugrás: " + (labelMap[target] || target));
+      });
+    });
+
+    renderRunsTable();
+    document.getElementById("teacher-modal").classList.add("open");
+  }
+
+  function renderRunsTable() {
+    const runs = getLocalRuns();
+    document.getElementById("runs-count").textContent = String(runs.length);
+    const tbody = document.getElementById("runs-tbody");
+    if (!runs.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#666;">Még nincs rögzített végigjátszás ezen az eszközön.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = runs.slice().reverse().map(r => `
+      <tr>
+        <td>${escapeHtml(r.t)}</td>
+        <td>${escapeHtml(r.n)}</td>
+        <td>${escapeHtml(r.b)}</td>
+        <td>${escapeHtml(r.r)}</td>
+        <td>${r.ok ? "Siker" : "Bukás"}</td>
+      </tr>
+    `).join("");
+  }
+
+  function copyRunsTsv() {
+    const runs = getLocalRuns();
+    if (!runs.length) {
+      showToast("Nincs másolható bejegyzés.");
+      return;
+    }
+    const header = ["Idő", "Játék", "Név", "Ág/Állapot", "Eredmény", "Státusz", "Statisztika", "Tárgyak", "Döntések"].join("\t");
+    const rows = runs.map(r => [
+      r.t, r.g, r.n, r.b, r.r, r.ok ? "Siker" : "Bukás", r.s, r.it, r.d
+    ].map(v => String(v || "").replace(/\t|\n|\r/g, " ")).join("\t"));
+    const tsv = [header].concat(rows).join("\n");
+
+    const ta = document.createElement("textarea");
+    ta.value = tsv;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast("Napló vágólapra másolva (TSV)!");
+    } catch (_) {
+      showToast("Nem sikerült másolni.");
+    }
+    document.body.removeChild(ta);
+  }
+
+  /* ==========================================================================
+     10. INDÍTÁS ÉS ESEMÉNYKEZELŐK
+     ========================================================================== */
+  function init() {
+    initSni();
+    loadState();
+
+    document.getElementById("btn-sni").addEventListener("click", () => {
+      const next = !document.body.classList.contains("sni-mode");
+      applySni(next, true);
+      playTone("click");
+    });
+
+    document.getElementById("btn-sound").addEventListener("click", () => {
+      soundOn = !soundOn;
+      const btn = document.getElementById("btn-sound");
+      btn.setAttribute("aria-pressed", String(soundOn));
+      btn.classList.toggle("active", soundOn);
+      btn.textContent = soundOn ? "🔊 Hang: Be" : "🔇 Hang: Ki";
+      if (soundOn) playTone("click");
+    });
+
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      if (state.screen === "start") {
+        showToast("Már a kezdőképernyőn vagy.");
+        return;
+      }
+      openConfirmModal(
+        "Újrakezded a játékot?",
+        "Az eddigi haladásod, tárgyaid és döntéseid törlődnek.",
+        "Igen, újrakezdem",
+        resetToStart
+      );
+    });
+
+    document.getElementById("close-glossary").addEventListener("click", () => closeModal("glossary-modal"));
+    document.getElementById("close-teacher").addEventListener("click", () => closeModal("teacher-modal"));
+    document.getElementById("close-confirm").addEventListener("click", () => closeModal("confirm-modal"));
+    document.getElementById("confirm-cancel").addEventListener("click", () => closeModal("confirm-modal"));
+    document.getElementById("confirm-ok").addEventListener("click", () => {
+      closeModal("confirm-modal");
+      if (typeof confirmCallback === "function") {
+        const fn = confirmCallback;
+        confirmCallback = null;
+        fn();
+      }
+    });
+
+    ["glossary-modal", "teacher-modal", "confirm-modal"].forEach(id => {
+      document.getElementById(id).addEventListener("click", e => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closeModal("glossary-modal");
+        closeModal("teacher-modal");
+        closeModal("confirm-modal");
+      }
+    });
+
+    document.getElementById("btn-copy-tsv").addEventListener("click", copyRunsTsv);
+    document.getElementById("btn-clear-runs").addEventListener("click", () => {
+      openConfirmModal(
+        "Helyi napló törlése",
+        "Biztosan törlöd ezen eszköz helyi futási naplóját?",
+        "Igen, törlöm",
+        () => {
+          try { localStorage.removeItem(RUNS_KEY); } catch (_) {}
+          renderRunsTable();
+          showToast("Helyi napló törölve.");
+        }
+      );
+    });
+
+    // Rejtett tanári trigger: 5 gyors kattintás 3,5 mp-en belül
+    let clicks = [];
+    document.getElementById("secret-teacher-trigger").addEventListener("click", () => {
+      const now = Date.now();
+      clicks = clicks.filter(t => now - t <= 3500);
+      clicks.push(now);
+      if (clicks.length >= 5) {
+        clicks = [];
+        openTeacherPanel();
+      }
+    });
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("tanar") === "1") {
+        setTimeout(openTeacherPanel, 250);
+      }
+    } catch (_) {}
+
+    render();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
