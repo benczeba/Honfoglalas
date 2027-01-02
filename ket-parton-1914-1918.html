@@ -1332,6 +1332,7 @@
         ringSold: false,
         redCrossParcelSent: false,
         redCrossHelper: false,
+        redCrossTracked: false,
         sovietContacts: false,
         janosReturned: false
       },
@@ -1358,6 +1359,9 @@
           const fresh = createFreshState(parsed.playerName || "");
           state = Object.assign({}, fresh, parsed);
           state.alloc = Object.assign({}, fresh.alloc, parsed.alloc || {});
+          state.janos = Object.assign({}, fresh.janos, parsed.janos || {});
+          state.anna = Object.assign({}, fresh.anna, parsed.anna || {});
+          state.flags = Object.assign({}, fresh.flags, parsed.flags || {});
         }
       }
     } catch (_) {}
@@ -1892,7 +1896,7 @@
             if (f.janosSentPay) a.coin += 1;
           }
         },
-        text: "A városban bevezették a [[jegyrendszert|jegyrendszer]]. Egy lőszergyárban kapsz állást, ahol a forgó gépek miatt a művezető rövid hajat követel. Közben Jánosnak is küldenél meleg csomagot a frontra.",
+        text: () => "A városban bevezették a [[jegyrendszert|jegyrendszer]]. Egy lőszergyárban kapsz állást, ahol a forgó gépek miatt a művezető rövid hajat követel." + (j.alive ? " Közben Jánosnak is küldenél meleg csomagot a frontra." : ""),
         getChoices: () => {
           const list = [];
           if (a.coin >= 2 && j.alive) {
@@ -1956,7 +1960,9 @@
           }
           list.push({
             id: "s2_overtime",
-            label: "Levágatod a hajad, és 14 órás éjszakai túlórát vállalsz a több pénzért (csomagra most nincs időd).",
+            label: j.alive
+              ? "Levágatod a hajad, és 14 órás éjszakai túlórát vállalsz a több pénzért (csomagra most nincs időd)."
+              : "Levágatod a hajad, és 14 órás éjszakai túlórát vállalsz a több pénzért.",
             run: () => {
               a.hairCut = true;
               addItem(a, "🍞 Gyári jegy");
@@ -1965,7 +1971,9 @@
               a.food += 1;
               return {
                 tone: "warn",
-                text: "A kimerítő éjszakai műszak kifacsart, de 2 koronát kerestél és kenyeret is kaptál – Jánosnak viszont nem tudtál csomagot kötni.",
+                text: j.alive
+                  ? "A kimerítő éjszakai műszak kifacsart, de 2 koronát kerestél és kenyeret is kaptál – Jánosnak viszont nem tudtál csomagot kötni."
+                  : "A kimerítő éjszakai műszak kifacsart, de 2 koronát kerestél és kenyeret is kaptál.",
                 deltas: ["+2 🪙", "+1 🥖", "+🍞 Gyári jegy", "-1 ❤️ (kimerülés)"],
                 hist: "A hadigazdaságban a 12–14 órás műszakok gyorsan felőrölték a gyári munkásnők erejét."
               };
@@ -1998,13 +2006,13 @@
         title: "Sziklás árkok az Isonzónál",
         art: "s3_janos",
         effectBanner: () => {
-          if (!a.alive) return null;
           if (f.parcelSent && f.parcelScammed) {
             return { tone: "bad", text: "📦 Megérkezett Anna csomagja, de a nepper becsapta: penészes kétszersült és vékony, szakadt zokni volt benne! Felfáztál a nyirkos árokban (-1 ❤️)." };
           }
           if (f.parcelSent) {
             return { tone: "good", text: "📦 Megérkezett Anna csomagja! A kötött gyapjúzokni és a szalonna megment a nyirkos sziklaárokban (+1 🥖, +🧦 Kötött zokni)." };
           }
+          if (!a.alive) return null;
           return { tone: "bad", text: "📦 Nem érkezett otthonról meleg holmi – a vizes isonzói lövészárokban csúnyán felfáztál (-1 ❤️)." };
         },
         onEnter: () => {
@@ -2013,12 +2021,16 @@
             if (f.parcelSent && !f.parcelScammed) {
               j.food += 1;
               addItem(j, "🧦 Kötött zokni");
+            } else if (f.parcelSent && f.parcelScammed) {
+              j.hp = Math.max(1, j.hp - 1);
             } else if (a.alive) {
               j.hp = Math.max(1, j.hp - 1);
             }
           }
         },
-        text: "Olaszország belépett a háborúba; a sziklák közt [[állóháború|allohaboru]] dúl [[harci gázzal|harci_gaz]] és [[pergőtűzzel|pergotuz]]. Rövid csend van a kavernában. Látod, hogy a papírpénz hamarosan elértéktelenedik. Mit írsz haza?",
+        text: () => a.alive
+          ? "Olaszország belépett a háborúba; a sziklák közt [[állóháború|allohaboru]] dúl [[harci gázzal|harci_gaz]] és [[pergőtűzzel|pergotuz]]. Rövid csend van a kavernában. Látod, hogy a papírpénz hamarosan elértéktelenedik. Mit írsz haza?"
+          : "Olaszország belépett a háborúba; a sziklák közt [[állóháború|allohaboru]] dúl [[harci gázzal|harci_gaz]] és [[pergőtűzzel|pergotuz]]. Rövid csend van a kavernában, végre megpihenhetsz a következő támadás előtt.",
         getChoices: () => {
           const list = [];
           if (j.coin >= 2 && a.alive) {
@@ -2080,12 +2092,16 @@
           }
           list.push({
             id: "s3_rest",
-            label: "A pergőtűztől kimerültél: a kavernában pihensz és megőrzöd az erődet, most nem írsz levelet.",
+            label: a.alive
+              ? "A pergőtűztől kimerültél: a kavernában pihensz és megőrzöd az erődet, most nem írsz levelet."
+              : "A pergőtűztől kimerültél: a kavernában pihensz és megőrzöd az erődet.",
             run: () => {
               j.hp = clamp(j.hp + 1, 1, j.maxHp);
               return {
                 tone: "warn",
-                text: "Visszanyerted az erődet a sziklafedezékben, de a vacsoraosztást átaludtad, és otthon Anna is hiába várta a postást.",
+                text: a.alive
+                  ? "Visszanyerted az erődet a sziklafedezékben, de a vacsoraosztást átaludtad, és otthon Anna is hiába várta a postást."
+                  : "Visszanyerted az erődet a sziklafedezékben, de a vacsoraosztást átaludtad.",
                 deltas: ["+1 ❤️ (pihenés)"],
                 hist: "Az Isonzó sziklás völgyében csak a kavernák adtak menedéket a pergőtűz elől."
               };
@@ -2128,21 +2144,30 @@
                 f.helpedPow = true;
                 f.hoardedStores = true;
                 addItem(a, "🥔 Téli készlet");
-                addItem(a, "📖 Orosz szavak");
+                if (j.alive) addItem(a, "📖 Orosz szavak");
                 if (f.censorCaught) {
                   f.powReported = true;
                   a.hp -= 1;
+                  const deltas = ["-2 🪙", "+🥔 Téli készlet"];
+                  if (j.alive) deltas.push("+📖 Orosz szavak");
+                  deltas.push("-1 ❤️ (zaklatás)");
                   return {
                     tone: "warn",
-                    text: "A fogoly hálásan felírt pár orosz szót, de a téged figyelő házmester feljelentett – a rendőrségi kihallgatás alaposan megviselt.",
-                    deltas: ["-2 🪙", "+🥔 Téli készlet", "+📖 Orosz szavak", "-1 ❤️ (zaklatás)"],
+                    text: j.alive
+                      ? "A fogoly hálásan felírt pár orosz szót, de a téged figyelő házmester feljelentett – a rendőrségi kihallgatás alaposan megviselt."
+                      : "A fogoly hálásan megköszönte a kenyeret, de a téged figyelő házmester feljelentett – a rendőrségi kihallgatás alaposan megviselt.",
+                    deltas: deltas,
                     hist: "A hatóságok tiltották a hadifoglyokkal való kapcsolatot, különösen a cenzúra által megfigyelt családoknál."
                   };
                 }
+                const deltas = ["-2 🪙", "+🥔 Téli készlet"];
+                if (j.alive) deltas.push("+📖 Orosz szavak");
                 return {
                   tone: "good",
-                  text: "A fogoly hálásan felírt pár orosz kifejezést, amit megírhatsz Jánosnak, a pincébe pedig jutott szén és krumpli is.",
-                  deltas: ["-2 🪙", "+🥔 Téli készlet", "+📖 Orosz szavak"],
+                  text: j.alive
+                    ? "A fogoly hálásan felírt pár orosz kifejezést, amit megírhatsz Jánosnak, a pincébe pedig jutott szén és krumpli is."
+                    : "A fogoly hálásan megköszönte a kenyeret, a pincébe pedig jutott szén és krumpli is.",
+                  deltas: deltas,
                   hist: "1916-tól egyre többen váltották át a pénzüket tartós élelmiszerre és tüzelőre."
                 };
               }
@@ -2170,24 +2195,32 @@
               f.helpedPow = true;
               f.hoardedStores = true;
               addItem(a, "🥔 Téli készlet");
-              addItem(a, "📖 Orosz szavak");
+              if (j.alive) addItem(a, "📖 Orosz szavak");
               const caught = f.censorCaught || Math.random() < 0.25;
               if (caught) {
                 f.powReported = true;
                 const fine = Math.min(a.coin, 1);
                 a.coin -= fine;
                 if (fine === 0) a.hp -= 1;
+                const deltas = ["-1 🥖", fine ? "-1 🪙 (bírság)" : "-1 ❤️ (büntetés)", "+🥔 Téli készlet"];
+                if (j.alive) deltas.push("+📖 Orosz szavak");
                 return {
                   tone: "warn",
-                  text: "A fogoly hálásan tanított pár orosz szót, de a házmester meglátott és feljelentett!",
-                  deltas: ["-1 🥖", fine ? "-1 🪙 (bírság)" : "-1 ❤️ (büntetés)", "+🥔 Téli készlet", "+📖 Orosz szavak"],
+                  text: j.alive
+                    ? "A fogoly hálásan tanított pár orosz szót, de a házmester meglátott és feljelentett!"
+                    : "A fogoly hálásan megköszönte a kenyeret, de a házmester meglátott és feljelentett!",
+                  deltas: deltas,
                   hist: "A hadifoglyokkal való barátkozást büntették, mégis sok emberi gesztus született a hátországban."
                 };
               }
+              const deltas = ["-1 🥖", "+🥔 Téli készlet"];
+              if (j.alive) deltas.push("+📖 Orosz szavak");
               return {
                 tone: "good",
-                text: "Senki nem látott meg. A fogoly pár hasznos orosz szót írt fel neked, a pincében pedig már ott a téli készleted.",
-                deltas: ["-1 🥖", "+🥔 Téli készlet", "+📖 Orosz szavak"],
+                text: j.alive
+                  ? "Senki nem látott meg. A fogoly pár hasznos orosz szót írt fel neked, a pincében pedig már ott a téli készleted."
+                  : "Senki nem látott meg. A fogoly hálásan megköszönte a kenyeret, a pincében pedig már ott a téli készleted.",
+                deltas: deltas,
                 hist: "A hadifoglyoktól sokan már 1916-ban hallottak az oroszországi éhezésről és békevágyról."
               };
             }
@@ -2220,7 +2253,7 @@
         title: "Sebesült a senki földjén",
         art: "s5_janos",
         effectBanner: () => {
-          if (f.helpedPow && a.alive) {
+          if (f.helpedPow && (hasItem(j, "📖 Orosz szavak") || hasItem(a, "📖 Orosz szavak"))) {
             return { tone: "good", text: "✉️ Anna levelében megírta az orosz hadifogolytól tanult békés üdvözléseket (+📖 Orosz szavak)." };
           }
           return null;
@@ -2228,7 +2261,10 @@
         onEnter: () => {
           if (!state.flags._s5Applied) {
             state.flags._s5Applied = true;
-            if (f.helpedPow && a.alive) addItem(j, "📖 Orosz szavak");
+            if (f.helpedPow && hasItem(a, "📖 Orosz szavak")) {
+              removeItem(a, "📖 Orosz szavak");
+              addItem(j, "📖 Orosz szavak");
+            }
           }
         },
         text: "A román betörés utáni erdélyi ellentámadásban heves ágyútűz csap le rátok. A közeli kráterben ott rekedt a sebesült pesti bajtársad, miközben a hadnagy fedezékben maradásra int.",
@@ -2245,7 +2281,9 @@
                 j.food += 1;
                 return {
                   tone: "good",
-                  text: "A megterheléstől és egy súroló szilánktól kimerültél, de behoztad! Megígérte, ha hazakerül a pesti kórházba, megkeresi Annát – és neked adta a konzervjét.",
+                  text: a.alive
+                    ? "A megterheléstől és egy súroló szilánktól kimerültél, de behoztad! Megígérte, ha hazakerül a pesti kórházba, megkeresi Annát – és neked adta a konzervjét."
+                    : "A megterheléstől és egy súroló szilánktól kimerültél, de behoztad! Hálából átadta neked a konzervjét.",
                   deltas: ["-1 ❤️ (kimerülés)", "+1 🥖", "🤝 Bajtárs megmentve"],
                   hist: "1916 őszén a Monarchia és német szövetségesei visszaszorították a román hadsereget Erdélyből."
                 };
@@ -2276,7 +2314,9 @@
                 j.food += 1;
                 return {
                   tone: "bad",
-                  text: "Behúztad az árokba, de egy repesz felszakította a karodat! Hálából átadta a konzervjét, és megígérte, hogy Pesten megkeresi Annát.",
+                  text: a.alive
+                    ? "Behúztad az árokba, de egy repesz felszakította a karodat! Hálából átadta a konzervjét, és megígérte, hogy Pesten megkeresi Annát."
+                    : "Behúztad az árokba, de egy repesz felszakította a karodat! Hálából átadta a konzervjét.",
                   deltas: ["-2 ❤️ (repesz)", "+1 🥖", "🤝 Bajtárs megmentve"],
                   hist: "A fronton a bajtársi összetartás gyakran emberfeletti kockázatvállalással járt."
                 };
@@ -2285,7 +2325,9 @@
               j.food += 1;
               return {
                 tone: "good",
-                text: "Kráterről kráterre ugorva sikerült bevonszolnod! Kimerültél, de megmentetted őt – és megígérte, hogy Pesten felkeresi Annát.",
+                text: a.alive
+                  ? "Kráterről kráterre ugorva sikerült bevonszolnod! Kimerültél, de megmentetted őt – és megígérte, hogy Pesten felkeresi Annát."
+                  : "Kráterről kráterre ugorva sikerült bevonszolnod! Kimerültél, de megmentetted őt – hálából átadta a konzervjét.",
                 deltas: ["-1 ❤️ (kimerülés)", "+1 🥖", "🤝 Bajtárs megmentve"],
                 hist: "A háború harmadik évére mindkét oldalon óriási veszteségek gyűltek össze."
               };
@@ -2510,22 +2552,33 @@
             run: () => {
               j.powStage = true;
               j.inRussia = true;
-              if (!hasItem(j, "📖 Orosz szavak")) addItem(j, "📖 Orosz szavak");
+              const gainedRu = !hasItem(j, "📖 Orosz szavak");
+              if (gainedRu) addItem(j, "📖 Orosz szavak");
               if (Math.random() < 0.35) {
                 j.hp -= 1;
                 j.food += 1;
+                const deltas = ["-1 ❤️ (fegyelmi)", "+1 🥖"];
+                if (gainedRu) deltas.push("+📖 Orosz szavak");
+                deltas.push("🚂 Orosz hadifogság");
                 return {
                   tone: "warn",
-                  text: "Húsvétkor pár orosz szót és kenyeret szereztél, bár a tiszted megbüntettett érte. Másnap békésen adtad meg magad.",
-                  deltas: ["-1 ❤️ (fegyelmi)", "+1 🥖", "+📖 Orosz szavak", "🚂 Orosz hadifogság"],
+                  text: gainedRu
+                    ? "Húsvétkor pár orosz szót és kenyeret szereztél, bár a tiszted megbüntetett érte. Másnap békésen adtad meg magad."
+                    : "Húsvétkor kenyeret szereztél a barátkozáson, bár a tiszted megbüntetett érte. Másnap békésen adtad meg magad.",
+                  deltas: deltas,
                   hist: "1917-re a katonák mindkét oldalon megunták az értelmetlen vérontást."
                 };
               }
               j.food += 1;
+              const deltas = ["+1 🥖"];
+              if (gainedRu) deltas.push("+📖 Orosz szavak");
+              deltas.push("🚂 Orosz hadifogság");
               return {
                 tone: "good",
-                text: "Kenyeret és orosz szavakat kaptál a barátkozáson, másnap pedig bántódás nélkül vittek hadifogságba.",
-                deltas: ["+1 🥖", "+📖 Orosz szavak", "🚂 Orosz hadifogság"],
+                text: gainedRu
+                  ? "Kenyeret és orosz szavakat kaptál a barátkozáson, másnap pedig bántódás nélkül vittek hadifogságba."
+                  : "Kenyeret kaptál a barátkozáson, másnap pedig bántódás nélkül vittek hadifogságba.",
+                deltas: deltas,
                 hist: "A keleti fronton 1917 tavaszán tömegessé vált a katonabarátkozás."
               };
             }
@@ -2561,14 +2614,45 @@
         title: "A néma postaláda",
         art: "s8_anna",
         effectBanner: () => {
+          const msgs = [];
           if (j.alive) {
-            return { tone: "warn", text: "✉️ Hónapok óta egyetlen lap sem érkezett Jánostól – a Vöröskereszt szerint orosz hadifogságba eshetett." };
+            msgs.push("✉️ Hónapok óta egyetlen lap sem érkezett Jánostól – a Vöröskereszt szerint orosz hadifogságba eshetett.");
           }
-          return null;
+          if (state.flags._bondExpired) {
+            msgs.push("📜 A hadikölcsön-kötvényed teljesen elértéktelenedett, már sehol sem fogadják el.");
+          }
+          if (!msgs.length) return null;
+          return { tone: "warn", text: msgs.join(" ") };
+        },
+        onEnter: () => {
+          if (!state.flags._s8Applied) {
+            state.flags._s8Applied = true;
+            if (hasItem(a, "📜 Hadikölcsön")) {
+              removeItem(a, "📜 Hadikölcsön");
+              state.flags._bondExpired = true;
+            }
+          }
         },
         text: "Újabb kemény tél közeledik, a kamra kong, a papírpénz alig ér valamit. Az ujjadon még ott csillan az arany jeggyűrűd.",
         getChoices: () => {
           const list = [];
+          if (hasItem(a, "🥔 Téli készlet")) {
+            list.push({
+              id: "s8_use_hoard",
+              badge: "🎒 🥔 Téli készleteddel",
+              label: "Előveszed a pincéből a még megmaradt szén- és krumplikészletedet, így a gyűrűdhöz sem kell nyúlnod.",
+              run: () => {
+                removeItem(a, "🥔 Téli készlet");
+                a.food += 1;
+                return {
+                  tone: "good",
+                  text: "A félretett készlet megmentette az őszt és a tél elejét – a jeggyűrűd pedig megmaradt az ujjadon.",
+                  deltas: ["-🥔 Téli készlet", "+1 🥖"],
+                  hist: "A háború utolsó éveiben a tartalékolt élelmiszer és tüzelő értékesebb volt minden papírpénznél."
+                };
+              }
+            });
+          }
           if (hasItem(a, "💍 Jeggyűrű") && j.alive) {
             list.push({
               id: "s8_ring_redcross",
@@ -2914,10 +2998,11 @@
                 : (hasItem(j, "🧥 Gyapjúmellény") ? "🧥 Gyapjúmellény" : null));
           if (barterItem || j.coin >= 2) {
             const payBadge = barterItem ? `🎒 ${barterItem}` : "🪙 2 ezüstkoronáddal";
+            const payLabel = barterItem ? barterItem.replace(/^[^\s]+\s/, "").toLowerCase() : "2 ezüstkoronádat";
             list.push({
               id: "s11_trade_on",
               badge: payBadge,
-              label: "Odaadod az állomás őrének a legértékesebb csereholmidat egy helyért a hazatérő vagonban.",
+              label: `Odaadod az állomás őrének a csereholmidat (${payLabel}) egy helyért a hazatérő vagonban.`,
               run: () => {
                 f.janosReturned = true;
                 j.stuckInRussia = false;
@@ -2989,7 +3074,7 @@
           if (a.alive && j.alive && f.janosReturned) return "János és Anna";
           return a.alive ? "Anna" : "János";
         },
-        where: "Budapest • 1918. ősz",
+        where: () => (!a.alive && j.alive && j.stuckInRussia) ? "Oroszország • 1918. ősz" : "Budapest • 1918. ősz",
         title: "Az összeomlás ősze",
         art: "s12_final",
         text: () => {
@@ -3076,7 +3161,25 @@
             return list;
           }
           if (a.alive && j.alive && j.stuckInRussia) {
-            return [{
+            const list = [];
+            if (hasItem(a, "🏥 Segítői karszalag")) {
+              list.push({
+                id: "s12_wait_rc",
+                badge: "🎒 🏥 Segítői karszalagoddal",
+                label: "A vöröskeresztes kapcsolataidon át felkutattatod János táborát, és hivatalos névjegyzékbe veteted a nevét.",
+                run: () => {
+                  f.redCrossTracked = true;
+                  a.food += 1;
+                  return {
+                    tone: "good",
+                    text: "A pályaudvari orvosok továbbították a kérésedet a svájci központnak: megérkezik az első biztos hír, hogy János él, és a segélyhelyről élelemcsomagot is kapsz.",
+                    deltas: ["+1 🥖", "✉️ Biztos hír Jánosról"],
+                    hist: "A Nemzetközi Vöröskereszt kartotékrendszere családok százezreinek segített megtalálni az eltűnt hadifoglyokat."
+                  };
+                }
+              });
+            }
+            list.push({
               id: "s12_wait_hope",
               label: "A Vöröskereszt névlistáit járod, és nem adod fel a reményt, hogy János hazajut.",
               run: () => ({
@@ -3085,10 +3188,29 @@
                 deltas: ["⏳ Bizonytalan várakozás"],
                 hist: "Sok magyar hadifogoly csak az 1920-as évek elején tudott hazatérni Oroszországból."
               })
-            }];
+            });
+            return list;
           }
           if (a.alive && !j.alive) {
-            return [{
+            const list = [];
+            if (hasItem(a, "🏥 Segítői karszalag")) {
+              list.push({
+                id: "s12_anna_alone_rc",
+                badge: "🎒 🏥 Segítői karszalagoddal",
+                label: "A pályaudvari Vöröskeresztnél maradsz segítőként, hogy más hazatérő katonákon és családokon segíts.",
+                run: () => {
+                  f.redCrossTracked = true;
+                  a.food += 1;
+                  return {
+                    tone: "good",
+                    text: "János helyét semmi nem pótolhatja, de a pályaudvari segélyhelyen új értelmet és biztos kenyeret találsz a béke első hónapjaiban.",
+                    deltas: ["+1 🥖", "🏥 Segítői hivatás"],
+                    hist: "A háború utáni nyomorban a vöröskeresztes és népkonyhai önkéntesek munkája tartotta el a legelesettebbeket."
+                  };
+                }
+              });
+            }
+            list.push({
               id: "s12_anna_alone",
               label: "Megőrzöd János utolsó tábori lapját, és tovább dolgozol a túlélésért.",
               run: () => ({
@@ -3097,7 +3219,8 @@
                 deltas: ["🖤 Túlélés gyászban"],
                 hist: "Családok százezrei gyászolták elesett szeretteiket 1918 után."
               })
-            }];
+            });
+            return list;
           }
           if (!a.alive && j.alive && j.stuckInRussia) {
             return [{
@@ -3187,9 +3310,12 @@
       : (j.stuckInRussia ? "Oroszország" : (j.powStage && !state.flags.janosReturned ? "Hadifogság" : "Front"));
     const aRole = !a.alive ? `✝ ${a.deathYear}` : "Hátország";
 
+    const combinedItems = Array.from(new Set(
+      (j.alive ? j.items : []).concat(a.alive ? a.items : [])
+    ));
     const activeItems = actor === "janos"
       ? j.items
-      : (actor === "anna" ? a.items : j.items.concat(a.items));
+      : (actor === "anna" ? a.items : combinedItems);
 
     hud.innerHTML = `
       <div class="pair-grid">
@@ -3491,6 +3617,7 @@
     const fullTitleHtml = titlePrefix
       ? `<span class="title-who">${escapeHtml(titlePrefix)}</span> – ${escapeHtml(sc.title)}`
       : escapeHtml(sc.title);
+    const whereStr = typeof sc.where === "function" ? sc.where() : sc.where;
     const textStr = typeof sc.text === "function" ? sc.text() : sc.text;
     const banner = typeof sc.effectBanner === "function" ? sc.effectBanner() : null;
     const widowed = !state.janos.alive || !state.anna.alive;
@@ -3498,7 +3625,7 @@
     let bodyHtml = `
       <div class="actor-banner">
         <span>${escapeHtml(whoLabel)}</span>
-        <span class="actor-where">${escapeHtml(sc.where)}</span>
+        <span class="actor-where">${escapeHtml(whereStr)}</span>
       </div>
       ${renderSceneArt(sc.art)}
       <h2>${fullTitleHtml}</h2>
@@ -3750,7 +3877,10 @@
     } else if (j.alive && a.alive && j.stuckInRussia) {
       title = "Várakozás a pályaudvaron";
       branch = "Mindketten túlélték (Elszakítva)";
-      story = "Mindketten túléltétek a háborút, de János az orosz polgárháború viharában rekedt. Anna még évekig figyeli a hadifogoly-listákat.";
+      story = "Mindketten túléltétek a háborút, de János az orosz polgárháború viharában rekedt." +
+        (f.redCrossTracked
+          ? " A Vöröskereszt kartotékján át legalább biztos hír érkezett arról, hogy életben van, így Anna reménnyel várja haza."
+          : " Anna még évekig figyeli a hadifogoly-listákat.");
       playTone("good");
     } else if (a.alive && !j.alive) {
       title = "Üres szék az asztalnál (Anna)";
@@ -3783,13 +3913,23 @@
         ? "János cenzúrázatlan levelét elfogták, ami miatt a házmester és a rendőrség Annát is megfigyelte."
         : "János titkos levele időben figyelmeztette Annát az inflációra.");
     }
-    if (f.helpedPow) impacts.push("Az orosz hadifogolynak adott kenyérért tanult szavak később Oroszországban mentették meg Jánost.");
+    if (f.hoardedStores) impacts.push("Anna 1916-ban időben élelmiszerre és tüzelőre váltotta a segélyt a téli hiány előtt.");
+    if (f.helpedPow) {
+      impacts.push(j.alive || j.inRussia
+        ? "Az orosz hadifogolynak adott kenyérért tanult szavak később Oroszországban segítették Jánost."
+        : "Anna az élelmiszerhiány ellenére is megosztotta a kenyerét egy orosz hadifogollyal.");
+    }
+    if (f.powReported) impacts.push("A hadifogoly megsegítése miatt a házmester feljelentette Annát a rendőrségen.");
     if (f.savedComrade) impacts.push("János megmentett erdélyi bajtársa 1917 fagyos telén élelemmel és hírrel kereste fel Annát Pesten.");
     if (f.redCrossParcelSent) impacts.push("Anna a jeggyűrűjéből vöröskeresztes csomagot küldött János orosz fogolytáborába.");
+    if (f.ringSold && !f.redCrossParcelSent) impacts.push("Anna a jeggyűrűjét falun lisztre és tűzifára cserélte a túlélésért.");
+    if (f.sovietContacts) impacts.push("János az 1917-es oroszországi munkásbrigádban szerzett vasúti menlevelet a hazaúthoz.");
     if (f.redCrossHelper) {
       impacts.push(j.alive && f.janosReturned
         ? "Anna pályaudvari önkéntessége 1918 őszén orvosi segítséget biztosított a hazatérő Jánosnak."
-        : "Anna pályaudvari önkéntessége sok hazatérő sebesültnek és hadifogolynak segített 1918 nyarán.");
+        : (f.redCrossTracked && j.alive && j.stuckInRussia
+            ? "Anna pályaudvari vöröskeresztes kapcsolatai segítettek biztos hírt szerezni az Oroszországban rekedt Jánosról."
+            : "Anna pályaudvari önkéntessége sok hazatérő sebesültnek és hadifogolynak segített 1918-ban."));
     }
     if (f.warBondBought) impacts.push("A hadikölcsön-kötvény értéke elolvadt a háborús inflációban.");
 
@@ -3929,7 +4069,36 @@
     jumps.querySelectorAll(".jump-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const target = btn.getAttribute("data-jump");
-        if (!state.playerName) state.playerName = "Tanári próba";
+        const keepName = state.playerName || "Tanári próba";
+        if (target === "prologue") {
+          state = createFreshState(keepName);
+        } else {
+          state.playerName = keepName;
+          state.runRecorded = false;
+          state.janos.alive = true;
+          if (state.janos.hp <= 0) state.janos.hp = 3;
+          state.anna.alive = true;
+          if (state.anna.hp <= 0) state.anna.hp = 3;
+          const idx = SCENE_FLOW.indexOf(target);
+          const powIdx = SCENE_FLOW.indexOf("s9_janos");
+          const finIdx = SCENE_FLOW.indexOf("s12_final");
+          if (idx < powIdx) {
+            state.janos.powStage = false;
+            state.janos.inRussia = false;
+            state.janos.stuckInRussia = false;
+            state.flags.janosReturned = false;
+          } else if (idx < finIdx) {
+            state.janos.powStage = true;
+            state.janos.inRussia = true;
+            state.janos.stuckInRussia = false;
+            state.flags.janosReturned = false;
+          } else {
+            state.janos.powStage = true;
+            state.janos.inRussia = true;
+            state.janos.stuckInRussia = false;
+            state.flags.janosReturned = true;
+          }
+        }
         state.screen = "scene";
         state.sceneId = target;
         state.phase = "decision";
