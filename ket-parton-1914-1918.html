@@ -1355,7 +1355,9 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.version === 4 && parsed.janos && parsed.anna) {
-          state = Object.assign(createFreshState(parsed.playerName || ""), parsed);
+          const fresh = createFreshState(parsed.playerName || "");
+          state = Object.assign({}, fresh, parsed);
+          state.alloc = Object.assign({}, fresh.alloc, parsed.alloc || {});
         }
       }
     } catch (_) {}
@@ -2514,7 +2516,7 @@
                 j.food += 1;
                 return {
                   tone: "warn",
-                  text: "Húsvétkor pár orosz szót és kenyeret szereztél, bár a tiszted megbüntetett érte. Másnap békésen adtad meg magad.",
+                  text: "Húsvétkor pár orosz szót és kenyeret szereztél, bár a tiszted megbüntettett érte. Másnap békésen adtad meg magad.",
                   deltas: ["-1 ❤️ (fegyelmi)", "+1 🥖", "+📖 Orosz szavak", "🚂 Orosz hadifogság"],
                   hist: "1917-re a katonák mindkét oldalon megunták az értelmetlen vérontást."
                 };
