@@ -3440,18 +3440,6 @@
       if (al.buyAnnaFood) { al.buyAnnaFood = false; rerenderAlloc(); }
       else if (6 - getAllocSpent() >= 2) { al.buyAnnaFood = true; rerenderAlloc(); }
     });
-    document.getElementById("al-knife").addEventListener("click", () => {
-      if (al.buyKnife) { al.buyKnife = false; rerenderAlloc(); }
-      else if (6 - getAllocSpent() >= 1) { al.buyKnife = true; rerenderAlloc(); }
-    });
-    document.getElementById("al-jfood").addEventListener("click", () => {
-      if (al.buyJanosFood) { al.buyJanosFood = false; rerenderAlloc(); }
-      else if (6 - getAllocSpent() >= 1) { al.buyJanosFood = true; rerenderAlloc(); }
-    });
-    document.getElementById("al-afood").addEventListener("click", () => {
-      if (al.buyAnnaFood) { al.buyAnnaFood = false; rerenderAlloc(); }
-      else if (6 - getAllocSpent() >= 1) { al.buyAnnaFood = true; rerenderAlloc(); }
-    });
 
     document.getElementById("btn-alloc-confirm").addEventListener("click", () => {
       if (6 - getAllocSpent() !== 0) return;
